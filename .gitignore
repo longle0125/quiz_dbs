@@ -1,0 +1,14 @@
+/.tools/
+__pycache__/
+*.py[cod]
+node_modules/
+.env
+.env.*
+*.log
+*.pem
+*.key
+netstudy-*.json
+.DS_Store
+Thumbs.db
+/qtm/addons/thson/assets/index-C4EeElAG.js
+/qtm/addons/thson/assets/index-CX9Un6VU.js

@@ -1,0 +1,50 @@
+#portsec|Port Security và vòng đời địa chỉ MAC|VII.2:1-13 cc2:152-165|Giới hạn số MAC được phép trên cổng không thay thế xác thực người dùng. Khi phân tích vi phạm, xem cả số MAC, cách học và hành động vi phạm.
+Cách học|Static do quản trị khai báo. Dynamic được học khi nhận frame, không tự vào cấu hình khởi động. Sticky đưa MAC học được vào running-config, phải lưu cấu hình nếu muốn giữ qua reboot.
+Giới hạn|Trong lab Cisco, đặt cổng ở chế độ thích hợp trước khi bật Port Security, xác định maximum và phương thức học. Tính cả PC và điện thoại nếu dùng chung cổng. Hành vi mặc định tùy dòng thiết bị, bài học dùng mô hình Cisco trên slide.
+Protect và Restrict|Cả hai loại frame vi phạm và vẫn chuyển frame hợp lệ. Protect loại im lặng, restrict còn tăng bộ đếm và có thể phát log hoặc Trap. Đừng nhầm với cổng bị tắt.
+Shutdown|Chế độ mặc định trong ví dụ đưa cổng vào err-disabled khi vi phạm. Xem show port-security interface, MAC cuối và bộ đếm. Xử lý nguyên nhân trước rồi mới phục hồi thủ công hoặc theo timer được duyệt.
+>Giới hạn 1 MAC, chế độ shutdown. Hai PC hợp lệ cắm qua cùng một switch nhỏ. Sau khi PC thứ hai gửi frame, ai bị ảnh hưởng?|MAC mới vượt giới hạn làm cổng upstream ngừng chuyển tiếp. Cả hai PC mất đường qua cổng đó. Nếu thiết kế cần nhiều đầu cuối, rà lại chính sách và số MAC thay vì cứ bật lại cổng.
+!Cổng Secure-up không chứng minh chưa từng có frame bị loại. Ở restrict phải kiểm tra cả violation counter.
+?Chế độ nào loại frame vi phạm, đếm vi phạm nhưng không đưa cổng vào err-disabled?|Restrict|Protect|Shutdown|Sticky|Restrict bổ sung thống kê so với protect và vẫn cho MAC hợp lệ đi qua.
+?MAC sticky đã xuất hiện trong running-config. Cần gì để giữ qua lần khởi động lại trong mô hình slide?|Lưu running sang startup|Chép startup sang running|Đổi chế độ vi phạm sang restrict|Chờ hết thời gian aging của CAM|Sticky làm thay đổi cấu hình chạy, vẫn cần lưu cấu hình khởi động.
+?Muốn đọc trạng thái secure-shutdown và số vi phạm trên một cổng, chọn nhóm lệnh nào?|show port-security interface|show ip route|show standby brief|show clock|Đầu ra Port Security theo interface cho biết trạng thái, mode, số địa chỉ và violation count.
+?Giới hạn MAC bằng 1, mode shutdown, hai MAC khác nhau nối qua cùng cổng và cùng VLAN. Khi vi phạm, điều gì xảy ra?|Cả đường qua cổng bị tắt do err-disabled|Chỉ frame thứ hai bị bỏ và cổng luôn up|Tự tăng maximum lên 2|Switch bầu lại root theo MAC mới|Shutdown tác động cả cổng, khác protect và restrict.
+
+#l2trust|Ranh giới tin cậy ở lớp 2|VII.2:14-22 cc2:170-178 cc2:192-211|Mỗi cơ chế xác minh một giả định khác nhau. Hãy đọc loại bản tin và trường nào đang được kiểm tra.
+Bảo vệ topology|BPDU Guard dùng ở cổng người dùng không nên nhận BPDU. Root Guard dùng nơi cho phép BPDU nhưng không cho thiết bị downstream trở thành gốc tốt hơn. Port Security kiểm soát MAC, không thay chức năng này.
+DHCP Snooping|Discover, Offer, Request và ACK tạo trình tự DORA thông thường. Bản tin máy chủ chỉ được chấp nhận qua đường tin cậy. Cấu hình theo đúng VLAN, xem xét giới hạn tốc độ và kiểm tra tính nhất quán MAC khi được bật.
+DAI|Kiểm định ARP trên cổng không tin cậy so với dữ liệu hợp lệ, thường là binding học từ DHCP. Phải tính tới thiết bị IP tĩnh, đường trunk, cổng tin cậy và quá trình xây lại bảng sau khởi động.
+>Văn phòng vừa bật DAI và tất cả máy lấy DHCP vẫn chạy, riêng máy in đặt IP tĩnh mất kết nối.|Xem bản ghi drop và bảng binding. Đối chiếu IP, MAC, VLAN và cổng máy in với sổ IPAM. Tạo quy tắc tĩnh hợp lệ theo chính sách rồi kiểm tra lại.
+!Trusted là thuộc tính gắn với từng cơ chế và chiều nhận. Không mặc định rằng mọi trunk đều cần được tin cậy cho mọi chức năng.
+?Trình tự DHCP cấp mới thông thường là gì?|Discover → Offer → Request → ACK|Offer → Discover → ACK → Request|Request → Discover → Offer → ACK|Discover → ACK → Offer → Request|Máy khách tìm dịch vụ, nhận đề nghị, chọn và được xác nhận.
+?DHCP Offer xuất hiện từ cổng người dùng untrusted. Cơ chế nào có thể loại bản tin máy chủ này?|DHCP Snooping|DAI đơn độc|Root Guard|RSTP Alternate|DHCP Snooping kiểm soát bản tin DHCP theo hướng tin cậy.
+?Cổng access nhận BPDU ngoài dự kiến. Cơ chế nào đúng với loại bản tin này?|BPDU Guard|Dynamic ARP Inspection|DNS caching|NetFlow timeout|BPDU là bản tin điều khiển STP, khác ARP và DHCP.
+?Khi bước kiểm tra MAC của DHCP Snooping được bật, địa chỉ nguồn Ethernet khác địa chỉ client trong DHCP trực tiếp từ cổng người dùng. Kiểm tra nào liên quan nhất?|Đối chiếu chaddr với MAC nguồn|Đối chiếu địa chỉ IP trong bản tin ARP|Kiểm tra số MAC tối đa của port security|Lọc cổng đích TCP trong ACL mở rộng|Đây là gói DHCP và hai trường nằm ở hai lớp khác nhau. DAI kiểm tra ARP.
+
+#acl|Hướng áp ACL, first match và implicit deny|VII.2:23-31 VII.2:42-47 cc2:70-87|Đọc đường gói từ nguồn tới đích trước khi so từng dòng. ACL chưa được tham chiếu không tự tác động lên lưu lượng.
+Inbound và outbound|Inbound là đi vào interface theo góc nhìn router, xét trước bước chọn đường chuyển tiếp thông thường. Outbound áp khi sắp ra interface sau khi đã chọn đường. Phải biết tên cổng và chiều.
+First match|Đọc từ trên xuống, một dòng khớp đủ trường sẽ quyết định permit hay deny và dừng. Không có dòng nào khớp thì ACL IPv4 đang áp dụng có quy tắc từ chối ngầm cuối danh sách.
+Standard và extended|Standard chỉ so IP nguồn nên thường đặt gần đích để không chặn nhầm dịch vụ khác. Extended có thể so protocol, IP nguồn, IP đích, port hoặc type thích hợp và thường đặt gần nguồn để tránh lưu lượng thừa.
+Ngữ cảnh sử dụng|ip access-group áp ACL vào chiều của interface, access-class thường giới hạn nguồn truy cập VTY. Với phân loại QoS, permit có thể nghĩa là khớp lớp lưu lượng, không tự quyết định xóa gói như ACL lọc trên cổng.
+~10 permit ip any any\n20 deny ip host 192.0.2.7 any
+>Gói từ 192.0.2.7 có bị chặn trong ví dụ không?|Không. Dòng 10 khớp tất cả và dừng. Đặt ngoại lệ cụ thể trước quy tắc rộng, kiểm thử cả luồng mong muốn cho phép và luồng mong muốn từ chối.
+!Không dùng tư duy longest prefix match của định tuyến để xử lý ACL. Dòng đầu khớp thắng dù dòng dưới cụ thể hơn.
+?Đang lọc gói transit bằng ACL có một permit cho mạng A, không có dòng nào khớp B. Gói từ B ra sao?|Bị từ chối ngầm|Được phép ngầm|Chỉ bị đổi DSCP|Chuyển sang xét route cụ thể nhất thay ACL|Danh sách lọc có implicit deny ở cuối.
+?Muốn dùng standard ACL chặn nguồn A tới B nhưng vẫn cho A tới C qua cùng router. Nên đặt ở đâu nếu B và C có cổng ra riêng?|Gần B, trên đường riêng tới B|Ngay cổng vào từ A trước điểm tách|Cổng ra C|Trên máy DNS|Standard ACL không phân biệt IP đích nên dùng vị trí để giới hạn phạm vi.
+?Khi nào ACL inbound thông thường kiểm tra gói đi vào router?|Trước khi chọn interface ra|Chỉ sau khi đã ra đường WAN|Chỉ sau NAT tại đích từ xa|Khi host nhận ACK|Inbound áp ở chiều nhận trên interface đang xét.
+?Dòng permit ip any any nằm trên deny cụ thể. Kết quả là gì?|Deny bị che bởi dòng trước|Deny luôn ưu tiên permit|Dòng có mask dài hơn luôn thắng|Thiết bị tự đảo hai dòng|ACL dừng ở dòng khớp đầu tiên.
+?ACL được dùng trong class-map QoS. Dòng permit thường có nghĩa gì trong ngữ cảnh đó?|Lưu lượng được chọn vào lớp|Gói được phép đi qua mọi firewall|Gói phải bị loại ngay|Tự động đảm bảo băng thông vô hạn|ACL ở đây là bộ phân loại, hành động do policy quyết định.
+
+#wildcard|Wildcard, cổng dịch vụ và chỉnh sửa ACL|VII.2:31-42 VII.2:48-49 cc2:75-85 cc2:92-107|Wildcard là mặt nạ so khớp. Bit 0 cần bằng nhau, bit 1 được bỏ qua. Quy tắc này áp cả khi wildcard không liên tục.
+Đổi subnet thành wildcard|Với khối CIDR liên tục, lấy 255 trừ từng octet của subnet mask. /27 ra 0.0.0.31, /22 ra 0.0.3.255. host tương đương 0.0.0.0 và any tương ứng bỏ qua mọi bit.
+Phạm vi số ACL|IPv4 standard thường dùng 1–99 hoặc 1300–1999. Extended dùng 100–199 hoặc 2000–2699. Tên có ý nghĩa giúp mô tả mục tiêu và quản lý quy tắc.
+Toán tử cổng|eq bằng, neq khác, gt lớn hơn, lt nhỏ hơn, range là khoảng. Điều kiện đặt sau địa chỉ nào thì xét port đầu đó. tcp và udp có không gian cổng riêng, ip bao quát các giao thức IPv4.
+Quản lý thay đổi|Chọn nơi và chiều, lập danh sách có thứ tự, áp đúng điểm rồi kiểm tra hit counter. Sequence 15 chèn giữa 10 và 20. Lưu bản trước thay đổi. Với hệ lớn, chính sách theo nhóm danh tính giảm phụ thuộc địa chỉ cố định.
+~10 permit tcp 192.0.2.0 0.0.0.31 host 198.51.100.4 eq 443\n20 deny ip any any
+>192.0.2.30 tới 198.51.100.4 TCP 443 và 192.0.2.32 tới cùng máy được xử lý thế nào?|Wildcard .31 bỏ qua 5 bit thấp, chỉ khớp .0 tới .31. Nguồn .30 khớp dòng 10 nếu đúng TCP và cổng đích. Nguồn .32 rơi vào dòng 20. Gói UDP 443 cũng không khớp dòng 10.
+!Wildcard so địa chỉ theo bit, không tự loại network hay broadcast khỏi dải so khớp. ACL không cấp IP cho host.
+?Wildcard tương ứng subnet mask 255.255.252.0?|0.0.3.255|0.0.252.255|0.0.0.3|0.0.4.255|Đảo từng octet. 255 − 252 = 3.
+?172.30.96.0 với wildcard 0.0.3.255 khớp đến địa chỉ nào?|172.30.99.255|172.30.98.255|172.30.100.255|172.30.96.254|Hai bit thấp octet ba được bỏ qua, nên từ 96 tới 99, octet cuối tùy ý.
+?Điều kiện eq 443 sau địa chỉ đích trong một ACE tcp kiểm tra gì?|Cổng TCP đích bằng 443|Cổng TCP nguồn bằng 443|IP protocol 443|Mọi gói UDP 443|Vị trí toán tử cho biết đầu nguồn hay đích, protocol ở đầu dòng quyết định loại giao vận.
+?Số ACL 1550 thuộc dải nào theo bài học?|Standard mở rộng dải số|Extended 100–199|Extended 2000–2699|Không thuộc dải IPv4 nào|1300–1999 là dải số thứ hai của loại standard.
+?Cần thêm ngoại lệ sau sequence 10 nhưng trước 20. Số nào hợp lý?|15|5|25|30|Sequence tăng dần quyết định vị trí dòng nên 15 nằm đúng khoảng.

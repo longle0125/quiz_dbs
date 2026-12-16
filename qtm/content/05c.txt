@@ -1,0 +1,48 @@
+#span|Đặt điểm quan sát SPAN, RSPAN, ERSPAN|V.3:1-8 V.3:33 tan:312-314 tan:608-611|Chỉ quan sát lưu lượng đã được cho phép. Xác định đúng điểm, hướng và dung lượng trước khi tin một bản ghi bắt gói.
+Local SPAN|ASIC sao chép lưu lượng từ cổng hoặc VLAN nguồn tới cổng giám sát cùng switch. Chọn rx, tx hoặc both theo hướng nhìn ở switch. Cổng đích thường dành riêng cho việc nhận bản sao.
+RSPAN|Mang bản sao trong một VLAN remote-span chuyên dụng qua các trunk lớp 2 đến switch khác. Cần duy trì VLAN xuyên đường đi và dành ngân sách băng thông cho lưu lượng gốc.
+ERSPAN|Đóng gói bản sao qua GRE/IP để đi qua mạng định tuyến. Xét overhead, MTU, khả năng phần cứng, độ trễ và quyền tiếp cận dữ liệu. GRE tự thân không cung cấp mã hóa.
+Giới hạn quan sát|Promiscuous mode cho NIC nhận các frame được đưa đến nó dù MAC đích khác. Nó không làm switch gửi mọi unicast sang cổng đó. Bản sao thiếu gói cũng có thể do chính đường sao chép quá tải.
+>Trunk RSPAN 1 Gb/s đang mang 650 Mb/s lưu lượng chính và thêm bản sao 600 Mb/s cùng chiều.|Nhu cầu 1250 Mb/s lớn hơn dung lượng 250 Mb/s. Thu hẹp VLAN hoặc hướng cần xem, ưu tiên sản xuất, cân nhắc Local SPAN tại nguồn. Bộ lọc hiển thị trên laptop không giảm tải trunk.
+!Một nguồn 1 Gb/s full duplex chạy gần đầy cả hai chiều có thể tạo gần 2 Gb/s bản sao khi chọn both.
+?Nguồn và bộ phân tích cùng switch. Phương án sao chép đơn giản nhất?|Local SPAN|RSPAN|ERSPAN|NetFlow Collector|Local SPAN không cần chuyển bản sao qua trunk hay tunnel.
+?Cần đưa bản sao qua nhiều router. Phương pháp nào được thiết kế cho đường lớp 3?|ERSPAN|RSPAN VLAN thuần|Local SPAN|PortFast|ERSPAN dùng đóng gói IP/GRE để đi qua miền định tuyến.
+?Một cổng 1 Gb/s nhận 700 Mb/s và phát 600 Mb/s đồng thời. Mirror both sang một đích 1 Gb/s có nguy cơ gì?|Thiếu khoảng 300 Mb/s dung lượng bản sao|Không thể mất bản sao vì full duplex|Luôn chỉ có 100 Mb/s bản sao|Tự nén còn 650 Mb/s|Hai hướng nguồn cùng đi ra một chiều của cổng đích, nhu cầu cộng là 1300 Mb/s.
+?Khi RSPAN đang nghẽn trunk, thay đổi nào giảm lưu lượng trên chính trunk?|Giảm phạm vi nguồn mirror trước khi sao chép|Thêm display filter sau khi nhận|Thu nhỏ cửa sổ Wireshark|Tắt phân giải tên trên laptop|Chỉ giới hạn ở nguồn hoặc thay đổi đường chuyển bản sao mới giảm tải vận chuyển này.
+
+#pcap|Wireshark, PCAP và hai lớp bộ lọc|V.3:9-13 V.3:25-26 V.3:31 tan:581-586|Một bản bắt gói là bằng chứng tại một điểm và một thời gian. Giữ bản gốc, ghi lại vị trí đo và phân tích dữ liệu mẫu với phạm vi tối thiểu.
+Đường vào|NIC nhận frame, thư viện như Npcap hoặc libpcap chuyển bản bắt cho trình phân tích. Wireshark dùng các bộ giải mã để dựng cây giao thức. PCAP/PCAPNG giữ bản ghi với timestamp.
+Ba khung|Packet List cho thứ tự, thời điểm, địa chỉ và tóm tắt. Packet Details cho cây Ethernet, IP, TCP/UDP và lớp trên. Packet Bytes cho dãy byte thô, hữu ích khi kiểm tra vị trí trường.
+Capture filter|Cú pháp kiểu BPF áp dụng khi thu, ví dụ tcp port 443. Giảm dữ liệu lưu và xử lý, nhưng gói bị loại khỏi lần bắt đó không thể lấy lại bằng thao tác hiển thị.
+Display filter|Lọc dữ liệu đã bắt mà không xóa các gói còn lại. Ví dụ tcp.port == 443, ip.addr == 192.0.2.5 hoặc tcp.flags.reset == 1. Bộ lọc chỉ so cổng chưa xác nhận tên ứng dụng.
+>Ứng dụng ngắt đúng chu kỳ, ping vẫn đều. Tìm dấu vết từ bản bắt được cung cấp.|Chọn phiên cần phân tích, lọc tcp.flags.reset == 1, xem địa chỉ, thứ tự và mốc thời gian. So log máy chủ và thiết bị trung gian. Một RST đơn lẻ không chứng minh thiết bị vật lý nào tạo ra nó.
+!MAC trả lời cho chặng cục bộ, IP trả lời cho địa chỉ lớp mạng và port phân biệt điểm cuối giao vận. Không tráo ba lớp này khi đọc trace.
+?Muốn lọc hiển thị các TCP segment có cờ reset. Dùng biểu thức nào?|tcp.flags.reset == 1|tcp port 443|ip.ttl == 1|udp.port == 53|Đây là trường cờ RST trong TCP. Những biểu thức khác không chọn RST.
+?BPF lúc bắt chỉ giữ UDP. Sau đó muốn đọc TCP từ đúng tệp này phải làm gì?|Cần nguồn capture khác có TCP|Xóa display filter là đủ|Đổi tên tệp sang .pcapng|Mở Packet Bytes sẽ tái tạo mọi TCP|Dữ liệu bỏ trước khi ghi không nằm trong tệp.
+?Khung nào cho phép mở rộng từng trường IP và TCP đã giải mã?|Packet Details|Packet List|Packet Bytes chỉ ở dạng hex|Danh sách interface|Details hiển thị cấu trúc phân cấp của từng lớp giao thức.
+?Chuỗi nào là capture filter BPF cho TCP cổng 443 trong ví dụ?|tcp port 443|tcp.port == 443|tcp.flags.reset == 1|ip.src == 443|Capture filter và display filter sử dụng hai cú pháp khác nhau.
+
+#tcp|Đọc TCP để tách trễ mạng và trễ ứng dụng|V.3:13-14 V.3:27-31 tan:581-605|Dựng dòng thời gian trước khi quy lỗi. Theo dõi hai chiều của cùng phiên, số thứ tự và các khoảng chờ thay vì chỉ nhìn băng thông.
+Bắt tay ba bước|Client gửi SYN với seq x, server SYN+ACK với seq y và ack x+1, client ACK y+1. SYN và FIN mỗi cờ tiêu thụ một vị trí sequence. ACK thuần không chiếm thêm vị trí.
+Số byte và ACK|Seq là số thứ tự byte đầu, ACK tích lũy báo byte tiếp theo đang chờ. Segment seq 101 dài 300 byte không có SYN/FIN thì ACK tiếp theo là 401 nếu trước đó đủ dữ liệu.
+Mất gói và điều tiết|Duplicate ACK có thể do mất hoặc đảo thứ tự. TCP cổ điển thường fast retransmit sau ba ACK lặp. Timeout gây truyền lại nếu không có tiến triển. Zero Window cho biết phía nhận tạm hết chỗ, khác nghẽn mạng.
+Tách thành phần trễ|SYN đến SYN+ACK tại client ước lượng RTT kèm xử lý. Khoảng từ khi server nhận đủ yêu cầu tới khi gửi dữ liệu phản hồi đầu tiên phản ánh chờ phía server tốt hơn. Phải xét vị trí đo và đồng bộ thời gian.
+~0 ms  C → S  SYN seq=100\n35 ms S → C  SYN,ACK seq=800 ack=101\n36 ms C → S  ACK ack=801\n40 ms C → S  Request\n845 ms S → C  Response
+>Tại client, bắt tay khoảng 35 ms nhưng nhận phản hồi sau yêu cầu 805 ms. Có kết luận ngay mạng chậm không?|Chưa. Nếu RTT gần ổn định, phần chênh khoảng 770 ms gợi ý xử lý ứng dụng hoặc phụ thuộc phía sau. Đối chiếu log và capture phía server, kiểm tra retransmission, cửa sổ nhận và biến động RTT.
+!Wireshark suy luận retransmission từ những gì nhìn thấy. Mất gói ở đường mirror hoặc capture một chiều có thể làm suy luận sai.
+?Client gửi SYN seq 800. Server chấp nhận, trường ACK của SYN+ACK là gì?|801|800|802|0|SYN chiếm một số thứ tự, nên phía nhận chờ 801.
+?Segment dữ liệu seq 1001 dài 500 byte đến đủ, không có SYN hay FIN. ACK kế là gì?|1501|1500|1002|501|Byte cuối là 1500 nên byte tiếp theo là 1501.
+?Phía nhận quảng bá TCP Window bằng 0. Cách diễn giải nào sát nhất?|Phía nhận tạm chưa có chỗ nhận thêm|Băng thông vật lý bằng 0|Router đã giảm TTL về 0|Chắc chắn cáp đứt|Đây là điều khiển luồng phía nhận, có thể liên quan ứng dụng đọc dữ liệu chậm.
+?Trên trace sát server, request đã đến đủ nhưng phải 900 ms mới có byte phản hồi đầu tiên, không thấy retransmission. Kiểm tra đâu trước?|Xử lý ứng dụng và dịch vụ phụ thuộc|Chỉ tốc độ uplink máy trạm|Số VLAN trong campus|Độ dài community SNMP|Khoảng chờ được nhìn thấy tại server làm tăng khả năng vấn đề nằm phía xử lý.
+?Ba duplicate ACK liên tiếp trong TCP Reno có thể kích hoạt cơ chế nào?|Fast retransmit|PortFast|GARP|SNMP Inform|ACK lặp gợi ý một đoạn dữ liệu bị thiếu, cho phép truyền lại trước khi chờ hết timer.
+
+#dpi|SPI, DPI và phân tích lưu lượng mã hóa|V.3:14-26 V.3:28-32 tan:787-793|Độ sâu phân tích cao hơn có thể cho nhiều ngữ cảnh nhưng tăng chi phí và rủi ro riêng tư. Chọn bằng chứng tối thiểu đủ trả lời câu hỏi.
+SPI và trạng thái kết nối|Kiểm tra địa chỉ, port, giao thức và quan hệ với trạng thái phiên. Một kết nối TCP tới 443 chỉ gợi ý HTTPS, không tự chứng minh ứng dụng hay độ an toàn.
+DPI|Phân tích sâu nội dung giao thức khi có thể quan sát hợp lệ, có thể cần ghép lại dữ liệu. Chữ ký khớp mẫu đã biết. Heuristic xét bối cảnh và hành vi, có nguy cơ dương tính giả.
+Giới hạn|Mã hóa che phần payload. Kiểm tra sâu tiêu tốn CPU, bộ nhớ và có thể làm tăng trễ. Giới hạn người xem, thời gian giữ và mức thu thập, ưu tiên dữ liệu tổng hợp khi đủ dùng.
+ETA|Encrypted Traffic Analytics dùng metadata như kích thước, hướng, nhịp gói và thông tin bắt tay còn quan sát được để ước lượng loại hoặc bất thường mà không đọc nội dung rõ. Kết quả mang tính xác suất.
+>Thống kê cho thấy lưu lượng 443 tăng đột biến vào ban đêm. Làm sao phân biệt tác vụ hợp lệ với dịch vụ ngoài chính sách?|Đối chiếu máy, đích, thời gian, danh mục ứng dụng và lịch công việc. Nếu nội dung mã hóa, dùng metadata và log được cấp phép để kiểm chứng. Không gán nhãn chỉ theo port.
+!Dữ kiện “không thấy chữ ký” không chứng minh an toàn. Kết luận cần nêu nguồn và giới hạn quan sát.
+?Muốn suy luận bất thường từ kích thước và thời gian gói khi payload đã mã hóa. Chọn cách nào?|ETA|Đọc thẳng plaintext bằng MAC|Chỉ so VLAN ID|Thay subnet mask|ETA phân tích đặc trưng quan sát được, kết quả cần xác minh.
+?DPI dựa trên chữ ký có điểm yếu trực tiếp nào?|Có thể bỏ sót mẫu chưa có chữ ký hoặc nội dung bị mã hóa|Không cần bất kỳ tài nguyên xử lý nào|Luôn biết tác giả ứng dụng|Chỉ nhìn VLAN ID|So mẫu phụ thuộc dữ liệu có thể đọc và tập mẫu hiện có.
+?Kết luận nào có cơ sở nhất chỉ từ một flow TCP đích 443?|Cổng gợi ý HTTPS nhưng chưa xác nhận ứng dụng|Chắc chắn là trình duyệt web|Chắc chắn toàn bộ nội dung an toàn|Có thể đọc được mọi payload|Địa chỉ và port không đủ mô tả ngữ nghĩa ở tầng ứng dụng.

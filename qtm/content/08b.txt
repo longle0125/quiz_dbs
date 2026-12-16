@@ -1,0 +1,52 @@
+#python|Python cho dữ liệu quản trị mạng|VIII.2:1-15 py:9-20 py:21-23 py:41-47 py:65-90|Biến một báo cáo CLI thành dữ liệu có thể kiểm thử. Bắt đầu từ kiểu dữ liệu, chọn phép biến đổi rồi định nghĩa kết quả mong đợi cho cả trường hợp rỗng.
+Kiểu và cấu trúc|str cho hostname hoặc IP, int cho VLAN ID và bộ đếm, float cho tỷ lệ, bool cho điều kiện. list giữ thứ tự và phần tử lặp, set loại trùng, dict ánh xạ khóa tới giá trị, tuple hữu ích cho khóa cố định.
+Điều kiện và vòng lặp|Dùng if để lọc theo trạng thái, for để duyệt inventory. Phân biệt so sánh == với phép gán =. Dữ liệu từ text cần chuyển kiểu trước khi tính. Chuỗi "100" và "9" so theo từ điển, khác thứ tự số.
+Hàm, tệp và ngoại lệ|Hàm nhận đầu vào rõ, return kết quả để kiểm thử. with quản lý vòng đời tệp. try/except theo loại lỗi dự kiến, finally giải phóng tài nguyên. Không nuốt lỗi và báo thành công giả.
+~def online(rows):\n    result = []\n    for row in rows:\n        if row.get("state") == "up":\n            result.append(row["name"])\n    return result
+>Với rows gồm Gi1 up, Gi2 down và Gi3 thiếu state, hàm trả gì?|Danh sách chỉ chứa tên Gi1. get trả None nếu thiếu state và không có mặc định, nên Gi3 bị bỏ qua. Nếu Gi1 thiếu name thì truy cập bằng ngoặc vuông lại gây KeyError.
+!Một chuỗi "False" không rỗng là truthy trong Python. Khi API gửi chuỗi trạng thái, so với giá trị rõ ràng thay vì chỉ kiểm tra điều kiện có giá trị.
+?Kiểu nào tiện để tra hostname theo khóa IP duy nhất?|dict|float|bool|Một ký tự|Dictionary ánh xạ khóa tới giá trị và hỗ trợ tra trực tiếp.
+?Thiếu khóa state trong dict d, biểu thức d.get("state", "unknown") trả về gì?|"unknown"|Luôn KeyError|True|Danh sách rỗng|get dùng giá trị mặc định nếu không tìm thấy khóa.
+?Vì sao cần int trước khi so hai chuỗi "100" và "9" theo tải?|Tránh so theo thứ tự ký tự|Để đổi IP thành MAC|Để mã hóa mật khẩu|Vì Python không hỗ trợ chuỗi|Ở dạng chuỗi ký tự đầu 1 đứng trước 9, còn 100 lớn hơn 9 khi là số.
+?Trong hàm cần trả danh sách cho bộ kiểm thử, thao tác nào đưa giá trị về nơi gọi?|return result|print(result) đơn độc|pass|continue|print gửi ra màn hình, return cung cấp giá trị cho caller.
+
+#netmiko|Paramiko, Netmiko, NAPALM và Nornir|VIII.1:37-39 VIII.2:3-15 py:97-107 py:117-145|Tách trách nhiệm giữa kênh SSH, cách tương tác CLI, mô hình trạng thái và việc điều phối tập thiết bị.
+Paramiko và Netmiko|Paramiko cung cấp giao tiếp SSH cấp thấp. Netmiko thêm hiểu biết theo nền tảng về prompt, chế độ CLI và phân trang. ConnectHandler(**device) trải dict thành tham số có tên. device_type giúp chọn trình điều khiển.
+Vòng đời Netmiko|Khai báo thông tin → tạo phiên → gửi thao tác → đóng phiên. send_command thường đọc một lệnh show, send_config_set xử lý chuỗi lệnh cấu hình, send_config_from_file lấy lệnh từ tệp. Việc lưu bền vững là bước khác, tùy nền tảng.
+Tính bền vững của batch|Phân biệt lỗi hết thời gian với lỗi xác thực. Quản lý từng host bằng phạm vi xử lý lỗi riêng, giới hạn số lần thử, ghi kết quả không chứa bí mật và đóng phiên cả khi có lỗi.
+NAPALM và Nornir|NAPALM cung cấp giao diện thống nhất như getter trạng thái và so candidate với cấu hình chạy trên driver hỗ trợ. Nornir tổ chức inventory và chạy task bằng Python, có thể điều phối Netmiko hoặc NAPALM.
+~# Đối tượng session ở đây đại diện cho phiên đã được cấp quyền\ntry:\n    output = session.send_command("show ip interface brief")\nfinally:\n    session.disconnect()
+>Thiết bị thứ 50 mất liên lạc trong đợt chỉ đọc 100 máy. Nên đặt xử lý lỗi ở đâu?|Bọc từng lần xử lý host trong vòng lặp để ghi lỗi riêng và tiếp tục các máy độc lập, đồng thời kiểm soát ngưỡng dừng nếu có lỗi hệ thống. Báo rõ danh sách thất bại cuối đợt.
+!send_config_set không tự bảo đảm lũy đẳng hoặc lưu startup. Lời gọi trả về cũng chưa chứng minh ý định mạng đã đạt.
+?ConnectHandler(**device) dùng ** để làm gì khi device là dict?|Truyền từng khóa như tên tham số|Truyền dict dưới dạng chuỗi JSON|Truyền giá trị theo vị trí, bỏ qua khóa|Lặp qua từng khóa để mở nhiều kết nối|Trong lời gọi hàm, **mapping cung cấp các keyword argument.
+?Netmiko dùng phương thức nào phù hợp nhất để đọc một lệnh show?|send_command|send_config_set|save_config|disconnect|send_command thường gửi lệnh quan sát và trả output.
+?Khối nào phù hợp để đóng phiên dù xử lý có phát sinh ngoại lệ?|finally|Chỉ if thành công|continue trước thao tác|Một comment|finally chạy khi rời phạm vi try trong cả trường hợp hoàn tất hay ngoại lệ.
+?Muốn điều phối inventory và task mạng trong Python với plugin Netmiko. Công cụ nào sách giới thiệu?|Nornir|Jinja2 thuần|NTP|Syslog|Nornir quản lý inventory, task và kết quả. Netmiko có thể là lớp giao tiếp.
+?Cần API getter và so sánh cấu hình ứng viên theo driver đa hãng. Công cụ phù hợp?|NAPALM|getpass|CSV|BPF|NAPALM tạo lớp trừu tượng đa nền tảng, từng thao tác còn phụ thuộc driver.
+
+#recovery|Phục hồi thảm họa và xác minh rollback|VIII.2:16-31 man:437-448 cc2:476-480|Khi xảy ra sự cố diện rộng, ưu tiên cô lập tác động và bảo toàn bằng chứng. Tự động hóa chỉ hữu ích khi đã chọn đúng trạng thái cần khôi phục.
+Detect & Isolate|Xác định phạm vi, thời điểm và dịch vụ bị ảnh hưởng. Đóng băng thay đổi liên quan, cô lập miền lỗi mà vẫn duy trì đường quản trị an toàn. Nhóm cảnh báo theo phụ thuộc.
+Assess & RCA|Phân biệt lỗi nguồn, cáp, loop, sai cấu hình hoặc startup cũ. Đối chiếu log, timeline triển khai, diff và kết quả đo. Event masking giúp giảm nhiễu nhưng phải bảo tồn lịch sử.
+Recover & Rollback|Chọn phiên bản tốt đã kiểm chứng, phù hợp model và phiên bản OS. Phân biệt cơ chế merge với replace. Triển khai có giới hạn và điểm dừng. Nếu đường quản trị chính mất, dùng kênh ngoài băng được ủy quyền.
+Verify & Post-mortem|Đối chiếu tính toàn vẹn bản sao với mốc tin cậy, kiểm thử kết nối, dịch vụ, tải, cấu hình chạy và lưu. Cập nhật SSOT, lưu timeline, thời gian khôi phục và biện pháp ngăn lặp.
+>51 báo động gồm router WAN và 50 switch sau nó. Cần khôi phục đồng loạt 51 cấu hình không?|Không. Kiểm tra điểm phụ thuộc chung và quan sát từ site bằng kênh khác. Khôi phục thành phần có bằng chứng hỏng rồi đánh giá lại các cảnh báo còn lại. Tránh biến lỗi đơn lẻ thành sự cố diện rộng.
+!Hash khớp chỉ chứng minh dữ liệu khớp bản tham chiếu theo thuật toán đã dùng. Không chứng minh cấu hình đó đúng với topology hiện tại hoặc dịch vụ hoạt động.
+?Theo quy trình bốn bước, bước nào ngay sau phát hiện và cô lập?|Đánh giá và phân tích nguyên nhân|Đóng ticket|Triển khai tất cả bản cũ|Xóa log|Cần xác định lỗi trước khi chọn phương án khôi phục.
+?Mất kết nối quản trị in-band vì thay đổi cấu hình trong khi forwarding còn tốt. Cần dự trù gì?|Kênh quản trị ngoài băng độc lập được cấp quyền|Tăng số dashboard cùng đường|Tăng thời gian polling|Chỉ lưu file local trên router đó|OOB tách khỏi miền lỗi của đường quản trị đang bị ảnh hưởng.
+?Đã đối chiếu hash file backup khớp. Việc nào vẫn cần làm?|Kiểm tra tính phù hợp và dịch vụ sau khôi phục|Mặc định mọi ứng dụng đã hoạt động|Xóa toàn bộ lịch sử|Bỏ quản lý phiên bản|Tính toàn vẹn tệp và đúng chức năng là hai tiêu chí riêng.
+?Ba lần phục hồi mất 10, 15, 35 phút. Thời gian khôi phục trung bình?|20 phút|15 phút|60 phút|30 phút|Tổng 60 chia ba sự cố được 20 phút. Xác định nhất quán mốc bắt đầu và kết thúc.
+
+#ansible|Ansible, Jinja2 và tính lũy đẳng|VIII.2:32-46 cc2:481-488 py:135-143|Từ một mẫu kiểm thử được, tạo nhiều cấu hình khác nhau bằng dữ liệu riêng từng thiết bị. Dự liệu cả lỗi từng phần và lần chạy lại.
+Agentless push|Control node điều phối công việc qua kết nối như SSH hoặc NETCONF, không cần daemon Ansible thường trú trên thiết bị mạng theo mô hình trong môn. Puppet và Chef trong bảng so sánh thường được mô tả theo kiểu agent kéo.
+Inventory và playbook|Inventory INI hoặc YAML nhóm host và định danh. Playbook YAML chọn hosts và tổ chức task. group_vars cho phần chung, host_vars cho khác biệt từng host như router ID. Tên phải khớp inventory.
+Jinja2|Biến dùng hai cặp ngoặc nhọn. Khối for lặp theo danh sách, endfor kết thúc. Tách mẫu và dữ liệu giúp tạo cùng cấu trúc cho nhiều site. Kiểm tra vùng OSPF và tính duy nhất router ID.
+Idempotency|Cùng ý định, môi trường không đổi, chạy lại không thay đổi trạng thái đích đã đạt. Module phù hợp có thể trả changed=false ở lần hai. Tác vụ tùy ý hoặc template có timestamp động vẫn có thể tạo sai lệch.
+Phạm vi lỗi và Day-0|Một host lỗi không tự rollback các host đã xong. Chia đợt, kiểm tra trước/sau, có chiến lược dừng và phục hồi. Site mới cần quản trị ban đầu có thể truy cập, inventory, biến và cơ chế bootstrap như ZTP được kiểm soát.
+~{% for vlan in vlans %}\nvlan {{ vlan.id }}\n name {{ vlan.name }}\n{% endfor %}
+>50 switch cần cùng 10 VLAN. Có phải viết 500 khối cấu hình bằng tay?|Lưu 10 đối tượng vào biến dùng chung, chọn 50 switch trong inventory, render và áp bằng task phù hợp. Chạy thử một nhóm, so diff và chạy lại để kiểm tra lũy đẳng. Tổng 500 cặp switch–VLAN cần kiểm chứng.
+!Agentless không có nghĩa là không cần kênh quản trị hay quyền. Lũy đẳng không đồng nghĩa giao dịch nguyên tử hoặc tự rollback.
+?Muốn đổi router ID duy nhất của BR21 mà không sao chép playbook, nên sửa gì?|Biến host_vars của BR21|Đổi một hằng chung cho toàn mạng|Xóa inventory|Thêm chú thích vào mọi file|host_vars gắn giá trị riêng với hostname trong inventory.
+?Playbook đạt trạng thái mong muốn ở lần đầu. Lần hai cùng dữ liệu, module lũy đẳng đúng sẽ thường báo gì?|ok, changed=false|failed trên mọi host|changed=true bắt buộc|Xóa cấu hình rồi tạo lại|Khi trạng thái đã khớp, không cần tạo thêm thay đổi.
+?Host 45 trong đợt push không xác thực được. Có mặc định rollback 44 host đã thành công không?|Không, cần chiến lược phục hồi rõ ràng|Có, mọi task là giao dịch ACID|Có nếu dùng YAML|Có nếu inventory là INI|Thứ tự và hành vi dừng tùy strategy, nhưng thành công trước đó không tự hoàn tác.
+?Vai trò chính của inventory là gì?|Mô tả host và nhóm đích|Băm mật khẩu|Thay tất cả template|Chứa từng frame bắt được|Inventory trả lời thực thi trên đâu, playbook mô tả làm gì.
+?Thành phần nào biến cấu trúc có {{ vlan.id }} thành text riêng theo từng VLAN?|Jinja2|RADIUS|MIB-II|TACACS+|Jinja2 kết hợp mẫu, biến và cấu trúc lặp để render đầu ra.

@@ -1,0 +1,43 @@
+#planes|Ba mặt phẳng và phạm vi tác động|VII.1:1-6 VII.1:15 cc2:404-408|Một thiết bị vừa chuyển frame, vừa học đường đi và vừa cho phép quản trị. Triệu chứng ở một mặt phẳng có thể bắt nguồn từ mặt phẳng khác.
+Data plane|Chuyển tiếp lưu lượng người dùng dựa trên bảng đã có, thường bằng phần cứng. Quan sát tải, drop, lỗi cổng và việc thực thi chính sách chuyển tiếp.
+Control plane|Duy trì topology và tính thông tin để lập trình bảng chuyển tiếp. Bản tin định tuyến, OSPF Hello và BPDU liên quan mặt phẳng này. Kiểm tra trạng thái láng giềng và tải xử lý.
+Management plane|Cấu hình và quan sát qua SSH, SNMP, Syslog hay API. Tách đường quản trị, giới hạn truy cập, xác thực và kiểm toán thay đổi để giảm rủi ro ảnh hưởng toàn hệ thống.
+>CPU tính toán topology quá tải và phiên SSH không phản hồi, trong khi một số gói vẫn đi qua.|Nguyên nhân có thể ở control plane, triệu chứng lan tới management plane vì dùng chung tài nguyên. Phần cứng tiếp tục dùng bảng cũ trong một khoảng. Cần kiểm tra đồng thời CPU, thay đổi láng giềng và dữ liệu chuyển tiếp.
+!Phân loại theo chức năng. Một gói SSH chuyển ngang router trung gian là dữ liệu transit của router đó, nhưng là lưu lượng quản trị đối với thiết bị đích.
+?Tra bảng đã có để đẩy frame ra đúng cổng thuộc mặt phẳng nào?|Data|Control|Management|Accounting|Đó là công việc forwarding trên đường dữ liệu.
+?Tính toán đường đi dựa trên bản tin OSPF thuộc mặt phẳng nào?|Control|Data|Management|Presentation|Giao thức điều khiển tạo thông tin dùng cho chuyển tiếp.
+?Ràng buộc quyền đăng nhập quản trị bằng AAA trực tiếp bảo vệ mặt phẳng nào?|Management|Data thuần túy|Physical|Transport|Mục tiêu là kiểm soát hành vi quản trị thiết bị.
+
+#risk|Tài sản, mối đe dọa và ma trận rủi ro|VII.1:7-16 VII.1:20-21 cc2:116-128 man:455-458|Phân biệt thứ cần bảo vệ, điều có thể gây hại, điểm yếu cho phép tác động và hậu quả còn lại sau kiểm soát.
+Asset, threat, vulnerability|Asset là tài sản như dữ liệu hay dịch vụ. Threat là nguồn hoặc sự kiện có khả năng gây hại. Vulnerability là điểm yếu về phần mềm, cấu hình, quy trình hoặc con người. Khai thác là việc lợi dụng điểm yếu.
+Đánh giá rủi ro|Slide dùng mô hình tài sản × đe dọa × điểm yếu để ghi nhớ. Khi xếp hạng, so khả năng xảy ra với mức thiệt hại. Ưu tiên ô cao–cao, đánh giá lại rủi ro còn lại sau kiểm soát.
+Nhận diện tác động|Giả mạo danh tính làm sai đối tượng tin cậy. Trung gian trái phép đe dọa bí mật và toàn vẹn. DoS làm suy giảm sẵn sàng, DDoS có nhiều nguồn. Phản xạ và khuếch đại có thể khiến tải đến bất cân xứng với giao dịch hợp lệ.
+Đánh giá phòng vệ|Kiểm kê tài sản và phụ thuộc, đối chiếu tình trạng cập nhật, chính sách, nhật ký và kết quả đánh giá được phê duyệt. Phân công người chịu trách nhiệm và bằng chứng khắc phục.
+>Dịch vụ đăng ký có dữ liệu quan trọng, tài khoản nhân viên đã nghỉ chưa thu hồi. Phân tích rủi ro.|Tài sản là dữ liệu và tính sẵn sàng dịch vụ. Điểm yếu là quy trình offboarding. Nguy cơ là truy cập không còn hợp lệ. Thu hồi quyền, rà log, đối chiếu danh sách nhân sự và tự động hóa vòng đời tài khoản.
+!Một cảnh báo từ một nguồn không chứng minh nguyên nhân. Xem chiều lưu lượng, mức nền, log dịch vụ và nhiều điểm đo trước khi kết luận.
+?Tài khoản người đã nghỉ vẫn còn quyền ghi vì thiếu bước thu hồi. Đây là ví dụ điển hình của gì?|Điểm yếu quy trình|Một chỉ số băng thông|Giải pháp dự phòng|Một giao thức định tuyến|Điểm yếu nằm ở vòng đời cấp và thu hồi quyền.
+?Mất khả năng cung cấp dịch vụ tác động trực tiếp nhất tới thuộc tính nào?|Sẵn sàng|Bí mật|Xác thực danh tính|Không thể chối bỏ|Availability phản ánh khả năng sử dụng dịch vụ khi cần.
+?Trong ma trận khả năng và tác động, trường hợp nào cần ưu tiên nhất nếu các yếu tố khác bằng nhau?|Khả năng cao, thiệt hại cao|Khả năng thấp, thiệt hại thấp|Khả năng cao, thiệt hại thấp|Khả năng thấp, thiệt hại cao|Giao của cả hai trục ở mức cao là ô rủi ro cao nhất của ma trận.
+
+#depth|Con người, chính sách và phòng thủ chiều sâu|VII.1:17-19 VII.1:22-29 cc2:118-130 tan:865-873|Một lớp kiểm soát có thể thất bại. Đặt nhiều lớp độc lập để hạn chế phạm vi sự cố và hỗ trợ phục hồi.
+Nhận diện mã độc|Virus gắn với vật chủ, worm có khả năng tự lan, trojan giả dạng chức năng hợp lệ, ransomware khóa hoặc mã hóa dữ liệu để đòi tiền. Đây là các đặc điểm phân loại, một mẫu có thể kết hợp nhiều đặc điểm.
+Phishing|Các dấu hiệu cần kiểm chứng gồm tên miền gần giống, áp lực thời gian, liên kết bất thường và yêu cầu thông tin riêng. Xác nhận bằng kênh độc lập, báo đội phụ trách và không cung cấp bí mật qua liên kết chưa được xác minh.
+Ba trụ cột|Con người được huấn luyện, chính sách nêu trách nhiệm và tiêu chí, công nghệ thực thi và ghi nhận. Khi đọc ví dụ chính sách mật khẩu, phân biệt độ dài, yêu cầu ký tự, vòng đời và khóa tạm. Các con số trên slide chỉ là ví dụ của môn.
+Các vành đai|Kiểm soát vật lý từ tòa nhà tới phòng máy và tủ rack. Bảo vệ thiết bị bằng danh tính, lớp 2 bằng chính sách cổng, lớp 3 bằng phân vùng, biên bằng firewall và IPS. Tiếp tục bảo vệ host, ứng dụng, dữ liệu và bản sao.
+>Một phòng máy có tủ rack mở và tài khoản dùng chung dù đã có firewall. Chọn biện pháp theo ba trụ.|Phân công và hướng dẫn người phụ trách, lập quy trình cấp quyền và nhật ký vào phòng, khóa tủ và cấp tài khoản định danh có quyền tối thiểu. Kiểm tra lại quyền định kỳ.
+!Thiết bị biên không thay thế kiểm soát nội bộ. Cần giới hạn cả quyền của chủ thể đã đăng nhập.
+?Đặc tính nào phân biệt worm với virus theo slide?|Tự lan mà không cần bám tệp chủ|Chỉ lây khi chạy một tệp chủ đã nhiễm|Luôn phải ngụy trang thành phần mềm hữu ích|Đặc trưng chủ yếu là mã hóa để đòi tiền|Worm có khả năng tự lan. Virus gắn với vật chủ thực thi.
+?Thư báo khóa tài khoản sau vài phút, đường dẫn tên miền gần giống trường. Hành động đúng?|Xác minh qua kênh chính thức độc lập và báo cáo|Dựa vào logo để tin|Chuyển tiếp cho cả lớp kèm liên kết|Cung cấp mã xác thực qua thư|Sự khẩn cấp và tên miền gần giống là tín hiệu cần kiểm chứng qua nguồn độc lập.
+?Ví dụ nào thể hiện phòng thủ chiều sâu?|Kiểm soát vật lý, VLAN, AAA và sao lưu|Dùng hai nguồn điện cho cùng thiết bị tường lửa|Tăng số cổng trunk giữa cùng hai switch phân phối|Lưu hai bản sao log trên cùng máy chủ|Các lớp độc lập hạn chế hậu quả khi một kiểm soát thất bại.
+
+#ssh|Bảo vệ thiết bị và xác minh SSH|VII.1:30-46 cc1:184-193 cc2:134-141|Phân biệt truy cập vật lý, quyền thực thi và bảo vệ đường truyền từ xa. Thay đổi xác thực cần có phương án quản trị dự phòng.
+Console, EXEC và VTY|Console là đường quản trị cục bộ. User EXEC thường có dấu >, privileged EXEC có dấu #. enable secret bảo vệ bước tăng quyền trong mô hình cục bộ. VTY là đường đăng nhập từ xa.
+Danh tính cục bộ|login local tra tài khoản cục bộ. Chỉ đặt mật khẩu đường dây không tạo tài khoản riêng. Phân biệt băm lưu bí mật với mã hóa phiên. Slide so type 5 dựa MD5, type 8 dùng PBKDF2-SHA256 và type 9 dùng scrypt.
+Telnet và SSH|Telnet TCP 23 truyền rõ, SSH thường ở TCP 22 bảo vệ nội dung và hỗ trợ xác minh máy chủ. Trong ví dụ IOS, định danh hostname và domain đi trước sinh khóa, chọn SSHv2 và kiểm tra nguồn xác thực trước khi giới hạn VTY.
+Kiểm chứng|show ip ssh xem trạng thái và phiên bản dịch vụ, show ssh xem phiên. Kiểm tra đúng phạm vi VTY, chính sách nguồn, tài khoản hợp lệ và phương án phục hồi trước khi đóng phiên quản trị đang hoạt động.
+>Bật login local nhưng cơ sở tài khoản trống. SSH có hoạt động chỉ nhờ đã tạo khóa máy chủ không?|Không. Kênh bảo mật và xác thực người dùng là hai việc độc lập. Cần tài khoản hợp lệ hoặc phương thức AAA được duyệt, cùng đường quản trị dự phòng.
+!Băm mật khẩu khi lưu không mã hóa gói Telnet. Ngược lại, bật SSH không tự loại bỏ tài khoản dùng chung hay quyền quá rộng.
+?Lệnh login local dựa vào dữ liệu nào trong mô hình cục bộ?|Kho người dùng trên thiết bị|Mật khẩu của riêng đường VTY|Cơ sở người dùng ở máy chủ RADIUS|Mật khẩu vào privileged EXEC|login local yêu cầu tài khoản cục bộ chứ không chỉ mật khẩu trên line.
+?Muốn kiểm tra phiên bản dịch vụ SSH trên IOS theo slide, dùng lệnh nào?|show ip ssh|show vlan brief|show etherchannel summary|show standby brief|show ip ssh cho biết trạng thái dịch vụ. show ssh tập trung phiên kết nối.
+?TCP 23 và TCP 22 tương ứng với cặp nào theo thứ tự?|Telnet, SSH|SSH, Telnet|HTTPS, HTTP|RADIUS, TACACS+|Telnet thường dùng 23 và không bảo mật nội dung, SSH thường dùng 22.
+?Kiểu lưu bí mật type 9 trong bảng so sánh Cisco IOS sử dụng gì?|scrypt|MD5|Mã rõ|BER|Type 9 sử dụng scrypt, type 8 là PBKDF2-SHA256 và type 5 dựa MD5.

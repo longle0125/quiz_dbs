@@ -1,0 +1,71 @@
+#loop|Vì sao dự phòng có thể gây vòng lặp?|II:1-8 tan:356-364 cc1:266-270|Dự phòng vật lý thêm một đường thay thế. Ở lớp 2 cần kiểm soát cả những đường đang chuyển tiếp để frame không quay về chính nó.
+SPOF|Một phần tử mà chỉ riêng nó hỏng đã làm mất dịch vụ. Hai dây đi chung một ống giảm rủi ro lỗi cổng nhưng vẫn chung rủi ro đứt tuyến.
+Learning và flooding|Switch học MAC nguồn theo cổng vào trong từng VLAN. Broadcast và unicast chưa biết đích được phát ra các cổng thích hợp còn lại cùng VLAN. Frame Ethernet thông thường không có TTL lớp 2 để chặn vòng lặp.
+Ba dấu hiệu của loop|Bản sao tăng gây bão broadcast. Cùng MAC nguồn liên tục xuất hiện ở các cổng khác nhau làm bảng MAC dao động. Máy đích có thể nhận trùng frame trong khi CPU và đường truyền bão hòa.
+Cây logic|STP trao đổi BPDU để giữ tập đường không vòng. Một cổng không chuyển dữ liệu vẫn có thể xử lý BPDU. Khi đường chính hỏng, topology logic có thể được tính lại.
+>Một dây nối hai cổng tường cùng VLAN, cả tầng chậm và đèn cổng nhấp nháy dày đặc.|Xác nhận broadcast tăng cùng thông báo MAC flapping. Cô lập liên kết vừa thay đổi theo quy trình và xem mức tải trở lại. Bảo vệ cổng biên và kiểm tra STP để ngừa lặp lại.
+!TTL của IP chỉ giảm khi qua bước định tuyến. Nó không cứu một frame quay vòng hoàn toàn trong miền chuyển mạch.
+?Vì sao frame broadcast Ethernet có thể tồn tại dai dẳng trong vòng lặp?|Không có bộ đếm hop như IP TTL ở header Ethernet thông thường|Switch liên tục tăng trường TTL|ARP luôn truyền qua router|Mỗi switch luôn thay MAC nguồn bằng MAC mình|Bridge chuyển frame mà không thực hiện bước giảm TTL của router.
+?MAC của một PC cố định liên tục nhảy giữa hai uplink kèm broadcast tăng. Giả thuyết ưu tiên?|Loop lớp 2|Thiếu DNS record|Sai subnet mask máy in|Hết địa chỉ DHCP|Bản sao của cùng frame đi vào từ nhiều hướng khiến switch học lại cổng cho cùng MAC.
+?Hai uplink độc lập cùng đi qua một máng cáp. Sự cố nào vẫn có thể cắt cả hai?|Máng cáp bị phá hỏng|Hỏng riêng một module quang|Một cổng bị shutdown|Một sợi bị tháo tại switch|Máng chung tạo miền lỗi chung dù có hai interface riêng.
+
+#root|Bầu Root Bridge và chọn vai trò cổng|II:9-12 cc1:270-278 tan:361-363|Giải sơ đồ STP theo ba lượt. Chọn gốc chung, chọn đường về gốc trên từng switch, rồi so hai đầu mỗi segment.
+Bridge ID · BID|Trong cùng instance, BID nhỏ hơn thắng. So priority có kèm extended system ID trước, rồi MAC nhỏ hơn. Trên Cisco dùng extended ID, priority cơ sở thường mặc định 32768 và cấu hình theo bước 4096.
+Root Port · RP|Mỗi switch khác gốc trong cây liên thông chọn một đường tốt nhất về root. Cộng chi phí cổng nhận vào cost đã quảng bá. Hòa thì ưu tiên BID bên gửi thấp hơn, Port ID bên gửi thấp hơn, cuối cùng xét Port ID cục bộ nếu cần.
+Designated Port · DP|Trên mỗi segment, bên quảng bá đường tốt nhất về root làm DP. So Root ID, root path cost của switch gửi, BID rồi Port ID gửi theo thứ tự tăng. Root không có RP và thường là DP trên mỗi đường điểm–điểm của nó.
+Path cost|Thang ngắn thường cho 100 Mb/s bằng 19, 1 Gb/s bằng 4 và 10 Gb/s bằng 2. Thang dài dùng giá trị khác, phải theo dữ kiện đề. STP chọn tổng chi phí chứ không đếm hop.
+>R là gốc. A–R cost 4, B–R cost 19, B–A cost 4. Cổng nào bị loại khỏi đường chuyển tiếp?|A về R có cost 4. B qua A có cost 4 + 4 = 8, thấp hơn 19, nên B chọn B–A làm RP. A là DP về B. Cổng B hướng trực tiếp R dự phòng, đầu R vẫn DP.
+!Nếu đề cho priority đã gồm VLAN ID, không cộng VLAN lần nữa. Priority thấp thắng STP nhưng priority cao thường thắng FHRP.
+?Trong VLAN 10, A có priority cơ sở 24576 và MAC lớn hơn B có priority 32768. Ai là root nếu chỉ có hai switch?|A|B|Cả hai|Không đủ vì thiếu tốc độ|So priority trước MAC, cùng VLAN nên A có BID nhỏ hơn.
+?Một switch có đường 100 Mb/s trực tiếp và đường hai chặng 1 Gb/s về gốc. Dùng cost ngắn 19 và 4, tổng cost tốt nhất là bao nhiêu?|8|4|19|23|Hai liên kết gigabit có tổng 4 + 4, tốt hơn đường trực tiếp 19.
+?Hai switch cùng root cost phát BPDU lên một segment, không phải root, BID khác nhau. Ai làm DP?|Bên có BID nhỏ hơn|Bên có MAC lớn hơn bất kể priority|Bên có BID lớn hơn|Cả hai cùng là RP|Khi Root ID và chi phí bằng nhau, BID của bên gửi là tiêu chí kế tiếp.
+?Trong một instance liên thông có 7 switch, có tổng cộng bao nhiêu Root Port khi ổn định?|6|7|1|14|Gốc có 0 RP, mỗi switch còn lại có đúng 1 RP.
+?Switch nhận hai đường bằng cost từ cùng một bridge qua hai cổng gửi 128.3 và 128.6. Ưu tiên BPDU nào?|Cổng gửi 128.3|Cổng gửi 128.6|Cổng nhận có số lớn nhất bất kể cổng gửi|Luôn chia đôi lưu lượng|Sau BID bên gửi, chọn Port ID bên gửi thấp hơn.
+
+#rstp|Hội tụ STP, RSTP và Rapid PVST+|II:10-14 cc1:278-288 cc1:294-301|Vai trò nói cổng được chọn làm gì, trạng thái nói hiện giờ cổng học và chuyển frame ra sao.
+STP 802.1D cổ điển|Blocking không học MAC dữ liệu, Listening xử lý thông tin cây, Learning bắt đầu học MAC, Forwarding học và chuyển, Disabled không tham gia. Mặc định Hello 2 s, Max Age 20 s và Forward Delay 15 s.
+Thời gian hội tụ|Khi cần chờ thông tin cũ hết hạn, tổng gần 20 + 15 + 15 = 50 s. Phát hiện trực tiếp có thể bỏ thời gian chờ đầu. Đây là kịch bản với timer mặc định, không phải mọi sự cố đều mất 50 s.
+RSTP 802.1w|Gộp thành Discarding, Learning và Forwarding. Proposal/Agreement trên link điểm–điểm và đồng bộ cổng cho phép chuyển nhanh khi đủ điều kiện. Alternate là đường dự phòng về root, Backup dự phòng DP của chính bridge trên segment chung.
+Rapid PVST+|Cisco duy trì một cây RSTP cho mỗi VLAN. Chọn gốc khác nhau theo VLAN để sử dụng các uplink khác nhau, đổi lại tốn thêm trạng thái và BPDU. MST có thể nhóm nhiều VLAN vào một instance.
+>Một switch báo Alternate, Discarding, đường vật lý up. Có phải cổng hỏng?|Đây là cổng dự phòng hợp lệ. Kiểm tra root và cost của đúng VLAN. Nếu RP mất và đường thay thế hợp lệ, Alternate có thể lên thay nhanh.
+!Tốc độ dưới một giây là tình huống thuận lợi, không phải cam kết. Link chia sẻ, thiết bị chạy STP cũ hoặc mất BPDU có thể làm chậm hội tụ.
+?Trạng thái nào học MAC nhưng chưa chuyển frame dữ liệu?|Learning|Listening|Discarding|Blocking|Learning xây bảng trước khi nhận nhiệm vụ chuyển tiếp.
+?STP cổ điển phải chờ Max Age 20 s và hai lần Forward Delay 15 s. Tổng thời gian?|50 s|35 s|30 s|20 s|Cộng thời gian hết hạn, Listening và Learning.
+?RSTP gọi cổng dự phòng cho đường về root qua bridge khác là gì?|Alternate|Backup|Designated|Edge|Backup dự phòng DP của cùng bridge trên một segment, Alternate cung cấp đường khác về gốc.
+?Cần VLAN 10 đi theo cây gốc A, VLAN 20 đi theo cây gốc B trên mạng Cisco dùng hội tụ nhanh. Lựa chọn nào trực tiếp phù hợp?|Rapid PVST+|Một instance STP chung|PAgP|HSRP|Rapid PVST+ duy trì cây độc lập theo VLAN.
+
+#lacp|EtherChannel và thương lượng LACP|II:15-18 II:21 cc1:301-310|STP nhìn một Port-channel hợp lệ như một liên kết logic. Từng frame vẫn đi trên một thành viên vật lý của bó.
+LACP|Chuẩn mở từ 802.3ad, nay thuộc 802.1AX. Active chủ động khởi tạo, passive phản hồi. Active–active và active–passive thương lượng được nếu thông số tương thích.
+PAgP và on|PAgP của Cisco dùng desirable hoặc auto, cần ít nhất một desirable. On là bó tĩnh không thương lượng, cần cấu hình tĩnh phù hợp hai đầu. On không phải LACP active.
+Điều kiện ghép|Các thành viên cần nhất quán tốc độ, duplex, chế độ lớp 2 hay lớp 3 và các thuộc tính VLAN/trunk thích hợp. Nhóm cục bộ có thể đánh số khác nhau ở hai switch.
+Phân phối lưu lượng|Hàm băm từ trường địa chỉ hoặc cổng giao vận chọn thành viên. Nhiều luồng có thể dùng tổng dung lượng, một luồng thường chỉ theo một thành viên để giữ thứ tự.
+>Po1 gồm 4 đường 1 Gb/s, một đường mất, min-links cho phép tiếp tục. Dung lượng và STP thay đổi ra sao?|Còn tối đa 3 Gb/s mỗi chiều theo tổng lý thuyết. Port-channel vẫn up và luồng được phân bố lại. STP vẫn thấy một liên kết logic, nhưng có thể tính lại nếu cost thay đổi.
+!Khi thấy active đối diện on và full đối diện half, có hai lỗi độc lập. Chỉ sửa mode không giải quyết lỗi duplex.
+?Cặp nào tạo được LACP khi thông số vật lý hợp lệ?|active – passive|passive – passive|active – on|desirable – auto|Cần một bên chủ động và hai bên cùng giao thức. Desirable – auto là PAgP.
+?Một luồng TCP cố định chạy trên bó 4 × 1 Gb/s dùng băm theo luồng. Giới hạn đường vật lý thông thường cho riêng luồng này?|1 Gb/s|2 Gb/s|4 Gb/s|8 Gb/s|Luồng được ánh xạ vào một đường, dung lượng cộng dồn hữu ích với nhiều luồng.
+?STP thấy bao nhiêu liên kết logic cho bốn thành viên đã ghép thành một Po1?|1|2|4|0|Port-channel đại diện cho cả nhóm với STP.
+?Đầu A dùng channel-group 1 mode active, đầu B dùng channel-group 7 mode on. Vấn đề quyết định là gì?|Khác cơ chế thương lượng LACP và tĩnh|Số nhóm bắt buộc giống nhau|Hai đầu đều passive|Cần đổi A thành auto|ID nhóm có ý nghĩa cục bộ. On không phản hồi yêu cầu LACP.
+
+#guards|Bảo vệ cổng biên và xử lý err-disabled|II:19-24 cc1:217-222 cc1:254-260 cc1:288-290|Kiểm tra mục đích của cổng trước khi áp chính sách. Cổng nối máy trạm có kỳ vọng khác với đường giữa các switch.
+PortFast|Cho cổng biên hợp lệ chuyển tiếp sớm, tiện cho máy trạm lấy DHCP. STP vẫn hoạt động. Không tùy tiện coi đường sang switch khác là cổng biên.
+BPDU Guard|Khi nhận BPDU tại cổng được bảo vệ, thiết bị Cisco thường đặt cổng vào err-disabled. Tìm và loại bỏ nguyên nhân trước khi bật lại theo quy trình.
+Root Guard|Nếu nhận BPDU ưu việt tại nơi không được phép trở thành đường về root, cổng vào root-inconsistent với instance liên quan. Khi BPDU ưu việt ngừng, cổng có thể tự phục hồi.
+Native và allowed VLAN|Native VLAN phân loại frame không gắn thẻ trên trunk 802.1Q mặc định. Allowed list giới hạn VLAN được mang. Lệch native gây gán nhầm VLAN, lệch allowed có thể chỉ làm mất một số VLAN.
+Đọc dấu hiệu|Trong show etherchannel summary, S chỉ lớp 2, U là in use, P là bundled, s thường là suspended. Late collision gợi ý lệch duplex hoặc lỗi môi trường. CRC/input errors cần kiểm tra cáp, quang, nhiễu và thống kê hai đầu.
+>Cổng bàn làm việc vừa cắm thêm switch rồi báo err-disabled. Làm thế nào để tránh lỗi lặp lại?|Đọc log nguyên nhân và trạng thái cổng. Nếu BPDU Guard tác động, tháo kết nối sai hoặc chuyển sang thiết kế uplink phù hợp. Chỉ sau đó mới khôi phục cổng và xác minh.
+!Lệnh tắt/bật cổng chỉ đặt lại trạng thái. Nó không sửa miền loop, lỗi duplex hay sai cấu hình.
+?Bảo vệ nào chặn một switch downstream giành root bằng BPDU ưu việt mà vẫn cho phép BPDU thông thường?|Root Guard|BPDU Guard|PortFast|LACP|Root Guard phản ứng với BPDU ưu việt, BPDU Guard phản ứng với BPDU nhận được trên cổng bảo vệ.
+?Cổng PortFast nối PC cần bị vô hiệu khi có BPDU. Nên thêm gì?|BPDU Guard|Rapid PVST+ riêng cho mọi cổng|PAgP auto|Native VLAN 1|BPDU xuất hiện trái kỳ vọng của cổng biên là điều kiện kích hoạt BPDU Guard.
+?A cho VLAN 10,20 và B cho VLAN 20,30 trên cùng trunk. VLAN có thẻ nào có thể qua hai chiều nếu các điều kiện khác đạt?|20|10|30|10 và 30|Chỉ VLAN 20 có trong giao hai danh sách.
+?Po1(SU) và Gi0/1(P) thể hiện điều gì?|Bó lớp 2 đang sử dụng, Gi0/1 đã ghép|Bó lớp 3 bị tắt|Gi0/1 chưa thương lượng xong|Gi0/1 là cổng STP dự phòng|S là Layer 2, U là in use và P cho biết thành viên đã bundled.
+?Một đầu báo late collisions, đầu kia nhiều FCS errors sau khi ép tốc độ. Kiểm tra gì trước?|Duplex và cấu hình vật lý hai đầu|Default route|Tên VLAN|Giá trị HSRP priority|Lệch full/half duplex thường tạo tổ hợp lỗi này. Cần xác nhận bằng trạng thái thực tế.
+
+#campus|Thiết kế campus theo miền lỗi|II:25-27 cc2:334-343|Chọn vị trí root, điểm ghép đường và ranh giới định tuyến dựa trên đường đi thực của lưu lượng.
+Access|Kết nối đầu cuối, phân VLAN, áp chính sách cổng biên và bảo vệ loop. Có thể có hai đường lên distribution để chịu lỗi một uplink.
+Distribution|Tập hợp access, định tuyến giữa VLAN, áp chính sách và đặt gateway dự phòng. Đặt root STP gần gateway hoạt động để tránh chuyển vòng.
+Core và collapsed core|Core vận chuyển tốc độ cao giữa các khối distribution. Mạng nhỏ có thể gộp core với distribution thành mô hình hai tầng, cân nhắc giới hạn mở rộng và miền ảnh hưởng.
+>Access nối hai switch độc lập. Có gộp ngay hai uplink thành một LACP không?|LACP thông thường cần cùng hệ thống ở phía đối diện. Nếu hai switch không tạo một hệ thống logic qua stack hay cơ chế đa chassis phù hợp, giữ hai đường tách biệt và dùng STP hoặc định tuyến.
+!EtherChannel giải quyết dự phòng liên kết trong bó. STP vẫn cần kiểm soát chu trình giữa các liên kết logic lớp 2.
+?Vị trí tự nhiên để tập trung gateway VLAN và chính sách giữa các VLAN trong campus ba tầng?|Distribution|Máy trạm|Access chỉ chuyển mạch L2|Máy chủ DNS|Distribution tập hợp access và thường là ranh giới L2/L3.
+?Hai switch đích độc lập, không stack, không MLAG. Có thể xem chúng là một đối tác LACP thông thường không?|Không, chúng có hai system ID độc lập|Có nếu đặt cùng VLAN|Có nếu đặt cùng số channel-group|Có nếu dùng passive ở cả hai|Một bó chuẩn không tự đồng nhất hai hệ thống logic khác nhau.
+?Tại sao vẫn cần STP khi đã dùng EtherChannel trong tam giác switch lớp 2?|Ba bó logic vẫn có thể tạo chu trình|STP tăng tốc độ mỗi sợi|STP thay thế đàm phán LACP|STP đặt gateway ảo|Gộp liên kết song song không loại bỏ mọi vòng lặp trong đồ thị tổng thể.

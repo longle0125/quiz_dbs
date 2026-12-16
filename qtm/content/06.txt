@@ -1,0 +1,59 @@
+#nms|Kiến trúc NMS và cơ sở dữ liệu quản lý|VI:1-14 man:361-390 man:408-421|NMS chuyển dữ liệu rời rạc thành thông tin về sức khỏe mạng. Đường dữ liệu đi từ thiết bị qua giao thức đến kho lưu, bộ phân tích và giao diện.
+Hai tầng|Manager hỏi trực tiếp agent. Kiến trúc đơn giản và ít thành phần nhưng polling tập trung có thể quá tải đường WAN, server và hàng đợi khi số node tăng.
+Ba tầng và MoM|Proxy hoặc intermediate manager thu tại site, tổng hợp hoặc đệm dữ liệu rồi đưa lên trung tâm. Manager of Managers (MoM) hợp nhất các hệ quản lý theo miền mạng, dịch vụ hoặc khu vực. Phân tầng giúp giảm tác động của mất WAN.
+Bốn khối NMS|Khối giao thức giao tiếp với phần tử mạng. MDB lưu thông tin quản lý. Các module thực hiện khám phá topology, phân tích hiệu suất và sự kiện. GUI hiển thị dashboard và hỗ trợ truy sâu.
+MDB khác MIB|MDB chứa inventory, IP, topology, cấu hình cùng mẫu, log và sự kiện theo thời gian. MIB là mô hình định danh đối tượng mà agent cung cấp. Managed object có thể là cổng vật lý hoặc thực thể logic như tuyến.
+>Đứt quang tại chi nhánh, dữ liệu đi qua những khâu nào?|Cổng thay đổi trạng thái, agent cập nhật đối tượng và có thể phát thông báo. Bộ thu lưu sự kiện, bộ tương quan đối chiếu topology, GUI hiển thị nguyên nhân ưu tiên. Nếu đường gửi tin cũng đứt, cần polling và bằng chứng từ đầu kia.
+!Không gọi mọi kiến trúc ba tầng là MoM. Một proxy dịch giao thức có thể không phải hệ quản lý đầy đủ của một miền.
+?Một trăm site dùng đường WAN hẹp. Cách giảm truy vấn trực tiếp từ trung tâm?|Đặt proxy thu và tổng hợp tại mỗi vùng|Đồng bộ mọi poll đúng đầu phút|Bỏ bộ đệm tại chi nhánh|Chỉ tăng độ phân giải màn hình|Phân tán phần thu thập đưa lưu lượng lặp về nội vùng.
+?Hệ thống nào tổng hợp nhiều NMS miền thoại, dữ liệu và khu vực vào một góc nhìn?|Manager of Managers|Một agent trên switch|Một interface vật lý|Một MIB module|MoM quản lý cấp cao trên các hệ thống quản lý miền.
+?Lịch sử biểu đồ CPU 30 ngày và inventory thiết bị thường ở đâu?|MDB hoặc kho dữ liệu của NMS|Định nghĩa kiểu ASN.1|Cổng nhận SNMP|Mỗi frame BPDU|MDB lưu dữ liệu quản lý thực tế gồm cả phần tĩnh và phần động.
+?Thực thể nào là ví dụ về managed object logic?|Một entry trong bảng định tuyến|Dây nguồn chưa gắn với cảm biến|Màu nền dashboard|Nhân viên trực ca|Thông tin logic như route có thể được biểu diễn thành đối tượng quản lý.
+
+#rca|Từ alarm storm đến nguyên nhân gốc|VI:15-23 VI:27-28 man:378-385 man:441-455|NOC cần biết sự kiện nào cần hành động trước. Hãy tách hiện tượng lặp, sự cố phụ thuộc và ảnh hưởng tới dịch vụ.
+Chuỗi xử lý|Thu thập polling, Trap hoặc Syslog. Chuẩn hóa nguồn và đồng hồ. Khử trùng, tương quan và đánh giá ngưỡng. Gán ưu tiên, hiển thị, điều tra rồi xác minh phục hồi và đóng phiếu.
+Deduplication|Gộp sự kiện lặp có cùng khóa như thiết bị, giao diện và loại lỗi trong cửa sổ, chẳng hạn 300 s. Giữ số lần, thời điểm đầu và cuối. Không gộp nhầm hai lỗi độc lập chỉ vì gần thời gian.
+RCA và dependency|Đồ thị phụ thuộc cho biết đường tới switch con đi qua thiết bị nào. Kiểm tra cha bị lỗi và giảm cảnh báo con phát sinh cùng nguyên nhân. Giữ dữ liệu gốc để kiểm tra lại khi đường cha phục hồi.
+Severity và priority|Severity nói mức nghiêm trọng kỹ thuật. Priority nói độ khẩn cần xử lý theo dịch vụ, SLA, phạm vi ảnh hưởng và đường thay thế. Một lỗi phần cứng nghiêm trọng trên máy dự phòng đôi khi xếp sau suy giảm ở tuyến đang phục vụ khách hàng chính.
+>CPU 99% nhưng giao diện vẫn up, không có Trap. Vì sao màn hình còn xanh?|Dashboard chỉ quan sát linkDown nên bỏ sót suy giảm. Bổ sung polling CPU, ngưỡng hoặc RMON Alarm và kiểm tra độ mới mẫu. Mất dữ liệu cần trạng thái riêng, tránh coi giá trị cuối là hiện tại.
+!Suppression che bớt thông báo thứ cấp, không xóa sự kiện gốc. Khi cha đã ổn, rà lại con để tìm lỗi độc lập.
+?Một cổng gửi 200 thông báo giống nhau trong 60 giây. Dùng kỹ thuật nào trước để gộp chúng?|Khử trùng theo khóa và cửa sổ|Tương quan tất cả cổng có cùng tên|Chỉ giữ alarm cuối ở mọi thiết bị|Đặt khoảng polling dài hơn 60 giây|Gộp bản sao giúp giảm trùng, vẫn giữ số lần và mốc thời gian.
+?Cùng lúc mất router trung gian và các switch sau nó. Cần thông tin nào nhất để giảm báo dây chuyền?|Quan hệ phụ thuộc topology|Số serial màn hình|Màu dây nhảy|Độ dài chuỗi community|RCA dựa trên đường phụ thuộc để phân biệt lỗi cha với mất khả năng quan sát con.
+?Một cảnh báo kỹ thuật vừa nhưng đe dọa SLA của dịch vụ trọng yếu. Đánh giá thế nào?|Có thể đặt priority cao|Luôn đặt priority thấp|Bỏ qua vì chưa mất hoàn toàn|Chuyển thành thông tin cấu hình|Priority phản ánh tác động nghiệp vụ và thời hạn ứng phó.
+?Dashboard hiển thị mẫu CPU bình thường từ 2 giờ trước, agent vừa mất liên lạc. Hành vi đúng?|Đánh dấu dữ liệu cũ hoặc mất mẫu|Giữ xanh vô hạn|Tự đổi CPU thành 0|Suy ra CPU đang 100%|Không có mẫu mới là trạng thái chưa biết, cần theo dõi freshness riêng.
+
+#kpi|Chín KPI và cách thiết kế dashboard|VI:22-28 man:372-377 man:438-441 tan:606-610|Khi đọc bảng KPI hãy xem đơn vị, hướng đo, cửa sổ tổng hợp, nguồn và dịch vụ. Các ngưỡng dưới đây là ví dụ học tập ở trang 24.
+Tải và thông lượng|Bandwidth utilization là tỷ lệ so với năng lực đường truyền. Slide minh họa tải kéo dài dưới 75% và throughput 70–90% giới hạn trong phép thử. Throughput là tốc độ thực đạt được, goodput chỉ tính dữ liệu hữu ích.
+Độ trễ và biến thiên|Latency có thể đo một chiều hoặc RTT, phải ghi rõ. Mốc minh họa RTT dưới 100 ms, jitter dưới 30 ms cho thời gian thực và thời gian thiết lập TCP dưới 300 ms. RTT trung bình thấp vẫn có thể đi kèm jitter cao.
+Tổn thất và chất lượng|Mốc minh họa packet loss dưới 0,1% cho VoIP, dưới 1% cho lưu lượng chung. Interface errors dưới 0,01%, TCP retransmission dưới 1%. Các mẫu số khác nhau nên không cộng các tỷ lệ này.
+Độ sẵn sàng|Tỷ lệ thời gian dịch vụ đáp ứng yêu cầu trong kỳ. Mốc 99,9% là ba số 9. Cần phân biệt thiết bị ping được với ứng dụng thực sự dùng được.
+Ba tầng hiển thị|Global cho sức khỏe và lỗi ưu tiên, Group/Service cho dịch vụ và SLA, Drill-down cho interface, trace và log. Nguyên tắc Zero-Event dùng nền trung tính, dành màu nổi bật cho ngoại lệ và có nhãn, hình hoặc âm báo bổ sung.
+>Đo 50000 gói thoại, mất 75, RTT trung bình 40 ms và jitter 38 ms.|Mất 75/50000 × 100 = 0,15%, cao hơn mốc thoại. Jitter cũng vượt ví dụ 30 ms. Chỉ nhìn RTT sẽ bỏ lọt cả hai vấn đề.
+!Ngưỡng tĩnh có thể báo nhầm khi tải đổi theo giờ. So baseline đúng ngày và khung giờ, kết hợp độ kéo dài, ngưỡng hồi phục và dữ liệu chi tiết.
+?Có 25 gói mất trên 10000 gói gửi. Tỷ lệ là bao nhiêu?|0,25%|2,5%|0,025%|25%|25 / 10000 × 100 = 0,25%.
+?Thời gian đến của các gói thoại dao động mạnh dù RTT trung bình thấp. Chỉ số trực tiếp nào phù hợp?|Jitter|Availability theo năm|MAC count|Tổng uptime|Jitter mô tả biến thiên độ trễ chứ không phải giá trị trung bình.
+?NOC cần tra log và biểu đồ từng interface sau khi thấy lỗi vùng. Mức nào phù hợp?|Drill-down|Global|Báo cáo chi phí năm|Trang chỉ hiển thị tổng node|Drill-down đi từ nhận diện chung tới chi tiết có thể hành động.
+?Theo nguyên tắc Zero-Event, dashboard bình thường nên làm gì?|Nền dịu, làm nổi ngoại lệ có nhãn|Dùng nhiều màu riêng cho mọi giá trị bình thường|Ẩn toàn bộ ô dữ liệu khi bắt đầu có lỗi|Chỉ phân biệt mức cảnh báo bằng màu nền|Giảm nhiễu thị giác và giúp nhận biết lỗi cả khi khó phân biệt màu.
+
+#sla|SLA và ngân sách gián đoạn|VI:36-40 man:438-441|Một mục tiêu phần trăm chỉ có ý nghĩa khi biết thời gian đánh giá và định nghĩa thế nào là dịch vụ khả dụng.
+Công thức|Availability = (T − D) / T × 100%. Ngân sách downtime D = T × (1 − mục tiêu/100). T và D phải dùng cùng đơn vị. Trừ khoảng bảo trì chỉ khi thỏa thuận cho phép.
+Các mốc một năm 365 ngày|99% cho phép 87,6 giờ. 99,9% cho phép 8,76 giờ. 99,99% cho phép 52,56 phút. 99,999% cho phép 5,256 phút, tương đương 315,36 giây.
+Tần suất và độ tin cậy|Polling mỗi 5 phút có thể tiêu tốn gần hết ngân sách năm số 9 trước cả xử lý. Kết hợp nhiều nguồn, kiểm tra dịch vụ đầu cuối và cảnh báo theo sự kiện. Mẫu ngắn hơn tăng chi phí.
+>Tháng 30 ngày, SLA 99,9%, đã dừng 21 phút. Còn bao nhiêu?|T = 43200 phút. Cho phép 43,2 phút. Còn 22,2 phút tức 22 phút 12 giây. Nếu hai sự cố trùng thời gian, tính hợp các khoảng gián đoạn của cùng dịch vụ.
+!SLA là thỏa thuận tổng thể. Công thức trên tính chỉ số availability, chỉ là một thành phần của thỏa thuận.
+?SLA 99,99% trong 30 ngày cho phép bao nhiêu phút gián đoạn?|4,32|43,2|0,432|52,56|43200 × 0,0001 = 4,32 phút.
+?Dịch vụ dừng 72 phút trong kỳ 72000 phút. Availability là bao nhiêu?|99,9%|99,99%|99%|90%|Downtime bằng 0,1% thời gian nên uptime bằng 99,9%.
+?Ngân sách gián đoạn cho năm số 9 trong năm 365 ngày gần giá trị nào nhất?|315 giây|52,56 phút|8,76 giờ|87,6 giờ|31536000 × 0,00001 = 315,36 giây.
+?Hai lỗi cùng làm dịch vụ ngừng từ 8:00–8:15 và 8:10–8:25. Tổng gián đoạn dịch vụ?|25 phút|30 phút|15 phút|5 phút|Hợp hai khoảng là 8:00 tới 8:25. Không đếm hai lần năm phút giao nhau.
+
+#tooling|Chọn công cụ và mở rộng NMS|VI:29-43 man:385-402 man:346-353|Bắt đầu bằng loại dữ liệu, quy mô, năng lực vận hành và SLA. So tổng chi phí sở hữu thay vì chỉ nhìn phí bản quyền.
+Quản lý hạ tầng|LibreNMS thiên về khám phá và giám sát thiết bị, Cacti thiên về đồ thị. Zabbix có template, proxy, trigger và nhiều phương thức thu. Nagios Core dựa nhiều vào plugin kiểm tra. OpenNMS phục vụ giám sát hạ tầng.
+Chuỗi thời gian|Prometheus thường kéo endpoint HTTP của exporter, lưu chuỗi thời gian và truy vấn bằng PromQL. Netdata dùng agent đo chi tiết tại node. Telegraf thu từ nhiều nguồn. Grafana trực quan hóa, Alertmanager nhóm và điều phối thông báo.
+Lưu lượng|ntopng hỗ trợ phân tích lưu lượng và bên sử dụng nhiều, Zeek tạo nhật ký ngữ nghĩa giao thức, Wireshark đi vào từng gói. Dùng số liệu tổng trước để thu hẹp phạm vi phân tích.
+TCO|Tính triển khai, máy chủ, lưu trữ, tích hợp, bảo trì, trực vận hành, hỗ trợ và đào tạo. PRTG hay SolarWinds là ví dụ thương mại trong slide. Với nhóm nhỏ, so chi phí nhân lực, số sensor chứ không chỉ số thiết bị.
+>Từ 1000 lên 100000 node, một poller liên tục trễ chu kỳ. Cần thay đổi gì?|Đo hàng đợi và tốc độ mẫu, chia vùng bằng proxy, phân lịch, tách kho dữ liệu và giảm độ chi tiết ở số liệu cũ. Cân nhắc hệ chuyên biệt cho máy chủ động và flow thay vì dồn hết vào một poller.
+!Các công cụ có nhiều chế độ thu thập. Không suy ra mọi hệ có agent đều chỉ đẩy, hoặc phần mềm mở luôn có TCO thấp hơn.
+?Công cụ nào trong slide thường scrape exporter và dùng PromQL?|Prometheus|Wireshark|Cacti|Zeek|Prometheus thu metric dạng chuỗi thời gian và truy vấn bằng PromQL.
+?Muốn xây kiểm tra tùy biến qua hệ plugin truyền thống được slide nhấn mạnh. Công cụ nào?|Nagios Core|Grafana|Wireshark|Git|Kiến trúc plugin là đặc điểm được nhấn mạnh với Nagios Core.
+?Điều gì dễ bị bỏ quên khi so một NMS miễn phí bản quyền với gói có hỗ trợ?|Công triển khai, nâng cấp và trực sự cố|Giá niêm yết của từng giấy phép trong hợp đồng|Màu sắc mặc định trên trang tổng quan|Số lượng sản phẩm cùng hãng trên thị trường|Tổng chi phí sở hữu gồm chi phí gián tiếp và chi phí vận hành dài hạn.
+?Cần đọc chi tiết từng segment sau khi đã khoanh đúng flow. Chọn công cụ nào?|Wireshark|Grafana chỉ có tổng CPU|IPAM|Bộ quản lý mật khẩu|Trình phân tích gói cho phép đọc cây giao thức và dữ liệu từng frame.

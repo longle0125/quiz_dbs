@@ -1,0 +1,37 @@
+#openflow|Open SDN, OpenFlow và Cisco ACI|IX:44-52 IX:57 cc2:413-419|Tách chuẩn giao tiếp khỏi kiến trúc triển khai cụ thể. OpenFlow định nghĩa tương tác với bảng luồng. ACI tổ chức fabric trung tâm dữ liệu xoay quanh chính sách ứng dụng.
+OpenFlow|Controller như OpenDaylight có thể quản lý thiết bị qua giao diện hướng nam. Entry chứa thông tin match, ưu tiên, bộ đếm và hướng dẫn hành động như chuyển, sửa hoặc loại. Phần cứng có thể dùng TCAM để tra mẫu.
+Chủ động và phản ứng|Cài sẵn quy tắc giúp xử lý tại chỗ. Khi không có entry phù hợp, hành vi phụ thuộc table-miss, có thể gửi sự kiện cho controller hoặc loại gói. Xử lý phản ứng cho nhiều flow mới có thể tăng trễ và tải điều khiển.
+Spine–leaf|Trong fabric hai tầng điển hình, mỗi leaf nối mọi spine, máy chủ nối leaf. Hai máy ở leaf khác nhau có đường leaf → spine → leaf, tức hai liên kết giữa ba switch. Phù hợp lưu lượng đông–tây giữa máy chủ.
+ACI và APIC|APIC quản lý chính sách cho fabric. Endpoint Group (EPG) nhóm endpoint có yêu cầu chính sách chung, contract mô tả giao tiếp được phép. Liên kết chính sách với ứng dụng giảm lệ thuộc vào cổng vật lý cố định.
+>4 spine, 12 leaf, mỗi cặp spine–leaf đúng một link. Có bao nhiêu link và bao nhiêu đường hai chặng giữa hai leaf khác nhau?|4 × 12 = 48 link fabric. Một cặp leaf có bốn lựa chọn qua bốn spine nếu mọi link hoạt động. Khi VM di chuyển, cần duy trì ánh xạ endpoint vào đúng nhóm chính sách.
+!OpenFlow không bắt buộc controller xử lý mọi packet. APIC của ACI cũng không phải thiết bị nằm giữa mọi gói dữ liệu.
+?Thành phần nào của entry OpenFlow xác định gói nào phù hợp?|Match|Commit message|Inventory host_vars|RADIUS accounting|Match kiểm tra trường gói và metadata, action hoặc instruction xác định xử lý.
+?Hệ thống có 3 spine, 8 leaf, mỗi leaf nối đủ mọi spine một lần. Số link spine–leaf?|24|11|28|64|3 × 8 = 24, không tính đường đến server.
+?Cặp nào phù hợp cho chính sách ứng dụng trong trung tâm dữ liệu Cisco ACI?|APIC và EPG|WLC và DHCP lease|PortFast và SPAN|SNMP Trap và RMON1|APIC quản lý fabric ACI, EPG nhóm các endpoint có chính sách chung.
+?Mọi flow mới đều cần hỏi controller và số flow mới tăng đột biến. Rủi ro chính?|Trễ thiết lập, quá tải controller|Tăng thông lượng xử lý flow mới trên controller|Các luồng đang khớp bị xóa ngay tại switch|Các tuyến đã cài phải qua controller cho mỗi gói|Điểm xử lý tập trung có thể trở thành nút thắt. Có thể xem xét cài sẵn quy tắc thích hợp.
+
+#sda|SD-Access, underlay, overlay và SGT|IX:53-57 IX:65 cc2:430-449|Mạng nền đảm bảo các điểm biên nhìn thấy nhau. Mạng phủ tạo các phân đoạn logic và áp chính sách theo nhóm người dùng hoặc thiết bị.
+Underlay|Hạ tầng vật lý và định tuyến IP giữa các node fabric. Cần reachability và MTU đủ cho encapsulation. Trong thiết kế SDA mới có thể dùng routed access thay cho việc kéo VLAN xuyên toàn campus.
+Overlay|VXLAN mang frame bên trong UDP/IP giữa điểm kết thúc tunnel. Trong mô hình SDA của CCNA, LISP hỗ trợ tra vị trí endpoint ở mặt phẳng điều khiển. VXLAN đảm nhiệm vận chuyển dữ liệu phủ.
+SGT và DNA Center|Scalable Group Tag biểu diễn nhóm chính sách như sinh viên, nhân viên hoặc IoT. Controller được gọi DNA Center trong tài liệu quản lý chính sách, cung ứng hạ tầng và assurance cho mạng campus.
+Greenfield và brownfield|Greenfield thiết kế mới nên dễ chuẩn hóa từ đầu. Brownfield phải kiểm tra thiết bị cũ, đường quản trị và định tuyến đang phục vụ trước khi chuyển từng phần. Tự cấu hình lại underlay có thể làm mất kết nối đang dùng.
+>Hai endpoint cùng nhóm trên hai tòa nhà không giao tiếp. Kiểm tra theo thứ tự nào?|Xác nhận IP reachability và MTU giữa hai đầu tunnel, xem trạng thái ánh xạ và VXLAN, sau đó kiểm tra membership, SGT và quyền giữa nhóm. Đừng sửa chính sách khi tunnel chưa hoạt động.
+!VXLAN là đóng gói, không tự mã hóa payload. SGT là nhãn chính sách, cần điểm thực thi và ma trận quyền.
+?Đường định tuyến IP giữa các node fabric thuộc thành phần nào?|Underlay|EPG contract|Ứng dụng SaaS|Playbook|Underlay cung cấp kết nối để mạng phủ hoạt động.
+?Trong SDA theo tài liệu CCNA, cặp công nghệ truyền dữ liệu / tra vị trí endpoint là gì?|VXLAN / LISP|LISP / VXLAN|TFTP / SMTP|RADIUS / SNMP|VXLAN đóng gói dữ liệu, LISP hỗ trợ thông tin ánh xạ và vị trí.
+?Mục đích của SGT là gì?|Gắn nhóm dùng trong chính sách|Xác định vị trí đầu cuối trong underlay|Chọn mạng IP của máy chủ DHCP|Mã hóa dữ liệu khi qua đường hầm|Chính sách dựa nhóm có thể giữ ổn định khi địa chỉ hay vị trí thay đổi.
+?Điểm cần chú ý nhất khi tự động hóa underlay trong brownfield?|Giữ đường quản trị và dịch vụ sản xuất hiện có|Giả định tất cả thiết bị trống|Bỏ sao lưu vì controller sẽ lo hết|Tắt toàn bộ định tuyến trước khi khảo sát|Brownfield đã có phụ thuộc thật, cần đánh giá chuyển đổi và khả năng quay lại.
+
+#lifecycle|Day 0, Day 1, Day N và NetDevOps|IX:58-72 cc2:421-425 cc2:476-488 py:135-145|Một thay đổi chỉ hoàn thành khi có bằng chứng dịch vụ đạt ý định và có thể quay lại trạng thái tốt. Vòng đời này nối cả chín chương.
+Day 0|Chuẩn bị inventory, định danh và kênh quản lý ban đầu. Zero-Touch Provisioning (ZTP) tự nạp thiết lập ban đầu từ nguồn tin cậy cho thiết bị mới.
+Day 1|Áp cấu hình để cung cấp dịch vụ như VLAN, định tuyến và chính sách truy cập. Kiểm thử theo nhóm đại diện, so diff và xác nhận cả hành vi được phép lẫn bị giới hạn.
+Day N|Theo dõi hiệu suất, sự cố, cập nhật, tuân thủ và sai lệch. Kết hợp NMS với nguồn chuẩn để phát hiện drift, phục hồi và kiểm tra năng lực sau thay đổi.
+Chu trình NetDevOps|Lập kế hoạch → phiên bản hóa code và dữ liệu → dựng cấu hình → kiểm thử → duyệt → triển khai giới hạn → quan sát. CI kiểm thay đổi thường xuyên, CD tổ chức đưa phiên bản đã đạt yêu cầu tới môi trường đích.
+FCAPS tự động|F tạo phiếu từ sự kiện và liên hệ phụ thuộc. C kiểm soát drift. A đo lượng sử dụng. P phân tích telemetry và độ trễ. S kiểm soát quyền và lưu vết. Các chốt kiểm tra giúp hạn chế một lỗi mẫu lan ra toàn hệ thống.
+>Thay chính sách 50 router, máy thứ 25 mất kết nối. Quy trình chịu lỗi nên làm gì?|Dừng theo ngưỡng đã định, ghi rõ trạng thái từng máy kể cả máy chưa chạy, kiểm tra dịch vụ và truy cập ngoài băng được phép. Chỉ phục hồi nơi cần dựa trên bản đã xác minh. Cập nhật nguyên nhân, SSOT và kiểm thử trước đợt kế.
+!Tự động hóa khuếch đại cả quyết định đúng lẫn sai. Tốc độ và độ chính xác tuyệt đối trên hình minh họa không phải cam kết triển khai.
+?Thiết bị mới tự lấy cấu hình bootstrap được duyệt ở lần cắm mạng đầu thuộc giai đoạn gì?|Day 0|Day N|Kết thúc kiểm toán|Chỉ sau khi thiết bị hỏng|ZTP phục vụ đưa thiết bị vào trạng thái sẵn sàng quản trị ban đầu.
+?Sau nhiều tháng, so running với Git để tìm drift thuộc giai đoạn nào?|Day N|Day 0|Chỉ Day 1|Trước mua thiết bị|Đây là giám sát và duy trì liên tục sau triển khai.
+?Biện pháp nào giảm phạm vi ảnh hưởng của lỗi template trước khi mở rộng?|Thử nhóm nhỏ và dừng nếu kiểm tra lỗi|Đẩy song song rồi so kết quả sau khi xong|Gom mọi thiết bị vào một lô để dễ đối chiếu|Duyệt cú pháp rồi áp dụng cùng lúc toàn mạng|Phát hành theo đợt giúp nhận ra sai lệch trước khi tác động toàn mạng.
+?Tạo ticket tự động sau khi NMS tương quan một lỗi uplink thuộc chữ nào của FCAPS?|F|C|A|S|Phát hiện, phân loại và xử lý sự cố thuộc Fault Management.
+?Điều gì phân biệt assurance với thông báo script đã chạy xong?|Kiểm chứng kết quả thực tế so với ý định|Chỉ đếm dòng mã|Xác nhận file có tên đúng|Ghi số máy theo inventory|Lệnh chạy thành công chưa chứng minh dịch vụ đầu cuối đã đúng như mong đợi.

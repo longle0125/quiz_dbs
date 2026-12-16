@@ -1,0 +1,47 @@
+#rmon|RMON và giám sát tại chi nhánh|V.2:1-8 man:316-334|Khi đường WAN chập chờn, trạm trung tâm mất khả năng hỏi đúng lúc cần dữ liệu. Đưa một phần quan sát đến gần mạng cần đo.
+Probe|Bộ dò tại segment quan sát dữ liệu trong phạm vi nhìn thấy, duy trì bộ đếm và bộ đệm cục bộ, đánh giá ngưỡng rồi gửi kết quả về manager. RMON dùng các nhóm MIB có thể quản lý qua SNMP.
+RMON1 và RMON2|RMON1 tập trung thống kê Ethernet và MAC ở lớp thấp. RMON2 bổ sung nhận diện giao thức, host và ma trận ở tầng mạng, ứng dụng. Trường mã hóa vẫn giới hạn khả năng phân tích.
+Statistics và History|Statistics cho số liệu tổng hợp ở điểm đo. History lưu các mẫu theo chu kỳ để dựng lại quá khứ trong phạm vi số bucket. Control table cấu hình phép đo, data table chứa kết quả.
+Hosts, HostTopN và Matrix|Hosts theo dõi từng trạm. HostTopN xếp hạng trong khoảng đo. Matrix gắn nguồn với đích để trả lời ai nói với ai. Filter chọn gói, Capture giữ các gói thỏa điều kiện trong bộ đệm.
+>Chi nhánh mất WAN 12 phút. Probe vẫn chạy và lưu 30 bucket, mỗi bucket một phút. Khi WAN phục hồi có thể làm gì?|Đọc History sớm để xem giai đoạn mất WAN trước khi dữ liệu bị ghi đè. Kết hợp thống kê lỗi và ma trận lưu lượng tại chi nhánh với log phía WAN.
+!Probe chỉ quan sát được lưu lượng đi qua điểm đặt hoặc được sao chép tới nó. Mạng chuyển mạch không tự gửi mọi unicast tới cổng probe.
+?Muốn dựng lại thời điểm bắt đầu burst sau khi WAN đã hồi phục, dùng nhóm RMON nào trước?|History|Hosts hiện tại|Filter|Protocol Directory|History lưu dữ liệu theo khoảng, có thể xem diễn biến quá khứ nếu còn bucket.
+?Cần xếp hạng 10 trạm gửi nhiều nhất trong một khoảng. Nhóm phù hợp?|HostTopN|History|Alarm|Capture|TopN cho danh sách sắp theo tiêu chí trong cửa sổ đo.
+?Nhóm nào trả lời trực tiếp cặp máy nào trao đổi nhiều với nhau?|Matrix|Statistics tổng|Event|Alarm|Matrix giữ quan hệ nguồn–đích thay vì chỉ tổng từng máy.
+?Nhu cầu phân loại lưu lượng theo giao thức ứng dụng ở probe dẫn tới lựa chọn nào?|RMON2|RMON1 chỉ thống kê Ethernet|Bảng MAC tĩnh|STP|RMON2 mở rộng tầm nhìn lên IP và ứng dụng.
+
+#alarm|Hysteresis và quy trình khoanh vùng|V.2:9-13 man:320-327 man:437-442|Thiết kế cảnh báo có hai phần. Điều kiện nào đánh dấu sự kiện và hệ thống sẽ làm gì sau đó?
+Alarm và Event|Alarm lấy mẫu biến, dùng giá trị tuyệt đối hoặc chênh lệch rồi so ngưỡng. Event định nghĩa hành động như ghi log hoặc phát thông báo. Counter tích lũy thường cần xét delta theo cửa sổ.
+Hysteresis|Tách ngưỡng lên và ngưỡng xuống để tránh báo lặp. Ví dụ kích hoạt khi đạt 80%, chỉ trở về bình thường khi hạ xuống 60% hoặc thấp hơn. Trong khoảng giữa, trạng thái phụ thuộc lịch sử.
+Bốn bước điều tra|Detection dùng Alarm/Event. Isolation dùng Matrix/HostTopN. Inspection dùng Filter/Capture nếu cần. Resolution điều chỉnh có kiểm soát rồi xác minh bằng cùng chỉ số.
+>Đang bình thường, chuỗi tải 75, 82, 79, 83, 65, 59, 81%. Có mấy cảnh báo lên với ngưỡng 80/60?|82 kích hoạt lần đầu. 79 và 65 chưa đủ thấp, 83 không kích hoạt lần nữa. 59 đặt lại trạng thái. 81 kích hoạt lần hai.
+!FCS/CRC cùng fragments tăng gợi ý lỗi vật lý hoặc duplex. Broadcast tăng mạnh gợi ý loop. Drop do hàng đợi không đồng nghĩa với frame có lỗi CRC.
+?Alarm đang hoạt động ở 85%, ngưỡng lên 80%, xuống 60%. Mẫu tiếp là 72%. Trạng thái nào?|Vẫn hoạt động|Đã hết cảnh báo|Kích hoạt thêm một cảnh báo lên|Xóa toàn bộ lịch sử|72 nằm giữa hai ngưỡng nên giữ trạng thái trước.
+?Trong RMON, đâu là phần quy định ghi log hay gửi thông báo khi vượt ngưỡng?|Event|Matrix|Filter|History|Alarm phát hiện điều kiện, Event chọn hành động.
+?Broadcast chiếm 980000 trong 1000000 gói ở LAN, CPU switch cao. Kiểm tra gì trước?|Vòng lặp và trạng thái STP|TTL bản ghi DNS|Chứng chỉ HTTP|Dung lượng ổ cứng NMS|Tỷ lệ broadcast 98% cùng CPU cao hướng tới bão lớp 2. Xem thêm MAC flapping và History.
+?Video bị giật dù tải thấp và FCS errors tăng mạnh. Hướng điều tra hợp lý?|Cáp, module và duplex hai đầu|Mở rộng DHCP pool|Tăng quota người dùng|Đổi định dạng log|Frame hỏng có thể bị loại ngay tại Ethernet dù băng thông tổng còn nhiều.
+
+#flow|Đọc NetFlow từ khóa đến bản ghi|V.2:14-21 V.2:28-29 man:438-441 tan:580-584|Bộ đếm cho biết tổng tải. Bản ghi luồng cho biết các bên trao đổi, lượng dữ liệu và thời gian. Bản bắt gói bổ sung thứ tự gói và chi tiết giao thức.
+Khóa năm trường|Đối với TCP/UDP, mô hình cơ bản dùng IP nguồn, IP đích, cổng nguồn, cổng đích và giao thức vận chuyển. Luồng thường đơn hướng. Thiết kế NetFlow cụ thể có thể bổ sung interface, ToS hoặc trường khác.
+Exporter, collector, analyzer|Exporter quan sát gói, cập nhật cache và xuất bản ghi. Collector nhận, giải mã và lưu. Analyzer tổng hợp nhóm lớn nhất, xu thế và quan hệ giao tiếp. Bản ghi thường chứa packet, byte và mốc thời gian.
+Khi xuất bản ghi|Luồng có thể được xuất khi không hoạt động quá lâu, chạm active timeout dù vẫn chạy hoặc khi kết thúc phiên tùy cơ chế. Một phiên dài có thể cho nhiều bản ghi.
+~10.20.1.7:54321 → 192.0.2.53:53   proto=17   packets=4   bytes=256
+>Bản ghi trên cho phép kết luận điều gì?|Giao thức IP 17 là UDP. Đích 53 gợi ý truy vấn DNS. Kích thước trung bình theo bộ đếm là 64 byte/gói. Không suy được tên miền hay payload chính xác từ các trường đã cho.
+!Không cộng mù cả ingress và egress từ nhiều điểm đo. Cùng gói có thể xuất hiện ở nhiều bản ghi. Port gợi ý dịch vụ chứ không xác minh ứng dụng.
+?Trường nào KHÔNG thuộc khóa 5-tuple cơ bản?|Số byte đã truyền|IP nguồn|Cổng đích|Giao thức vận chuyển|Byte là số liệu tích lũy của flow, không phải thành phần định danh cơ bản.
+?Luồng A:50000 đến B:443 và chiều trả về B:443 đến A:50000 thường tạo mấy khóa đơn hướng?|2|1|4|0|Nguồn và đích đổi chỗ nên khác khóa.
+?Thiết bị nào duy trì flow cache rồi gửi record về nơi thu?|Exporter|Collector|Analyzer|Trình duyệt dashboard|Exporter đứng ở điểm quan sát. Collector nhận kết quả đã xuất.
+?Một phiên dài chưa đóng vẫn phát nhiều record đều đặn. Cơ chế nào giải thích tốt nhất?|Active timeout|Lỗi trùng IP bắt buộc|Hết TTL của DNS|PortFast|Active timeout cắt một luồng còn hoạt động thành các khoảng để báo cáo.
+?Muốn tìm nguyên nhân tải đỉnh lúc 2 giờ sáng, bước sau khi thấy tổng tải cao là gì?|Đối chiếu top talkers với lịch tác vụ|Đổi chu kỳ vẽ đồ thị sang trung bình theo ngày|Xếp mọi flow lớn nhất vào nhóm bất thường|Chỉ so sánh tốc độ danh định hai đầu cổng|Phân rã từ tổng đến nguồn và dịch vụ phân biệt được sao lưu với lưu lượng đáng nghi.
+
+#sampling|sFlow, vị trí cảm biến và QoS|V.2:22-31 cc2:272-298 tan:428-440|Đặt điểm đo theo câu hỏi cần trả lời. Thống kê gần đúng trên đường lõi và kế toán chi tiết tại biên có yêu cầu tài nguyên khác nhau.
+sFlow|Lấy mẫu gói theo tỷ lệ và thu thêm bộ đếm interface định kỳ. Mẫu thường có phần đầu gói và metadata. Chi phí theo dõi từng flow nhỏ nhưng luồng ngắn có thể không xuất hiện.
+NetFlow và lấy mẫu|NetFlow không lấy mẫu giữ chi tiết từng flow quan sát được nếu cache và đường xuất đủ năng lực. Cũng tồn tại NetFlow lấy mẫu. Không nên mặc định mọi triển khai đều chính xác tuyệt đối.
+Bố trí kết hợp|Tại lõi tốc độ cao có thể lấy mẫu bằng phần cứng. Tại WAN edge cần chi tiết cho SLA hay accounting thì ưu tiên bản ghi đầy đủ nếu đủ tài nguyên. Chọn cổng và hướng để tránh đếm trùng.
+QoS|Phân loại rồi đánh dấu, thí dụ DSCP. Hàng ưu tiên giảm trễ cho thoại khi nghẽn. Policing đánh dấu lại hoặc loại phần vượt hợp đồng. Shaping giữ gói và phát theo nhịp, đổi lại có thể tăng trễ.
+>Với xác suất lấy mẫu 1/1000, một triệu gói cho bao nhiêu mẫu? Luồng một gói có chắc được thấy?|Kỳ vọng 1000 mẫu. Với lấy mẫu ngẫu nhiên độc lập, một gói riêng chỉ có xác suất 0,1% được chọn. Muốn kiểm chứng lưu lượng hiếm cần thêm nguồn dữ liệu.
+!Không dùng mẫu thống kê đơn lẻ để khẳng định một máy hoàn toàn không giao tiếp. Xem cả độ bao phủ và tỷ lệ mất bản ghi.
+?Tỷ lệ 1:10000, quan sát 5 triệu gói. Số mẫu kỳ vọng?|500|50|5000|50000|5000000 / 10000 = 500. Đây là kỳ vọng, không bảo đảm đúng từng cửa sổ.
+?Vì sao một luồng rất ngắn có thể vắng mặt trong sFlow?|Không gói nào của nó được chọn|Vì sFlow chỉ chạy trên TCP|Vì mọi luồng có đủ 5 trường đều bị loại|Vì sFlow bắt buộc chờ FIN|Lấy mẫu có sai số, đặc biệt ở nhóm ít gói.
+?Cần làm mượt lưu lượng bằng cách giữ gói vượt tốc độ rồi phát sau. Cơ chế nào?|Shaping|Policing kiểu drop|Port mirroring|Marking đơn thuần|Shaping dùng hàng đợi để điều hòa tốc độ còn policing thường xử lý ngay phần vượt.
+?Mạng lõi rất nhanh, WAN chậm hơn cần truy vết sử dụng chi tiết. Phương án khớp với mô hình hybrid trên slide?|Lấy mẫu ở lõi, thu flow chi tiết ở WAN nếu đủ sức|Thu mọi frame ở lõi, chỉ đọc counter tổng tại WAN|Đặt một probe sau đường WAN và suy ra toàn bộ tải lõi|Dùng cùng tỷ lệ lấy mẫu thưa trên mọi đường truyền|Phối hợp hai phương pháp cân bằng độ chi tiết, tài nguyên và mục đích đo.

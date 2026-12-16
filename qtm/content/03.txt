@@ -1,0 +1,59 @@
+#firsthop|Điểm lỗi ở gateway và đường WAN|III:1-12 cc2:302-307 cc2:254-259|Dự phòng đường trong LAN, dự phòng cổng ra khỏi subnet và dự phòng đường Internet giải quyết ba miền lỗi riêng.
+Bước nhảy đầu tiên|Host so IP đích với mạng cục bộ theo mask. Đích ngoài subnet cần gửi frame tới MAC của next hop. Gateway chết khiến liên lạc ngoài mạng mất dù các host cùng VLAN vẫn nói chuyện được.
+FHRP|Các thiết bị lớp 3 phối hợp đại diện cho router logic. Máy trạm trỏ tới IP ảo (VIP) ổn định thay vì phải đổi gateway vật lý. FHRP bảo vệ first hop, các router vẫn cần route và uplink hợp lệ.
+Multi-homing|Dùng nhiều kết nối hoặc nhà mạng để giảm phụ thuộc WAN. Định tuyến quản lý đường ra và đường về. Bảng trạng thái NAT, firewall và định tuyến bất đối xứng có thể làm phiên cũ gián đoạn khi đổi tuyến.
+>Hai router chạy định tuyến động, PC đặt gateway cố định là địa chỉ riêng R1. Tắt R1, PC có tự dùng R2?|Không có bảo đảm. Việc router biết đường dự phòng không tự đổi địa chỉ next hop trên PC. Cần VIP chung hoặc cơ chế chọn router tương đương trên máy trạm.
+!Hai router dùng chung nguồn điện hoặc cùng cổng lên vẫn có miền lỗi chung. FHRP không sao chép trạng thái phiên ứng dụng.
+?Máy trong VLAN vẫn ping nhau nhưng mất đường ra ngoài khi gateway duy nhất chết. Giải pháp đúng lớp nào?|FHRP giữa các gateway có đường ra|PortFast trên máy trạm|Đổi native VLAN|Gộp hai cáp đến chính gateway đã chết|Cần thay được thiết bị xử lý bước nhảy lớp 3 đầu tiên.
+?Khi chuyển ISP và thay đổi địa chỉ NAT công cộng, vì sao phiên TCP cũ có thể mất dù VIP LAN giữ nguyên?|Ánh xạ NAT phía WAN có thể đổi|Bộ đếm TCP của máy trạm được HSRP đặt lại|HSRP phải đổi IP ảo khi sang ISP thứ hai|Định tuyến WAN buộc PC chuyển gateway LAN|Tính liên tục của gateway LAN không bảo đảm cùng địa chỉ và trạng thái phía ngoài.
+?Khi host gửi IPv4 tới máy ngoài subnet qua FHRP, đích của frame Ethernet ban đầu thường là gì?|MAC ảo của gateway|MAC máy đích ở xa|Địa chỉ IP đích|MAC DNS server|Địa chỉ IP đích vẫn là máy ở xa, đích lớp 2 là next hop.
+
+#hsrp|HSRP, địa chỉ ảo và quá trình chuyển vai|III:13-21 cc2:307-309|Theo dõi ba bảng khác nhau khi gateway chuyển vai. Máy trạm giữ gateway, ARP ánh xạ IP sang MAC, switch học MAC trên cổng mới.
+Nhóm HSRP|Một Active chuyển tiếp cho IP ảo của nhóm, một Standby sẵn sàng thay, các thành viên khác có thể Listen. Các trạng thái gồm Initial, Learn, Listen, Speak, Standby và Active. Không nhất thiết đi qua mọi trạng thái theo thứ tự.
+Hello và Hold|HSRP cho IPv4 dùng UDP 1985, mặc định Hello 3 s và Hold 10 s. Khi không còn nhận thông tin Active trong thời gian Hold, Standby có thể lên thay. Thời gian tính từ bản tin hợp lệ gần nhất.
+HSRPv1|Nhóm 0–255, đích 224.0.0.2 và MAC ảo 0000.0c07.acXX. Hai chữ số XX là số nhóm biểu diễn hex có đệm 0.
+HSRPv2 cho IPv4|Nhóm 0–4095, đích 224.0.0.102, MAC dạng 0000.0c9f.fXXX. Hai bên cần thống nhất phiên bản, nhóm, VLAN và VIP.
+Gratuitous ARP|Active mới có thể phát GARP với MAC ảo làm nguồn. Switch học cổng mới cho MAC này, host có thể cập nhật ARP. Trong failover thông thường VIP và VMAC có thể giữ nguyên.
+>Nhóm v1 số 26, Hello cuối lúc 08:00:05. Tìm MAC và lúc Hold mặc định hết hạn.|26 = 1 × 16 + 10 = 1A nên MAC là 0000.0c07.ac1a. Nếu không có tín hiệu khác thì mốc hết hạn khoảng 08:00:15.
+!Không cộng thời gian Hello thêm vào Hold khi đã cho thời điểm Hello cuối. Hết Hold là mốc phát hiện, không cam kết thời điểm ứng dụng hồi phục.
+?HSRPv1 nhóm 10 dùng MAC ảo mặc định nào?|0000.0c07.ac0a|0000.0c07.ac10|0000.5e00.010a|0000.0c9f.f010|Nhóm 10 thập phân là 0A hex. Tiền tố ac thuộc HSRPv1.
+?Cặp timer mặc định Hello/Hold của HSRP là gì?|3 s / 10 s|1 s / 3 s|2 s / 20 s|10 s / 30 s|Hello được gửi định kỳ 3 giây, thời gian chờ mặc định là 10 giây.
+?GARP dùng chính MAC ảo làm nguồn sau failover giúp switch cập nhật gì?|Cổng học được MAC ảo|Priority của nhóm HSRP|Địa chỉ đích của default route|Thời gian giữ Hello trên router|Switch học MAC nguồn từ cổng nhận frame, nhờ đó không phải đợi entry cũ tự hết hạn.
+?Yêu cầu nhóm HSRP 300 cho IPv4. Bản nào đáp ứng và dùng đích multicast nào?|v2, 224.0.0.102|v1, 224.0.0.2|v1, 224.0.0.18|v2, 224.0.0.5|300 vượt không gian 8 bit của v1. HSRPv2 mở rộng lên 12 bit.
+?Trong nhóm HSRP có ba thành viên ổn định, router thứ ba ngoài Active và Standby có thể ở trạng thái nào?|Listen|Discarding|Master|Designated|Listen biết VIP và theo dõi nhóm, chưa giữ vai trò chính hoặc dự phòng đầu tiên.
+
+#vrrp|So sánh VRRP, HSRP và GLBP|III:22-27 III:44 cc2:306-309|Khi đề đưa địa chỉ MAC hoặc gói Hello, nhận diện giao thức trước rồi mới tính kết quả bầu chọn.
+VRRP cho IPv4|Chuẩn mở, slide gọi vai trò là Master và Backup. Dùng IP protocol 112, đích 224.0.0.18. MAC 0000.5e00.01XX với XX là VRID hệ hex. Có thể dùng IP thật của chủ địa chỉ làm VIP, chủ có priority 255.
+Timer VRRP|Advertisement thường 1 s. Với công thức trong mô hình VRRPv3, thời gian chờ bằng 3 lần chu kỳ quảng bá cộng skew. Skew = (256 − priority của Backup) × chu kỳ / 256.
+Bầu chọn và tái chiếm|Khi bầu mới, priority cao hơn được ưu tiên, nếu ngang dùng địa chỉ IP giao diện cao hơn trong trường hợp IPv4 thông thường. HSRP mặc định không preempt, VRRP thông thường có. Chủ IP của VRRP là trường hợp đặc biệt.
+GLBP|Một Active Virtual Gateway (AVG) phân phối các MAC ảo khi trả lời ARP cho cùng VIP. Nhiều Active Virtual Forwarder (AVF) có thể cùng chuyển tiếp cho các nhóm host khác nhau trong một subnet.
+>VRID 20, Backup priority 100, chu kỳ 1 giây. Nhận diện MAC và tính gần đúng thời gian chờ.|20 thập phân là 14 hex, nên MAC là 0000.5e00.0114. Skew = 156/256 ≈ 0,609 s. Thời gian chờ xấp xỉ 3,61 s.
+!IP protocol 112 không phải cổng UDP 112. HSRP cho IPv4 mới dùng UDP 1985.
+?Bản tin gửi tới 224.0.0.18 với trường IP Protocol bằng 112 thuộc giao thức nào?|VRRP|HSRPv2|STP|SNMP|Đây là định danh IPv4 của VRRP chạy trực tiếp trên IP.
+?VRRP cho phép router sở hữu chính IP dùng làm VIP có priority đặc biệt nào?|255|100|0|4096|Giá trị 255 dành cho chủ địa chỉ, khác với mức mặc định thông thường 100.
+?Tại sao GLBP có thể chia tải theo host trong một subnet?|AVG trả các MAC của nhiều AVF cho cùng VIP|Mỗi host chạy STP riêng|Mọi gói bị broadcast tới cả hai router|GLBP đổi subnet của PC theo phút|Các host có thể học VMAC khác nhau cho cùng gateway IP.
+?Trong bầu mới HSRP, hai router cùng priority và địa chỉ 10.0.0.2, 10.0.0.9. Nếu cùng tranh quyền thì ai được ưu tiên?|10.0.0.9|10.0.0.2|Cả hai Active trong cùng nhóm|Router có BID nhỏ nhất|Khi priority hòa ở bầu mới, so IP cao hơn. Không suy ra router đang Active sẽ bị thay ngay khi peer xuất hiện.
+
+#track|Preempt và theo dõi uplink|III:28-32 III:40-43 cc2:307-309|Phân biệt hai tình huống. Router cũ có thể biến mất hoàn toàn hoặc vẫn gửi Hello tốt trong LAN dù đường ra đã hỏng.
+Preemption|Router có ưu tiên cao hơn giành vai trò từ Active còn sống. HSRP cần bật preempt trên chính router muốn giành. Preempt delay cho phép định tuyến và dịch vụ ổn định trước khi nhận lại lưu lượng.
+Object tracking|Gắn trạng thái interface hay khả năng tới đích vào priority. Khi đối tượng down, priority hiệu dụng bằng giá trị gốc trừ decrement. Theo dõi line protocol không phát hiện được mọi lỗi xa hơn cổng vật lý.
+Điều kiện chuyển vai|Muốn chuyển chắc chắn bằng priority, chọn decrement lớn hơn chênh lệch. Peer mới phải đủ điều kiện preempt nếu Active cũ vẫn phát Hello. Khi Active chết hoàn toàn, Standby có thể lên mà không cần preempt.
+~track 1 interface GigabitEthernet0/1 line-protocol\ninterface Vlan10\n standby 1 ip 192.168.10.1\n standby 1 priority 110\n standby 1 preempt delay minimum 60\n standby 1 track 1 decrement 20\n! Kiểm tra bằng show standby brief
+>R1 priority 110, R2 priority 100, uplink R1 mất và giảm 20. R2 đã bật preempt. Hồi phục nhưng R1 vẫn Standby, vì sao?|110 − 20 = 90, R2 giành vai trò. Khi phục hồi, R1 có lại 110 nhưng cần preempt của chính R1 và hết thời gian trì hoãn. Kiểm tra trạng thái track và đường ra trước khi đổi vai.
+!Nếu giảm đúng 10 để được 100, không thể dựa vào hòa priority để bảo đảm R2 đang Standby giành vai.
+?R1 đang Active priority 125 và R2 là 110. Giảm tối thiểu bao nhiêu để R1 thấp hơn hẳn R2?|16|15|14|10|125 − 16 = 109. Giảm 15 chỉ làm hai giá trị bằng nhau.
+?R1 còn Hello nhưng priority đã giảm xuống 90, R2 là 100. R2 cần gì để giành vai HSRP?|Bật preempt trên R2|Chỉ bật preempt trên R1|Đổi VIP của PC|Đổi STP root sang PC|R2 là bên cần giành quyền chủ động từ Active còn sống.
+?Tại sao dùng preempt delay trên router vừa khởi động?|Chờ định tuyến hội tụ|Tăng thời gian giữ bảng ARP|Tạm giảm priority của thiết bị kia|Đồng bộ bảng trạng thái NAT|Việc cổng LAN lên trước đường WAN có thể gây mất lưu lượng nếu giành vai quá sớm.
+?R1 vẫn kết nối vật lý với modem nhưng tuyến phía sau modem mất. Tracking line protocol có hạn chế gì?|Cổng local có thể còn up nên không phát hiện|Luôn giảm priority xuống 0|Luôn buộc peer ngừng gửi Hello|Xóa VIP khi WAN tốt|Muốn phản ánh lỗi xa cần theo dõi reachability hoặc đối tượng route phù hợp.
+
+#cross|Chia tải chéo và bảo vệ gateway|III:33-39 III:44 cc2:192-211 cc1:455-459|Chọn thiết bị chính theo VLAN, đối chiếu đường đi lớp 2 với gateway lớp 3 và kiểm tra năng lực khi chỉ còn một thiết bị.
+SVI và vai trò chéo|SVI là giao diện lớp 3 đại diện một VLAN. Trên VLAN 10 đặt R1 priority 110, R2 100. Trên VLAN 20 đảo lại. Mỗi VLAN có VIP riêng. Ghép root STP với Active tương ứng để tránh đi vòng qua liên kết phân phối.
+Năng lực khi lỗi|Tải hai VLAN thường không bằng nhau. Nếu một router ngừng, router còn lại phải nhận tổng tải. Kiểm tra cả công suất xử lý, băng thông, kết nối phía trên và hướng về.
+DHCP Snooping|Phân biệt cổng tin cậy cho bản tin máy chủ và cổng người dùng. Học bảng ràng buộc IP, MAC, VLAN, cổng và thời hạn từ các lease hợp lệ để phục vụ kiểm tra.
+Dynamic ARP Inspection|Kiểm tra ARP trên cổng không tin cậy dựa vào binding hoặc quy tắc cho địa chỉ tĩnh. Xác định đúng đường của gateway ảo để GARP hợp lệ không bị loại. Quyền quản trị và việc xác minh bản tin FHRP là các lớp bảo vệ khác.
+>VLAN 10 dùng 700 Mb/s, VLAN 20 dùng 500 Mb/s. Mỗi router có uplink 1 Gb/s, bình thường chia chéo.|Khi mất một router, 1,2 Gb/s dồn vào 1 Gb/s nên thiếu ít nhất 200 Mb/s ở tải đã cho. Dự phòng chức năng vẫn có thể vi phạm cam kết chất lượng.
+!Không đánh dấu mọi cổng access là trusted. Với host IP tĩnh phải tính đến nguồn binding phù hợp.
+?Muốn chia tải giữa hai thiết bị HSRP cho VLAN 10 và 20, thiết kế nào hợp lý?|Đảo router ưu tiên theo VLAN và căn root theo Active|Hai Active đồng thời cho cùng một nhóm HSRP|Dùng chung IP cho mọi subnet|Tắt tất cả liên kết trunk|Mỗi VLAN có một gateway ảo riêng, hai thiết bị chia nhau trách nhiệm bình thường.
+?Cơ chế nào kiểm tra thông tin IP–MAC trong gói ARP đến từ cổng người dùng?|DAI|RSTP|GLBP|NAT|DAI có thể dùng binding đã học nhờ DHCP Snooping.
+?Máy chủ IP tĩnh hợp lệ bị DAI loại ARP vì thiếu binding động. Hướng xử lý phù hợp nhất?|Bổ sung quy tắc IP–MAC tĩnh đã xác minh|Tin cậy tất cả cổng người dùng|Xóa toàn bộ VLAN|Giảm Hello HSRP|Chỉ bổ sung ngoại lệ đã xác minh, duy trì kiểm tra cho các máy khác.
+?Hai VLAN đang dùng 600 và 550 Mb/s cùng chiều. Sau failover còn một đường 1 Gb/s. Mức vượt ở tải này?|150 Mb/s|50 Mb/s|0 Mb/s|550 Mb/s|600 + 550 − 1000 = 150 Mb/s. Chuyển vai thành công chưa bảo đảm đủ băng thông.

@@ -1,0 +1,59 @@
+#snmp|Đọc một cuộc trao đổi SNMP|V.1:1-5 V.1:13-16 man:213-229 man:271-278 cc2:309-315|Nhận diện chiều truyền và nhu cầu xác nhận trước khi chọn PDU. Một hệ thống giám sát tốt thường phối hợp cả hỏi định kỳ và nhận sự kiện.
+Polling|Manager gửi yêu cầu đến agent thường ở UDP 161. Response trả về nơi phát yêu cầu. Cặp request-id và ngữ cảnh giúp khớp phản hồi. Khi timeout, manager có thể thử lại theo chính sách.
+Get, GetNext và GetBulk|Get đọc instance cụ thể. GetNext lấy instance kế theo thứ tự từ điển OID, dùng để duyệt cây. GetBulk từ v2 lấy nhiều kết quả trong một vòng hỏi, giảm số lượt nhưng phản hồi quá lớn có thể bị giới hạn.
+Set và quyền ghi|Set yêu cầu thay đổi đối tượng hỗ trợ ghi. Thiết bị phải cho phép cả theo định nghĩa lẫn quyền truy cập. Hệ thống chỉ giám sát nên giới hạn quyền đọc ở phần cây cần dùng.
+Trap và Inform|Bên phát chủ động thông báo tới nơi nhận thường ở UDP 162. Trap không đòi phản hồi ứng dụng. Inform từ v2 cần Response nên có thể thử lại, đổi lại bên phát giữ trạng thái. Cả hai có thể dùng UDP.
+>Liên kết chập chờn 20 giây giữa hai lần hỏi cách nhau 5 phút. Có cách nào ghi nhận?|Polling trạng thái tức thời có thể bỏ sót. Kết hợp thông báo linkDown/linkUp, lịch sử cục bộ và hiệu bộ đếm. Nếu chính đường truyền tin hỏng, vẫn cần kiểm tra lại khi kết nối phục hồi.
+!Inform không biến UDP thành TCP và không bảo đảm nhận bằng mọi giá. Nếu thiết bị mất điện đột ngột, nó có thể không kịp phát thông báo.
+?NMS muốn đọc một scalar đã biết đầy đủ OID instance. PDU trực tiếp nhất?|GetRequest|Trap|SetRequest|InformRequest|Get đọc đúng đối tượng, trong khi GetNext sẽ lấy kế tiếp.
+?NMS chưa biết chỉ số dòng tiếp theo, agent chỉ hỗ trợ v1. Dùng gì để duyệt bảng?|GetNext|GetBulk|Inform|Set|v1 không có GetBulk. Lặp GetNext và dừng khi ra khỏi nhánh cần đọc.
+?Phát biểu nào đúng về Inform so với Trap?|Inform đòi Response ở lớp ứng dụng|Inform bắt buộc chuyển sang TCP|Trap luôn được xác nhận|Inform có từ SNMPv1|Xác nhận ứng dụng giúp hỗ trợ retry nhưng có chi phí trạng thái.
+?Đường hỏi SNMP hoạt động nhưng nơi nhận thông báo không có tin. Xem cổng đích mặc định nào phía NMS?|UDP 162|UDP 161|TCP 22|TCP 49|Agent nhận các yêu cầu ở 161, trình nhận notification thường lắng nghe 162.
+?Cần lấy nhiều dòng liên tiếp của bảng trên SNMPv2c trong ít lượt hỏi. Chọn gì?|GetBulk|Get cho một scalar|Trap|Set|GetBulk hỗ trợ lặp qua nhiều instance trong một phản hồi có giới hạn.
+
+#oid|SMI, MIB-II và chỉ số hàng|V.1:6-11 man:138-149 man:170-202 man:238-251|Đọc OID từ trái sang phải để xác định nhánh, loại đối tượng và instance. Bên phải một cột bảng là chỉ số dòng chứ không phải luôn là .0.
+SMI, ASN.1 và BER|SMI đặt quy tắc định nghĩa tên, kiểu dữ liệu và đối tượng quản lý. Cú pháp định nghĩa dựa trên ASN.1. BER mã hóa dữ liệu thành các thành phần kiểu, độ dài và giá trị để truyền.
+Cây Internet|1.3.6.1 tương ứng iso.org.dod.internet. Nhánh mgmt.mib-2 là 1.3.6.1.2.1. Nhánh private.enterprises 1.3.6.1.4.1 chứa định nghĩa riêng theo tổ chức.
+Nhóm MIB-II|Bên dưới mib-2 có system(1), interfaces(2), ip(4), icmp(5), tcp(6), udp(7). system chứa thông tin chung. interfaces gồm bảng cổng, mỗi cột có mục đích và kiểu riêng.
+Scalar và bảng|sysUpTime.0 có OID 1.3.6.1.2.1.1.3.0. Scalar dùng instance .0. Trong ifTable, ifOperStatus.7 là trạng thái vận hành của dòng ifIndex 7. Một bảng khác có thể có index ghép.
+~1.3.6.1.2.1.2.2.1.7.7   ifAdminStatus.7\n1.3.6.1.2.1.2.2.1.8.7   ifOperStatus.7\n1.3.6.1.2.1.2.2.1.10.7  ifInOctets.7
+>Manager nhận sysUpTime.0 = 123456. Hãy đổi đơn vị và giải thích ý nghĩa.|TimeTicks tính bằng phần trăm giây. 123456 / 100 = 1234,56 giây, tức 20 phút 34,56 giây từ khi phần quản lý mạng được khởi tạo lại. Mốc này có thể khác lúc cấp nguồn.
+!ifIndex không nhất thiết trùng số in trên cổng. Đối chiếu ifName hoặc ifDescr, đặc biệt khi thay thiết bị.
+?Nhánh MIB-II tiêu chuẩn có tiền tố nào?|1.3.6.1.2.1|1.3.6.1.4.1|1.3.6.1.2.2|1.3.6.1.1.2|Từ internet đi qua mgmt(2), rồi mib-2(1).
+?Vì sao Get sysUpTime cần đuôi .0?|Định danh instance của scalar|Chọn cổng vật lý số 0|Xóa bộ đếm|Yêu cầu bản ghi đầu bảng|Tên kiểu đối tượng cần thêm .0 để chỉ giá trị scalar duy nhất.
+?OID ifOperStatus.12 cho biết gì?|Trạng thái vận hành dòng có ifIndex 12|Số byte cổng trong 12 giây|Số interface đang up|Mức sử dụng 12%|12 là index, còn ifOperStatus là cột trạng thái thực tế.
+?TimeTicks bằng 360000 tương ứng bao lâu?|1 giờ|6 phút|100 giờ|36 giây|360000 đơn vị một phần trăm giây là 3600 giây.
+?Quy tắc nào định nghĩa cách đặt tên và kiểu cho đối tượng trong MIB?|SMI|ARP|NAT|SPAN|SMI quy định cấu trúc thông tin quản lý, BER xử lý phần mã hóa truyền đi.
+
+#counter|Từ bộ đếm octet đến biểu đồ tải|V.1:9-13 V.1:19 man:171-179 man:240-251 man:438-441|Một con số ifInOctets không phải tốc độ. Phải biết đơn vị, khoảng cách mẫu và liệu bộ đếm có bị gián đoạn.
+Counter và Gauge|Counter tăng tích lũy cho tới khi quay vòng hoặc bị khởi tạo lại. Gauge có thể tăng lẫn giảm theo trạng thái hiện tại. Không lấy hiệu một giá trị nhiệt độ để gọi nó là nhiệt độ hiện hành.
+Tốc độ trung bình|Bít/s = 8 × (octet sau − octet trước) / số giây thực giữa hai mẫu. Mức dùng một chiều = 100 × bít/s / dung lượng cùng chiều. Dùng 1 Mb/s = 10^6 bít/s trong bài mạng.
+Wrap và reset|Counter32 có 2^32 giá trị. Nếu chắc chỉ quay một vòng, hiệu = 2^32 − cũ + mới. Kiểm tra uptime và chỉ báo discontinuity để loại lần reset. Dùng ifHCInOctets và ifHCOutOctets 64 bit trên link nhanh nếu có.
+>ifInOctets tăng từ 100 triệu lên 475 triệu sau 60 s trên đường 100 Mb/s. Tính tải.|Chênh 375 triệu byte, nhân 8 rồi chia 60 được 50 triệu bít/s. Tải vào trung bình 50%. Tải ra cần bộ đếm riêng.
+!Trên link full duplex 1 Gb/s, 800 Mb/s vào và 800 Mb/s ra là 80% ở mỗi chiều. Không kết luận một chiều đã quá tải 160%.
+?Qua 30 s, bộ đếm tăng 75 triệu octet. Tốc độ trung bình?|20 Mb/s|2,5 Mb/s|200 Mb/s|600 Mb/s|75 × 8 / 30 = 20 theo đơn vị triệu bít mỗi giây.
+?Từ 4294967290 sang 9, Counter32 quay đúng một vòng, không reset. Hiệu bằng bao nhiêu?|15|14|9|16|4294967296 − 4294967290 + 9 = 15. Bước qua 0 cũng được tính.
+?Trên link 1 Gb/s luôn đầy một chiều, Counter32 đếm byte quay vòng sau xấp xỉ bao lâu?|34,36 giây|4,29 giây|3436 giây|5 phút|2^32 × 8 / 10^9 ≈ 34,36. Chu kỳ 5 phút không thể phân biệt nhiều vòng.
+?Số phiên hiện đang mở có thể tăng và giảm. Loại biểu diễn nào phù hợp hơn?|Gauge|Counter chỉ tăng|OID prefix|TimeTicks từ lúc khởi động|Đây là đại lượng tức thời, không phải tổng tích lũy suốt đời.
+
+#snmpv3|Phiên bản SNMP, xác thực và phạm vi quyền|V.1:12-16 V.1:27-28 man:283-310 cc2:309-315|Tách ba quyết định khi chọn SNMP. Cần thao tác nào, tin cậy bên gửi bằng cách nào và bên gửi được truy cập phần cây nào?
+v1 và v2c|Dùng community dạng rõ trên đường truyền. v2c bổ sung GetBulk, Inform và khả năng dùng Counter64 nhưng không tự bổ sung bảo mật nội dung.
+Mức bảo vệ v3|noAuthNoPriv không xác thực thông điệp hay giữ bí mật. authNoPriv xác thực và kiểm tra toàn vẹn nhưng không mã hóa dữ liệu. authPriv bổ sung tính bí mật. Chọn thuật toán mạnh mà cả hai đầu hỗ trợ.
+USM và VACM|USM quản lý danh tính, tính toàn vẹn, độ mới và riêng tư thông điệp. VACM xác định nhóm, ngữ cảnh và view được đọc, ghi hoặc thông báo. Xác thực thành công chưa đồng nghĩa được phép Set.
+>Thiết bị cũ chỉ hỗ trợ v2c. Giảm rủi ro giám sát thế nào?|Chỉ cho đọc nếu đủ, bỏ giá trị mặc định, giới hạn nguồn NMS trên mạng quản trị tách biệt, kiểm soát đường truyền và lập kế hoạch nâng cấp. Những biện pháp này không mã hóa community.
+!Chỉ nói “đã bật v3” chưa đủ để kết luận dữ liệu được mã hóa. Phải kiểm tra security level.
+?Mức nào trong SNMPv3 cung cấp xác thực và bảo mật nội dung?|authPriv|authNoPriv|noAuthNoPriv|v2c read-only|authPriv kết hợp xác thực, toàn vẹn và mã hóa.
+?Quản trị viên đọc được system nhưng không thấy nhánh interfaces dù xác thực v3 thành công. Kiểm tra gì?|View và quyền VACM|STP bridge ID|Đổi từ Counter64 xuống Counter32 ngay|Cổng nhận Trap của NMS|View có thể giới hạn nhánh OID được phép, độc lập với bước xác thực.
+?Đổi v1 sang v2c để dùng GetBulk. Vấn đề nào vẫn còn?|Community vẫn ở dạng rõ|Không đổi được giá trị bằng Set|Chưa có kiểu Counter64 cho octet|Không thể xác nhận thông báo Inform|v2c cải tiến truyền dữ liệu, vẫn dựa vào community không mã hóa.
+
+#telemetry|Giới hạn polling và streaming telemetry|V.1:17-26 V.1:29-31 cc2:404-414 cc2:455-463|Chọn độ phân giải theo thời gian của hiện tượng. Đồ thị trung bình dài có thể che hàng đợi đầy chỉ trong vài mili giây.
+Tải thu thập|Số giá trị mỗi chu kỳ = thiết bị × cổng mỗi thiết bị × biến mỗi cổng. Chia cho số giây để dự trù tốc độ xử lý. Gộp varbind hoặc GetBulk làm số gói khác số giá trị.
+Pull, push và subscription|Polling chủ động hỏi từng chu kỳ. Trap thông báo sự kiện rời rạc. Streaming telemetry gửi mẫu định kỳ hoặc khi thay đổi theo đăng ký đến collector, có thể duy trì một kênh truyền lâu dài.
+Mô hình, mã hóa, vận chuyển|YANG mô tả cấu trúc và ràng buộc. JSON, XML hoặc Protocol Buffers biểu diễn dữ liệu tùy giao diện. gRPC thường dùng HTTP/2 trên TCP. Collector chuẩn hóa, lưu và chuyển số liệu cho phân tích.
+Micro-burst|Một đợt 100% dài 0,3 s trong cửa sổ 300 s, còn lại nhàn rỗi, chỉ đóng góp trung bình 0,1%. Kết hợp telemetry độ phân giải cao với drop counter và mức chiếm hàng đợi khi phần cứng hỗ trợ.
+>1000 router, 20 cổng, mỗi cổng 4 biến lấy mỗi phút. Nếu chuyển sang 15 giây thì sao?|Ban đầu 80000 giá trị/phút, khoảng 1333 giá trị/s. Chu kỳ ngắn đi bốn lần tạo 320000 giá trị/phút. Phân tán lịch, đo tải collector và chỉ tăng tần suất cho tín hiệu cần thiết.
+!Một mẫu mỗi giây vẫn có thể bỏ sót đỉnh vài mili giây. Push không loại bỏ chi phí thu thập, lưu và xử lý.
+?200 switch × 24 cổng × 5 biến mỗi 60 giây tạo trung bình bao nhiêu giá trị mỗi giây?|400|24000|80|1200|200 × 24 × 5 / 60 = 400. Đây là giá trị, chưa phải số gói.
+?Trong telemetry, thành phần nào mô tả mô hình dữ liệu?|YANG|JSON|TCP|gRPC|YANG định nghĩa cấu trúc. JSON là một cách biểu diễn, gRPC cung cấp cơ chế gọi.
+?NMS báo 40% trung bình 5 phút nhưng VoIP mất ngắt quãng. Bằng chứng tốt hơn để kiểm tra micro-burst?|Hàng đợi, số drop và mẫu thời gian ngắn|Tăng chu kỳ lấy mẫu lên 30 phút|Chỉ nhìn ifAdminStatus|Chỉ đếm số VLAN|Đỉnh ngắn có thể làm đầy hàng đợi nhưng bị làm phẳng khi tính trung bình dài.
+?Cơ chế nào gửi dữ liệu định kỳ sau khi đã đăng ký, không cần hỏi riêng từng mẫu?|Streaming telemetry dạng sample|Polling GetBulk theo chu kỳ ngắn|Gửi Inform khi vượt ngưỡng trên|Một chuỗi GetNext đi hết bảng|Collector thiết lập đăng ký và nguồn đẩy dữ liệu theo nhịp đã chọn.

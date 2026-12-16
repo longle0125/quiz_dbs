@@ -1,0 +1,47 @@
+#oamp|Từ vận hành đến cấp phát|I:1-3 man:61-70|Mạng có thể trả lời ping trong khi dịch vụ vẫn chậm. Hãy bắt đầu từ tác động lên người dùng rồi truy ngược qua dịch vụ, hệ thống và thiết bị.
+Operations · vận hành|Theo dõi trạng thái và chất lượng mỗi ngày, trực cảnh báo và phối hợp xử lý để duy trì dịch vụ. Mốc so sánh bình thường theo khung giờ gọi là baseline.
+Administration · quản trị|Định ra mục tiêu, chính sách, trách nhiệm và quyền thực hiện thay đổi. Đây là chỗ đặt quy tắc ai được cấp quyền nào.
+Maintenance · bảo trì|Sửa lỗi, thay phần cứng và cập nhật phần mềm. Bảo trì phòng ngừa diễn ra trước khi hỏng, khắc phục diễn ra sau sự cố.
+Provisioning · cấp phát|Biến nhu cầu thành tài nguyên có thể dùng được. Lập kế hoạch địa chỉ, gán cổng vào VLAN, phân bổ băng thông rồi nghiệm thu.
+>Chi nhánh sắp mở, cần thêm 40 máy. Phân biệt bốn công việc.|Duyệt chính sách truy cập thuộc Administration. Cấp subnet và VLAN thuộc Provisioning. Trực đồ thị uplink là Operations. Thay bộ nguồn lỗi là Maintenance.
+!Phân loại theo mục tiêu chính của công việc. Một lần thay thiết bị có thể kéo theo cấp phát và giám sát nhưng mục đích ban đầu là bảo trì.
+?Trong OAMP, việc dành một dải IP cho phòng thí nghiệm mới thuộc nhóm nào?|Provisioning|Operations|Administration|Maintenance|Đầu ra là tài nguyên mạng được phân bổ để đưa dịch vụ vào dùng.
+?Ai đó quyết định chỉ trưởng ca được duyệt thay đổi WAN. Công việc thuộc chữ nào trong OAMP?|A|O|M|P|Đây là chính sách quyền hạn, thuộc Administration.
+?Tại sao không thể kết luận ứng dụng hoạt động tốt chỉ từ ping gateway thành công?|Ping chỉ kiểm tra một phần đường đi và giao thức|Ping đo trực tiếp thời gian xử lý máy chủ|Ping luôn bỏ qua mọi switch|Gateway và máy chủ dùng cùng tiến trình|ICMP đến gateway chưa kiểm chứng DNS, kết nối đến máy chủ hay thời gian xử lý ứng dụng.
+?Việc nào thể hiện quản trị chủ động rõ nhất?|Dự báo quá tải từ xu thế so với baseline|Xử lý phiếu mất kết nối theo thứ tự tiếp nhận|Đổi cổng uplink sau khi đã mất dịch vụ|Dọn tệp log khi ổ đĩa đã hết dung lượng|Dự báo từ dữ liệu theo thời gian giúp can thiệp trước khi người dùng bị ảnh hưởng.
+
+#agent|Manager, Agent và đối tượng quản lý|I:4 man:128-135 cc2:309-314|Tách người hỏi, nơi cung cấp thông tin và cách gọi tên thông tin sẽ giúp bạn đọc được một giao dịch SNMP.
+Manager / NMS|Trạm quản lý lập lịch truy vấn, lưu chuỗi thời gian, tương quan dữ kiện, hiển thị và phát cảnh báo. Có thể phân cấp bằng các bộ thu ở chi nhánh.
+Agent|Tiến trình thường chạy trên thiết bị. Nó đọc trạng thái cục bộ để trả lời, có thể cập nhật giá trị được phép ghi và phát thông báo sự kiện.
+MIB và OID|MIB mô tả các loại đối tượng theo cấu trúc cây và kiểu dữ liệu. OID là đường định danh số. Khi hỏi một giá trị cụ thể cần đúng cả chỉ số thể hiện, chẳng hạn số hiệu cổng.
+Bốn góc nhìn quản lý|Mô hình tổ chức nêu ai quản lý ai, thông tin định nghĩa đối tượng, truyền thông mô tả trao đổi bản tin, chức năng nêu cần làm việc gì. Đây là cách nối kiến trúc với FCAPS.
+>Muốn vẽ đồ thị lưu lượng cổng 7, dữ liệu đi đâu?|Manager hỏi chỉ số octet của dòng 7, agent trả giá trị bộ đếm. Manager ghi thời điểm và lấy hiệu hai mẫu để tính tốc độ. Việc đọc số liệu và việc tính xu hướng có thể ở hai nơi khác nhau.
+!MIB không tự gửi thông báo. Agent gửi thông báo, còn kho lịch sử dài hạn thường do NMS quản lý.
+?Thành phần nào thường đọc trực tiếp bộ đếm của cổng để trả lời yêu cầu SNMP?|Agent|Trình duyệt dashboard|Đối tượng OID|Máy chủ DNS|Agent có giao diện với trạng thái cục bộ của thiết bị.
+?Cần tìm mô tả kiểu dữ liệu và quyền đọc của đối tượng. Nên tra ở đâu?|Khai báo trong MIB|Kết quả một SNMP Get|Lịch sử cảnh báo của NMS|Ánh xạ IP và MAC trong ARP|MIB mô tả ý nghĩa, kiểu và mức truy cập. Giá trị hiện hành do thiết bị cung cấp.
+?Kiến trúc tổ chức quản lý chủ yếu giải quyết câu hỏi nào?|Thực thể nào quản lý thực thể nào?|Thông điệp được mã hóa thế nào?|Biến có kiểu gì?|Chi phí theo lưu lượng là bao nhiêu?|Quan hệ giữa manager, agent và phần tử được quản lý thuộc mô hình tổ chức.
+?NMS dừng 10 phút, thiết bị vẫn chuyển gói. Hệ quả trực tiếp có khả năng nhất?|Chuỗi mẫu thu theo lịch có khoảng trống|Toàn bộ bảng MAC lập tức mất|MIB biến thành bảng định tuyến|Mọi bộ đếm về 0|Mặt phẳng quản lý và chức năng chuyển tiếp tách nhau. Thiết bị vẫn có thể đếm dù NMS tạm ngừng lấy mẫu.
+
+#fcaps|Phân loại tác vụ theo FCAPS|I:5-11 man:153-154 man:430-441 man:470|Một kỹ thuật có thể phục vụ nhiều mục tiêu. Để chọn đúng chữ cái, xác định câu hỏi mà người vận hành muốn trả lời.
+Fault · lỗi|Phát hiện bất thường, cô lập miền lỗi, tìm nguyên nhân gốc, khôi phục rồi kiểm tra và đóng phiếu. Cảnh báo mất liên lạc chỉ là triệu chứng ban đầu.
+Configuration · cấu hình|Quản lý tồn kho, phiên bản, cấu hình chuẩn và thay đổi có kiểm soát. Sao lưu trước thay đổi để có điểm khôi phục.
+Accounting · mức sử dụng|Quy lưu lượng về người dùng, đơn vị hay dịch vụ để tính phí, quota hoặc dự trù tài nguyên. NetFlow và bản ghi phiên có thể cùng đóng góp.
+Performance · hiệu suất|Đo độ trễ, biến thiên độ trễ, mất gói, thông lượng và mức sử dụng. So sánh theo thời gian với mục tiêu chất lượng và baseline.
+Security · an ninh|Kiểm soát danh tính, quyền, tính bí mật và toàn vẹn. Dùng AAA, chính sách truy cập, mã hóa và nhật ký kiểm toán để kiểm chứng.
+>NetFlow cho thấy một máy sao lưu chiếm 70% uplink. Đó là A, P hay F?|Gán số byte cho phòng ban là A. Xác định giờ nghẽn để điều chỉnh QoS là P. Điều tra dịch vụ đang mất kết nối là F. Chọn theo yêu cầu cuối của đề.
+!Accounting trong AAA ghi lại hành động hoặc phiên truy cập. Chữ A trong FCAPS rộng hơn, gồm cả phân bổ chi phí và hạn mức.
+?NMS xuất báo cáo số GB theo phòng để phân chia hóa đơn. Chức năng chính là gì?|Accounting|Performance|Fault|Configuration|Điểm quyết định là quy chi phí về đơn vị sử dụng, dù số liệu cũng dùng được cho phân tích hiệu suất.
+?So sánh running-config với phiên bản đã duyệt thuộc nhóm nào?|Configuration|Accounting|Performance|Fault|Đối tượng được kiểm soát là trạng thái cấu hình và sai lệch phiên bản.
+?Kỹ sư đang xác định điểm làm gián đoạn dịch vụ để khôi phục. Nhóm nào phù hợp nhất?|Fault|Configuration|Accounting|Performance|Cô lập và khắc phục sự cố là mục tiêu của Fault Management.
+?Đo phần trăm mất gói giờ cao điểm để kiểm tra cam kết chất lượng thuộc nhóm nào?|Performance|Security|Accounting|Configuration|Chất lượng dịch vụ và xu hướng là trọng tâm của Performance.
+?Chính sách giới hạn quyền thay đổi cấu hình theo vai trò chủ yếu thuộc nhóm nào?|Security|Accounting|Performance|Fault|Tài nguyên là cấu hình, nhưng mục tiêu ở đây là kiểm soát quyền.
+
+#noc|Điều tra sự cố tại NOC|I:12-14 man:68-71 man:437-448|Mười cảnh báo có thể chỉ ra một sự cố. Kết hợp thời gian, sơ đồ phụ thuộc và lịch thay đổi để chọn phép kiểm chứng hữu ích nhất.
+NOC và NMS|NOC là trung tâm điều hành gồm con người và quy trình. NMS là hệ thống công cụ thu thập và hiển thị thông tin. Nhân sự NOC quyết định ưu tiên theo phạm vi và tác động.
+Tương quan sự kiện|Gom sự kiện trùng, so thời điểm và lần theo phụ thuộc. Khi uplink mất trước các thiết bị phía sau, kiểm tra uplink trước khi cử người đến từng máy.
+Vòng đời phiếu sự cố|Ghi thời điểm và phạm vi, phân loại mức độ, giao người xử lý, ghi giả thuyết và kết quả, khôi phục, xác nhận với người dùng rồi bổ sung biện pháp phòng ngừa.
+>Người dùng báo web chậm rồi rớt. Chọn trình tự kiểm tra.|Đo RTT, loss, thời gian DNS và máy chủ. Nếu riêng một nhánh có lỗi CRC tăng, kiểm tra cáp và cổng. Nếu WAN bão hòa, tra nhóm dùng nhiều rồi so với lịch sao lưu. Kiểm tra thay đổi trước khi điều chỉnh và đo lại sau đó.
+!Nhiều đích cùng mất từ một trạm có thể do đường giám sát. Xác nhận từ điểm đo độc lập trước khi kết luận cả mạng dừng.
+?Uplink A mất lúc 09:00:00, 18 thiết bị sau A cùng báo mất lúc 09:00:05. Bước đầu hợp lý nhất?|Kiểm tra A và quan hệ phụ thuộc|Khởi động lại cả 18 máy|Thay 18 địa chỉ IP|Tắt mọi cảnh báo|Phụ thuộc chung và thứ tự thời gian làm A trở thành giả thuyết đầu tiên, chưa phải kết luận chắc chắn.
+?Đâu là khác biệt giữa NOC và NMS?|NOC tổ chức vận hành, NMS cung cấp công cụ|NOC là một MIB, NMS là một OID|NOC chỉ là giao thức gửi log|NMS luôn là một nhân viên trực ca|NOC bao gồm vai trò và quy trình sử dụng NMS.
+?Sau khi khôi phục đường truyền, bằng chứng nào phù hợp để đóng phiếu nhất?|Đo lại đạt SLA và người dùng xác nhận|Lệnh vừa nhập được router chấp nhận|Cổng đã có tín hiệu vật lý ở cả hai đầu|Không còn alarm mới kể từ lúc đổi cấu hình|Đích của xử lý sự cố là dịch vụ thực sự hoạt động trở lại.

@@ -1,0 +1,17 @@
+{
+  "name": "netstudy-co3151-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Optional fixtures for the localhost study application",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "test": "node ui.cjs && node browser.cjs",
+    "quick": "node browser.cjs --quick"
+  },
+  "devDependencies": {
+    "@mixmark-io/domino": "2.2.0",
+    "playwright-core": "1.65.1"
+  }
+}

@@ -1,0 +1,47 @@
+#zones|Firewall trạng thái, vùng và DMZ|VII.3:1-9 cc2:141-149 tan:837-850|Phân biệt tạo kết nối mới với gói trả về thuộc phiên được phép. Khi đọc ma trận vùng, hàng là nguồn khởi tạo và cột là đích.
+Stateless ACL|Xét từng gói theo điều kiện header. Một ACL tĩnh độc lập không có toàn bộ ngữ cảnh phiên. Quy tắc chiều về phải được thiết kế riêng nếu cũng lọc hướng đó.
+Stateful firewall|Theo dõi trạng thái phiên, có thể cho phép dữ liệu trả về phù hợp một phiên được chấp nhận. Bảng phiên chiếm tài nguyên, cần quản lý số kết nối và thời gian hết hạn.
+Inside, Outside, DMZ|Đặt dịch vụ công khai trong vùng đệm cách biệt mạng nội bộ. Chỉ mở luồng cần thiết từ Outside đến DMZ, kiểm soát chặt các kết nối do DMZ khởi tạo vào Inside. Phân vùng cần chính sách cụ thể theo nền tảng.
+Zone-Based Policy Firewall|Định nghĩa vùng, gán interface, tạo zone-pair có hướng, áp chính sách. Inspect theo dõi trạng thái, pass cho gói qua theo hướng chính sách nhưng không tạo trạng thái như inspect, drop loại gói.
+>Khách ngoài được vào web ở DMZ, máy web có tự được mở phiên mới vào máy kế toán không?|Không. Lưu lượng trả về hợp lệ cho khách thuộc phiên web. Một kết nối mới DMZ → Inside là luồng khác phải được chính sách riêng cho phép.
+!Không suy diễn mặc định của mô hình trust level sang mọi firewall. Luôn đọc chiều, loại traffic và mặc định của bài.
+?Khả năng cốt lõi phân biệt firewall stateful với ACL tĩnh là gì?|Theo dõi ngữ cảnh của phiên|Đọc địa chỉ nguồn trong tiêu đề IP|So khớp số cổng nguồn và đích TCP|Xét cờ ACK trên từng gói độc lập|Bảng trạng thái cho phép phân biệt phản hồi của phiên đã duyệt với một kết nối mới.
+?Vị trí hợp lý cho web công khai cần tách khỏi máy kế toán?|DMZ với chính sách tối thiểu|Cùng VLAN quản trị và mở toàn bộ|Bảng ARP|Đặt sau mọi máy trạm không có phân vùng|DMZ giới hạn tác động nếu dịch vụ công khai gặp sự cố.
+?Trong ZBPF, hành động nào theo dõi trạng thái phiên?|inspect|pass|drop|remark|Inspect tạo ngữ cảnh cho phản hồi. Pass không tạo trạng thái tương đương.
+?Chính sách cho phép kết nối do Inside khởi tạo tới DMZ có mặc nhiên cho DMZ mở kết nối mới vào Inside không?|Không, cần xét chính sách hướng ngược|Luôn có vì cùng zone-pair|Có nếu dùng TCP|Có nếu hai máy trùng cổng nguồn|Đường trả về của phiên cũ khác với quyền khởi tạo phiên mới.
+
+#ngfw|NGFW, nhận diện ứng dụng và dự phòng|VII.3:10-18 cc2:141-149 cc2:302-309|Một thiết bị tập trung giúp thống nhất kiểm soát nhưng cũng có thể trở thành nút thắt hoặc điểm lỗi đơn lẻ.
+AVC|Application Visibility and Control nhận diện ứng dụng dựa trên nhiều dấu hiệu hơn port, hỗ trợ áp chính sách sử dụng và chất lượng. Cần xét mức tin cậy khi dữ liệu được mã hóa.
+AMP, NGIPS và ngữ cảnh|AMP tập trung vào tệp, mức độ độc hại và theo dõi sự kiện liên quan. NGIPS phát hiện và có thể ngăn lưu lượng phù hợp mẫu đã biết. Thông tin uy tín, URL, danh tính và thiết bị giúp ưu tiên điều tra.
+Phòng vệ nhiều lớp|Kiểm tra chính sách, đối chiếu nhật ký endpoint và cảnh báo mạng, bảo vệ dữ liệu và duy trì bản sao phục hồi. Không để một chữ ký đơn lẻ quyết định toàn bộ kết luận.
+HA và trạng thái|Cặp dự phòng cần đường đi hợp lệ và cơ chế đồng bộ tương ứng. FHRP có thể duy trì gateway nhưng muốn giữ phiên firewall phải xét đồng bộ bảng trạng thái và đường đi hai chiều.
+>Một NGFW duy nhất hỏng khiến cả Internet ngừng dù hai đường ISP vẫn up.|Sơ đồ vẫn có SPOF tại khâu kiểm soát biên. Thiết kế dự phòng thiết bị, nguồn, cổng và giám sát, sau đó thử cả mở phiên mới lẫn tiếp tục phiên cũ khi chuyển vai.
+!Đo hiệu năng khi đã bật các chức năng kiểm tra dự kiến. Thông lượng chuyển gói thuần có thể cao hơn nhiều thông lượng khi kiểm tra sâu.
+?Cần quản lý băng thông theo ứng dụng thay vì chỉ port. Thành phần nào phù hợp?|AVC|STP|ARP|GARP|AVC hướng tới nhận diện và kiểm soát ứng dụng.
+?Thành phần nào trong slide tập trung đánh giá tệp và theo dõi mã độc?|AMP|HSRP|LLDP|IPAM|AMP khác AVC ở đối tượng phân tích chính là tệp và nguy cơ liên quan.
+?Firewall dự phòng nhận VIP nhưng phiên cũ mất, phiên mới vẫn tạo được. Kiểm tra gì?|Đồng bộ trạng thái phiên và đối xứng đường đi|Tên VLAN có dấu|Cổng Syslog duy nhất|Priority root STP của mọi mạng|VIP chỉ giữ next hop. Thiếu trạng thái cũ có thể làm firewall mới không nhận ra gói trả về.
+
+#aaa|Ba chữ A và các vai trò 802.1X|VII.3:19-23 VII.3:27-28 cc2:128-141 tan:851-858|Theo vòng đời một phiên, hãy hỏi ai đang vào, họ được làm gì và sau đó có thể chứng minh những gì đã làm.
+Authentication|Kiểm tra danh tính khai báo bằng yếu tố phù hợp. Với tài khoản riêng, việc thu hồi và truy vết rõ hơn dùng một mật khẩu chung.
+Authorization|Quyết định phạm vi tài nguyên, VLAN, vai trò hoặc các lệnh được phép. Một kỹ thuật viên có thể đăng nhập được nhưng không được thay cấu hình.
+Accounting|Ghi nhận phiên, thời điểm, lưu lượng hoặc lệnh theo cấu hình để phục vụ kiểm toán và đối soát. Cần đồng bộ đồng hồ và bảo vệ nơi lưu.
+802.1X|Supplicant là thiết bị hoặc phần mềm phía người dùng. Authenticator như switch hoặc AP kiểm soát truy cập và thường trao đổi EAPOL ở phía đầu cuối. Máy chủ xác thực thường nhận RADIUS từ thiết bị truy cập và có thể tra kho danh tính như AD.
+>Nhân viên được Wi-Fi, được gán VLAN khách, sau buổi có bản ghi thời lượng. Gắn từng bước với AAA.|Kiểm chứng danh tính là Authentication, gán VLAN theo vai trò là Authorization, lưu thời lượng là Accounting. WLC đóng vai trò khách AAA khi chuyển yêu cầu tới máy chủ.
+!Thiết bị trung gian là authenticator đối với người dùng nhưng là client đối với máy chủ AAA.
+?Người vận hành đăng nhập thành công nhưng lệnh thay đổi bị từ chối. Chức năng nào quyết định?|Authorization|Authentication|Accounting|Provisioning|Xác thực đã qua, bước kiểm soát hành động là cấp quyền.
+?Ghi ai đã chạy lệnh nào lúc nào thuộc chữ A nào?|Accounting|Authentication|Authorization|Availability|Accounting tạo dấu vết phục vụ kiểm toán.
+?Trong 802.1X, laptop chạy phần mềm yêu cầu truy cập là gì?|Supplicant|Authenticator|RADIUS server|Flow exporter|Máy trạm đưa danh tính để được truy cập, thiết bị mạng kiểm soát cổng.
+?Switch kiểm soát cổng và chuyển yêu cầu đến máy chủ xác thực đóng vai trò nào với máy trạm?|Authenticator|Supplicant|Directory duy nhất|Backup gateway|Authenticator điều khiển trạng thái truy cập dựa trên kết quả xác thực.
+
+#radius|RADIUS, TACACS+ và phương án dự phòng|VII.3:24-34 VII.1:45-46 cc2:134-141|Chọn giao thức theo công việc cần quản trị. Luôn mô tả điều gì xảy ra khi server trả lời từ chối và khi hoàn toàn không liên lạc được.
+RADIUS cổ điển|Thông thường dùng UDP 1812 cho xác thực và thông tin cấp quyền, UDP 1813 cho accounting. Phổ biến với truy cập mạng, Wi-Fi và VPN. Không coi toàn bộ thuộc tính là dữ liệu đã mã hóa trong RADIUS truyền thống.
+TACACS+|Dùng TCP 49, tách các giao dịch AAA và phù hợp phân quyền lệnh quản trị chi tiết. Trong so sánh cổ điển, phần thân có cơ chế che nội dung, header vẫn lộ. Không coi đó là bảo vệ đường truyền hiện đại đầy đủ.
+Khả năng chịu lỗi|Bố trí server chính và phụ trên miền lỗi phù hợp. Với danh sách phương thức có local dự phòng, chỉ chuyển sang phương thức sau khi nhóm trước không phục vụ được theo chính sách. Từ chối rõ ràng không phải timeout.
+Phối hợp hệ thống|Có thể dùng RADIUS cho người dùng qua WLC hoặc switch, TACACS+ cho quản trị thiết bị, cùng nguồn danh tính trung tâm. Bảo vệ kênh quản trị, kiểm toán và kiểm thử phương án khẩn cấp trong điều kiện kiểm soát.
+>WAN tới cả hai máy AAA mất và có phương thức local cuối danh sách. So với trường hợp server trả Reject.|Mất liên lạc có thể dẫn tới thử local nếu đã cấu hình và người dùng hợp lệ. Reject là kết quả xác thực không đạt, không tự động thử tiếp local. Phải dự trù riêng các bước cấp quyền.
+!Đừng nhầm TACACS+ xử lý AAA với SSH bảo vệ phiên CLI. Cả hai có thể cùng xuất hiện trên một đường quản trị.
+?Cặp cổng UDP mặc định phổ biến của RADIUS authentication và accounting là gì?|1812 và 1813|161 và 162|49 và 22|67 và 68|1812 dùng cho truy cập, 1813 ghi nhận kế toán trong RADIUS truyền thống.
+?Cần kiểm soát từng lệnh quản trị router. Giao thức được ưu tiên theo bài học?|TACACS+ trên TCP 49|RADIUS accounting trên UDP 1813|SNMP Trap trên UDP 162|NTP trên UDP 123|TACACS+ tách xác thực và cấp quyền lệnh, thích hợp quản trị thiết bị.
+?Danh sách AAA có server rồi local. Server trả lời từ chối rõ ràng. Có tự thử local không?|Không, từ chối là kết quả xác thực|Có, bất kỳ lỗi nào cũng thử tiếp|Có nếu người dùng ở LAN|Luôn bỏ bước xác thực|Chuyển phương thức khi phương thức trước không thể xử lý khác với bị từ chối.
+?Có hai máy AAA ảo cùng host vật lý, cùng storage và nguồn. Rủi ro nào còn nguyên?|Miền lỗi chung của hạ tầng ảo hóa|Không thể đồng bộ giờ|RADIUS biến thành TCP|Mọi lệnh đều được cấp quyền|Hai instance không bảo vệ khỏi mất toàn bộ hạ tầng dùng chung.
+?Trong triển khai kết hợp, cặp lựa chọn nào khớp với tình huống trên slide?|RADIUS cho truy cập Wi-Fi, TACACS+ cho quản trị theo lệnh|HSRP cho Wi-Fi, STP cho đăng nhập|Syslog cho xác thực, DNS cho cấp quyền|DHCP cho lệnh, ACL cho ghi giờ phiên|Mỗi giao thức AAA được chọn theo mức kiểm soát và đối tượng cần phục vụ.

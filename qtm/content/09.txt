@@ -1,0 +1,59 @@
+#virtual|Ảo hóa máy chủ và đường đi trong host|IX:1-7 cc2:376-382|Ảo hóa tách hệ điều hành khách khỏi một cấu hình phần cứng duy nhất. Hạ tầng đám mây bổ sung các cơ chế cấp phát, đo lường và vận hành dịch vụ.
+Hypervisor|Phân phối CPU, RAM, lưu trữ và mạng cho máy ảo. Loại bare-metal chạy trên phần cứng, hosted dựa trên hệ điều hành chủ. Mỗi VM có tài nguyên ảo và thường có hệ điều hành khách riêng.
+vNIC và vSwitch|VM gửi frame qua vNIC có địa chỉ MAC. vSwitch nối các vNIC và uplink vật lý. Hai VM cùng host, cùng miền lớp 2 có thể trao đổi nội bộ mà không đi ra NIC vật lý.
+Năm đặc trưng cloud|Tự phục vụ theo nhu cầu, truy cập mạng rộng, gộp tài nguyên, co giãn nhanh và dịch vụ được đo lường. Một cụm máy ảo cấp bằng tay chưa thể hiện đầy đủ các đặc trưng đó.
+>Hai VM trên cùng host trao đổi lượng lớn nhưng bộ đếm uplink vật lý gần 0. Điều này có mâu thuẫn?|Không. Nếu chuyển mạch cục bộ qua vSwitch, frame không cần ra uplink. Quan sát thêm tại vSwitch hoặc thống kê vNIC được phép truy cập.
+!VM không loại bỏ rủi ro chung của host vật lý. Tách máy chủ dự phòng ra các miền lỗi độc lập.
+?Thành phần nào phân phối tài nguyên vật lý cho VM?|Hypervisor|NetFlow collector|TACACS+|DNS|Hypervisor tạo và điều phối lớp tài nguyên ảo.
+?Hai VM cùng vSwitch, cùng VLAN trao đổi trực tiếp. Điểm đo nào dễ bỏ sót lưu lượng này?|Cổng vật lý nối host với switch bên ngoài|Bộ đếm vNIC nguồn|Bộ đếm vNIC đích|Điểm quan sát trong vSwitch đúng đường|Frame nội bộ không nhất thiết rời máy chủ.
+?Tự động thêm và thu hồi năng lực theo nhu cầu phản ánh đặc trưng nào?|Rapid elasticity|Measured service đơn thuần|Địa chỉ MAC tĩnh|Định tuyến classful|Elasticity nhấn mạnh co giãn năng lực, measured service nhấn mạnh đo mức tiêu thụ.
+?Đặc tính nào hỗ trợ tính phí theo lượng tài nguyên đã sử dụng?|Measured service|Port forwarding|Root election|ARP caching|Đo đếm dịch vụ là nền tảng của theo dõi và đối soát sử dụng.
+
+#cloud|Mô hình dịch vụ và kết nối đám mây|IX:8-15 cc2:382-396|Tách hai trục. Public hay private nói về phạm vi sử dụng hạ tầng, còn IaaS, PaaS, SaaS nói về ranh giới trách nhiệm.
+Public và private|Public dùng tài nguyên do nhà cung cấp cung ứng cho nhiều khách với phân tách logic. Private dành riêng một tổ chức, ví dụ on-premises trong slide. Hybrid phối hợp các môi trường có kết nối và quản trị phù hợp.
+IaaS, PaaS, SaaS|IaaS cung cấp hạ tầng, khách thường quản hệ điều hành khách trở lên. PaaS cung cấp môi trường chạy, khách quản code ứng dụng và dữ liệu. SaaS cung cấp ứng dụng hoàn chỉnh, khách vẫn cần quản người dùng, quyền và dữ liệu của mình.
+Internet và WAN riêng|Internet dễ tiếp cận, nhanh triển khai nhưng chất lượng thường best-effort. Kết nối riêng có thể mua SLA và QoS với chi phí, thời gian triển khai lớn hơn. Tách biệt đường truyền không tự đồng nghĩa mã hóa.
+>Nhóm chỉ có lập trình viên muốn đưa web lên nhanh, tải biến động. Nhân viên bán hàng lại cần dùng CRM có sẵn ở nhiều nơi.|Web tự phát triển phù hợp PaaS co giãn nếu nền tảng đáp ứng yêu cầu. CRM có sẵn phù hợp SaaS qua kết nối được bảo vệ. Ứng dụng cần độ trễ ổn định phải đo đường thực tế và cân nhắc WAN riêng.
+!Không chọn kiến trúc chỉ dựa vào nhãn ngành nghề. Kiểm tra yêu cầu kiểm soát, vị trí dữ liệu, khả năng phục hồi và mức dịch vụ.
+?Khách muốn tự quản hệ điều hành và phần mềm trên VM thuê. Mô hình nào?|IaaS|PaaS thuần|SaaS|Chỉ DNS|IaaS giao quyền quản lý guest OS cho khách nhiều hơn hai mô hình còn lại.
+?Đội phát triển muốn đưa code lên runtime được quản lý, không quản OS. Chọn mô hình nào?|PaaS|IaaS chỉ cấp máy|SaaS không cho triển khai code|Private WAN|Đơn vị triển khai là ứng dụng trên nền tảng có sẵn.
+?Dùng ứng dụng thư điện tử hoàn chỉnh do nhà cung cấp vận hành là ví dụ gì?|SaaS|IaaS|Bare metal|VXLAN|Người dùng tiêu thụ chức năng phần mềm, không triển khai ứng dụng từ mã nguồn.
+?Điểm nào cần xác nhận thêm dù đã thuê mạng WAN riêng tới cloud?|Cơ chế bảo mật nội dung và SLA thực tế|Mọi dữ liệu đã tự mã hóa tuyệt đối|Không cần dự phòng nữa|Mọi gói đều có độ trễ bằng 0|Đường riêng và mã hóa là hai thuộc tính độc lập. Kiểm tra các cam kết thực tế.
+
+#sdn|SDN, controller và vòng lặp ý định|IX:16-29 cc2:404-425|Khi ứng dụng có thể tạo VM trong vài phút, quy trình cấu hình mạng thủ công từng hộp dễ thành nút thắt. SDN tạo giao diện lập trình cho điều khiển và chính sách.
+Phân tách chức năng|Trong mạng truyền thống, các thiết bị tự ra nhiều quyết định điều khiển. SDN tách logic điều khiển khỏi công việc chuyển tiếp ở mức độ tùy kiến trúc. Data plane vẫn xử lý gói tại thiết bị.
+Tập trung logic|Controller cung cấp góc nhìn chung, có thể triển khai bằng cụm nhiều máy. Thiết kế quorum, sao lưu và kênh quản trị dự phòng để không dồn rủi ro vào một node.
+Mất controller|Luồng đã được cài có thể tiếp tục tới khi entry hết hạn hoặc topology đổi. Luồng mới cần controller có thể không thiết lập được. Kết quả phụ thuộc chính sách khi mất liên lạc và chức năng phân tán còn lại.
+Intent-Based Networking|Translate chuyển mục tiêu thành chính sách. Activate đẩy cấu hình. Assurance thu dữ liệu để kiểm tra hiện trạng có đạt ý định hay không. Dùng kết quả phản hồi để điều chỉnh có kiểm soát.
+>Yêu cầu chỉ nhóm kế toán truy cập ứng dụng tài chính. “Ý định” khác “câu lệnh” thế nào?|Ý định mô tả quan hệ cho phép giữa nhóm và dịch vụ. Controller có thể chuyển thành rule theo nhóm, cổng và vị trí. Đo luồng được phép lẫn bị hạn chế để kiểm tra thực thi.
+!Tập trung logic không có nghĩa mọi gói dữ liệu phải đi qua server controller. Đó là điểm thường bị nhầm giữa control và data plane.
+?Công việc nào vẫn chủ yếu do thiết bị data plane đảm nhiệm trong SDN?|Chuyển tiếp theo bảng đã cài|Duyệt yêu cầu nghiệp vụ|Viết mã ứng dụng|Lưu mọi commit Git|Controller lập trình chính sách nhưng không cần đứng trên đường đi của mọi gói.
+?Khi controller tạm mất, nhận định thận trọng nhất về flow đang tồn tại?|Có thể còn chuyển tiếp theo entry hợp lệ|Tất cả chắc chắn dừng ngay|Mọi luồng mới luôn hoạt động như cũ|Mọi TTL vô hạn|Tùy timeout và chế độ hoạt động. Việc mất điều khiển không tự xóa mọi trạng thái đã cài.
+?Trong IBN, bước nào đối chiếu telemetry với mục tiêu?|Assurance|Translate|Activate|Serialization|Assurance khép kín vòng phản hồi bằng bằng chứng vận hành.
+?Vì sao controller tập trung logic vẫn thường triển khai dạng cluster?|Giảm SPOF và hỗ trợ tính sẵn sàng|Buộc mọi frame đi qua CPU|Xóa nhu cầu quản lý trạng thái|Biến mạng thành một VLAN|Nhiều node phối hợp có thể cung cấp một góc nhìn điều khiển thống nhất.
+
+#api|Northbound, southbound và REST|IX:30-38 IX:43 cc2:408-414 cc2:454-464|Xác định hai đầu tham gia trước khi đặt tên giao diện. Cùng một công nghệ API có thể nằm ở vị trí khác nhau tùy kiến trúc.
+NBI|Giao diện giữa ứng dụng, script hoặc GUI và controller. Công cụ có thể đọc inventory, yêu cầu thay đổi chính sách hoặc nhận trạng thái qua REST API.
+SBI|Giữa controller và thiết bị. OpenFlow lập trình flow, NETCONF cung cấp thao tác quản lý cấu hình, RESTCONF thao tác tài nguyên mô hình hóa. SSH và SNMP có thể được dùng để tích hợp thiết bị cũ.
+REST và URI|Client gửi method, URI, header và có thể có body. Server trả status và dữ liệu. Stateless nghĩa là từng yêu cầu mang đủ ngữ cảnh cần thiết để xử lý, không có nghĩa tài nguyên trên server không có trạng thái.
+CRUD qua HTTP|GET đọc, POST thường tạo thành phần trong collection, PUT đặt hoặc thay biểu diễn tài nguyên, PATCH sửa một phần nếu hỗ trợ, DELETE xóa. Phải xem hợp đồng API cho thao tác cụ thể.
+~GET https://controller.example/api/v1/devices/42\n200 OK\n{"id":42,"name":"SW-42","status":"up"}
+>Một script đọc inventory từ controller, controller hỏi switch bằng NETCONF. Phân loại hai đoạn.|Script → controller dùng NBI. Controller → switch dùng SBI. Trong URI, https là scheme, controller.example là host, /api/v1 là phần đường dẫn có version, devices/42 chỉ tài nguyên.
+!Stateless của REST nói về trạng thái phiên yêu cầu. Nó không phải khái niệm stateless packet filtering của ACL.
+?Script Python lấy danh sách thiết bị từ controller qua REST. Đây là giao diện nào?|Northbound|Southbound|Cổng console vật lý|Giao tiếp giữa hai vNIC|Script là ứng dụng phía trên controller.
+?Controller gửi thay đổi xuống router qua NETCONF. Theo vị trí, đó là gì?|SBI|NBI|Một VM|Time-series DB|Giao tiếp controller đến hạ tầng là southbound.
+?Chỉ sửa trường description của một đối tượng trong API có hỗ trợ sửa một phần. Method diễn đạt sát nhất?|PATCH|GET|DELETE|HEAD|PATCH biểu diễn thay đổi từng phần, PUT thường cung cấp trạng thái thay thế.
+?Muốn đọc collection hiện có mà không yêu cầu thay đổi tài nguyên, dùng gì?|GET|POST|PATCH|DELETE|GET là thao tác đọc trong ánh xạ CRUD thông dụng.
+?Stateless của REST nghĩa là gì?|Mỗi request đủ ngữ cảnh để server xử lý|Server không được lưu tài nguyên|Không thể xác thực người dùng|Không có mã phản hồi|Server vẫn có cơ sở dữ liệu tài nguyên, nhưng không phải dựa vào lịch sử hội thoại của client.
+
+#json|Đọc JSON lồng nhau và so với XML|IX:39-43 cc2:464-473 py:41-47|Dữ liệu trong RAM cần được tuần tự hóa khi truyền. Sau khi parse, hãy nhìn đúng kiểu tại từng tầng trước khi chọn khóa hoặc chỉ số.
+JSON object|Cặp tên và giá trị nằm trong ngoặc nhọn, khóa là chuỗi dùng dấu nháy kép. Khi đọc vào Python thường thành dict. Không dùng dấu nháy đơn cho chuỗi JSON chuẩn.
+JSON array và scalar|Mảng trong ngoặc vuông có thứ tự, vào Python thường thành list, phần tử đầu có chỉ số 0. JSON dùng true, false và null, tương ứng True, False và None trong Python.
+XML và YAML|XML bao dữ liệu bằng phần tử có thẻ, hỗ trợ thuộc tính và namespace. YAML thường dùng cho playbook, cần thụt lề rõ ràng. Không suy ra cùng tên khóa thì các API luôn có cùng schema.
+~{"response":[{"name":"SW1","up":true},{"name":"SW2","up":false}]}
+>Biểu thức Python nào lấy tên máy thứ hai nếu dữ liệu đã parse vào biến d?|d["response"][1]["name"] cho "SW2". response là khóa của object ngoài, [1] chọn phần tử thứ hai, rồi lấy khóa name. Nếu response là object duy nhất thì bỏ bước chỉ số.
+!Mã HTTP thành công chưa chắc thay đổi đã hoàn tất. Đọc body, định danh tác vụ và kiểm tra lại trạng thái vận hành.
+?Sau khi parse {"a":[4,8,12]} vào d, biểu thức d["a"][1] là gì?|8|4|12|Danh sách ba số|Mảng bắt đầu từ chỉ số 0, nên chỉ số 1 trỏ phần tử thứ hai.
+?Trong JSON chuẩn, giá trị logic đúng viết thế nào?|true|True|"true"|YES|true là boolean JSON, còn "true" là chuỗi.
+?Dữ liệu nào tương ứng với JSON null sau khi giải mã trong Python?|None|0|"null"|Danh sách rỗng|Bộ giải mã thường chuyển null thành None.
+?Chuyển một cấu trúc dict/list thành văn bản JSON gọi là gì?|Serialization|Forwarding|Polling|VLAN tagging|Tuần tự hóa tạo biểu diễn để lưu hoặc truyền. Parse đi theo chiều ngược lại.

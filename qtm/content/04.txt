@@ -1,0 +1,61 @@
+#address|Địa chỉ IPv4 và ranh giới mạng|IV:1-6 cc1:318-326 cc1:356-366|Đọc prefix trước khi quyết định hai máy có cùng subnet hay không. Dấu chấm phân tách octet, không tự xác định ranh giới mạng.
+IPv4 và CIDR|Địa chỉ 32 bit chia bốn octet. /p giữ p bit cao làm prefix, 32 − p bit còn lại cho phần host. Network = IP AND mask. Đặt mọi bit host thành 1 được broadcast của subnet thông thường.
+Phân lớp lịch sử|Trong bài classful, lớp A thường xét octet đầu 1–126 và /8, B là 128–191 và /16, C là 192–223 và /24. Với CIDR dùng prefix thực tế đã cho, kể cả khi khác mask lịch sử.
+Địa chỉ đặc biệt|127.0.0.0/8 là loopback. 0.0.0.0 có thể biểu thị địa chỉ chưa xác định, còn 0.0.0.0/0 là tuyến mặc định. 255.255.255.255 là limited broadcast. Không cấp network ID hoặc broadcast cho host LAN thông thường.
+Ba vùng riêng RFC 1918|10.0.0.0/8, 172.16.0.0/12 (đến 172.31.255.255) và 192.168.0.0/16. Chúng có thể được định tuyến nội bộ. Truy cập Internet IPv4 trực tiếp thường qua cổng dịch địa chỉ.
+>10.0.0.200/25 và 10.0.0.50/25 thấy ba octet đầu giống nhau. Có cần gateway?|/25 có hai nửa 0–127 và 128–255. Hai địa chỉ nằm ở hai mạng khác nhau, muốn giao tiếp cần thiết bị định tuyến.
+!Không phải toàn bộ 172.0.0.0/8 là địa chỉ riêng. Cũng không thể kết luận một địa chỉ có đuôi .0 luôn là network ID khi chưa biết mask.
+?Địa chỉ nào nằm trong RFC 1918?|172.31.200.1|172.32.0.1|172.15.255.254|192.169.1.1|Khối 172.16/12 giới hạn octet thứ hai từ 16 đến 31.
+?Ký hiệu nào biểu diễn tuyến mặc định IPv4?|0.0.0.0/0|0.0.0.0/32|127.0.0.0/8|255.255.255.255/32|Mask 0 bit phù hợp với mọi đích nhưng kém cụ thể nhất.
+?Trong phân lớp truyền thống, địa chỉ 150.1.2.3 có mask mặc định nào?|/16|/8|/24|/30|150 thuộc khoảng lớp B, câu hỏi giới hạn ở classful.
+?Địa chỉ 192.168.1.0 trong 192.168.0.0/23 là gì?|Một địa chỉ host có thể dùng|Network ID|Directed broadcast|Limited broadcast|Khối bao trùm 192.168.0.0–192.168.1.255. Đuôi .0 ở giữa vẫn là host hợp lệ.
+
+#subnet|Tính subnet, bước nhảy và sức chứa|IV:7-11 IV:15 cc1:374-392|Đổi giữa số host, prefix, mask và bước nhảy. Kiểm tra kết quả bằng cả biên dưới và biên trên của khối.
+Sức chứa LAN|h = 32 − p. Tổng số địa chỉ là 2^h, số host thường là 2^h − 2. Chọn h nhỏ nhất sao cho đủ cả gateway và thiết bị cần IP. /31 dùng riêng cho kết nối điểm–điểm hỗ trợ, /32 biểu diễn một địa chỉ.
+Mượn bit|Từ /a sang /b với b ≥ a có 2^(b−a) subnet bằng nhau. Ví dụ /24 sang /27 tạo 8 mạng, mỗi mạng 32 địa chỉ, 30 host LAN.
+Bước nhảy|Ở octet chưa đầy, bước = 256 − giá trị mask. Làm tròn octet IP xuống bội gần nhất của bước, đặt các octet sau bằng 0. Broadcast bằng network kế tiếp trừ một địa chỉ.
+>Cho 172.16.37.203/20. Tìm mạng và dải host.|/20 là 255.255.240.0, bước 16 ở octet ba. 37 thuộc 32–47. Mạng 172.16.32.0, broadcast 172.16.47.255, host từ 172.16.32.1 tới 172.16.47.254. Có 4094 host.
+!Đủ 1000 host cần 10 bit host, tức /22 và mask 255.255.252.0. Với mạng gốc 10/8, khối /22 đầu tiên kết thúc ở 10.0.3.255.
+?Mạng LAN thông thường cần 1000 địa chỉ sử dụng được. Prefix dài nhất đáp ứng là gì?|/22|/23|/21|/24|2^10 − 2 = 1022 đủ, 2^9 − 2 = 510 thiếu. /21 cũng đủ nhưng lớn hơn cần thiết.
+?Network ID của 192.168.7.190/26 là gì?|192.168.7.128|192.168.7.64|192.168.7.192|192.168.7.0|Bước 64. Khoảng chứa 190 là 128–191.
+?Broadcast của 10.4.19.17/21 là gì?|10.4.23.255|10.4.19.255|10.4.20.255|10.4.31.255|Mask 248 ở octet thứ ba, bước 8. Dải 16–23.
+?Chia một /20 thành toàn bộ các /24 bằng nhau được bao nhiêu mạng?|16|14|4|256|Mượn thêm 4 bit nên có 2^4 tổ hợp, không trừ hai subnet.
+?Mask 255.255.255.224 cung cấp bao nhiêu host LAN thông thường?|30|32|62|14|224 ứng với 3 bit mạng ở octet cuối, còn 5 bit host.
+
+#vlsm|Thiết kế VLSM và sổ địa chỉ IPAM|IV:8-16 cc1:326-340 cc1:997-1005|VLSM tối ưu kích thước từng subnet. IPAM giữ cho các quyết định cấp phát nhất quán trong suốt vòng đời mạng.
+FLSM và VLSM|FLSM dùng một mask chung nên dễ lập bảng nhưng có thể lãng phí ở mạng nhỏ. VLSM dùng các prefix khác nhau trong cùng khối gốc. Liên kết cần hai host thường dùng /30 trong bài tập truyền thống.
+Bốn bước IPAM|Thống kê thiết bị và tăng trưởng, tính prefix, cấp từ khối lớn xuống nhỏ trên đúng biên, ghi network/mask, gateway, usable range, broadcast, chủ sở hữu và loại cấp tĩnh hay DHCP.
+Soát overlap|Biểu diễn subnet bằng đoạn đóng từ network đến broadcast. Hai đoạn giao nhau nếu đầu lớn hơn trong hai đầu vẫn không vượt cuối nhỏ hơn. Hai route lồng nhau có thể hợp lệ khi tổng hợp, nhưng cấp trùng cho hai LAN độc lập sẽ gây nhầm.
+>Chia 192.168.1.0/24 cho LAN cần 100, 50, 12 IP và một WAN cần 2 IP khả dụng.|Lần lượt dùng .0/25 (1–126, BC 127), .128/26 (129–190, BC 191), .192/28 (193–206, BC 207), .208/30 (209–210, BC 211). Từ .212 đến .255 còn 44 địa chỉ, không phải một khối CIDR duy nhất.
+!Nếu bảng định tuyến có 10.1.0.0/23 và 10.1.1.0/24, đích 10.1.1.10 chọn /24 theo longest prefix match. Host đặt /23 có thể nghĩ đích cùng LAN và ARP sai chỗ trước cả bước định tuyến.
+?Cần 50 IP cho PC và một gateway. Mask nhỏ nhất theo kích thước khối là gì?|/26|/27|/25|/28|51 IP vừa trong 62 host của /26. /27 chỉ có 30 host.
+?Đã dùng khối .0/25 và .128/26 trong một /24. /28 đầu tiên không trùng còn lại bắt đầu ở đâu?|.192|.190|.160|.200|Subnet thứ hai kết thúc ở .191, .192 là bội của 16.
+?Mạng nào overlap với 10.1.0.0/23?|10.1.1.128/25|10.1.2.0/24|10.0.255.0/24|10.1.4.0/22|/23 ban đầu phủ octet thứ ba là 0 và 1.
+?Trong các route đã cài, 10.1.1.10 khớp /8, /23, /24 và /0. Thiết bị chọn route nào trước?|/24|/23|/8|/0|Khi chuyển tiếp, prefix dài nhất khớp với đích được ưu tiên.
+?Cấp /26 cho liên kết chỉ cần hai đầu. Có bao nhiêu địa chỉ host khả dụng chưa dùng?|60|62|64|2|/26 có 64 địa chỉ, trừ network và broadcast còn 62, đang dùng hai.
+
+#vlan|VLAN, trunk 802.1Q và thoại|IV:17-23 cc1:234-252 tan:366-370|VLAN chia miền quảng bá ở lớp 2. Trong thiết kế campus thông dụng, mỗi VLAN ánh xạ tới một subnet riêng để quản lý và định tuyến.
+Access và trunk|Cổng access thông thường gán frame không tag vào một VLAN. Trunk chuyển nhiều VLAN, cần thống nhất trạng thái trunk, allowed list và native VLAN ở hai đầu.
+Thẻ 802.1Q|Thêm 4 byte sau MAC nguồn và trước trường loại ban đầu. TPID nhận dạng kiểu thẻ, TCI chứa PCP 3 bit, DEI 1 bit, VID 12 bit. VLAN ID thông dụng từ 1 đến 4094. Native VLAN thường không gắn thẻ theo mặc định.
+Phân vùng|Data cho người dùng, voice cho điện thoại, management cho quản trị, guest/IoT cho nhóm có chính sách riêng. VLAN giới hạn broadcast, còn hạn chế truy cập liên VLAN cần chính sách tại điểm định tuyến.
+Voice VLAN|Một cổng nối điện thoại có PC phía sau có thể nhận data không tag và thoại gắn tag. Voice VLAN giúp áp QoS riêng mà không cần thêm cổng vật lý cho PC.
+~interface FastEthernet0/4\n switchport mode access\n switchport access vlan 10\n switchport voice vlan 11
+>Máy kế toán gửi ARP broadcast trên VLAN 10. Ai nhận được?|Các cổng chuyển tiếp thuộc VLAN 10, kể cả qua trunk cho phép VLAN 10. Switch không tự phát broadcast lớp 2 đó sang VLAN 20.
+!Gán VLAN 20 cho subnet có octet thứ ba bằng 20 là quy ước dễ nhớ, không phải điều kiện của 802.1Q.
+?Thẻ 802.1Q làm frame tăng bao nhiêu byte?|4|2|8|12|TPID và TCI mỗi trường 2 byte.
+?Trên cổng access vlan 10, voice vlan 11 theo mô hình PC sau IP phone, frame PC không tag thường vào đâu?|VLAN 10|VLAN 11|Mọi VLAN|Không bao giờ được nhận|Data không tag vào access VLAN, điện thoại đánh dấu lưu lượng thoại riêng.
+?Trunk hai đầu có native VLAN khác nhau theo chế độ mặc định. Rủi ro trực tiếp nhất?|Frame không gắn thẻ có thể nhập nhầm VLAN|Frame gắn thẻ bị đổi VID sang VLAN native|Trunk mặc định từ chối frame không có thẻ|Mọi VLAN phải dùng native VLAN làm gateway|Bên nhận dùng native VLAN cục bộ để diễn giải frame không tag.
+?Trường VID 802.1Q dài bao nhiêu bit?|12|3|16|32|Trong TCI, 3 bit PCP và 1 bit DEI để lại 12 bit cho VID.
+
+#roas|Định tuyến liên VLAN và chẩn đoán|IV:24-35 cc1:449-460 cc1:254-260|Chuyển một gói từ VLAN 10 tới VLAN 20 cần có gateway, hai mạng trực tiếp hoặc route thích hợp và đường về.
+Router-on-a-stick|Một trunk mang nhiều VLAN đến router. Mỗi subinterface đặt encapsulation dot1Q đúng VID và IP gateway. Cổng vật lý phải hoạt động. Nhiều VLAN dùng chung dung lượng đường lên.
+SVI trên switch lớp 3|Tạo VLAN, cấu hình interface VlanX và bật ip routing khi cần. Kiểm tra trạng thái SVI, VLAN tồn tại và có cổng tham gia đang chuyển tiếp theo cơ chế autostate. Chuyển tiếp phần cứng phù hợp khi lưu lượng nội bộ lớn.
+Đường đi của gói|Host ARP gateway, gửi frame tới gateway. Thiết bị lớp 3 tra IP đích, giảm TTL, đóng frame với MAC cho chặng tiếp theo. Nếu không NAT, IP nguồn và đích đầu cuối giữ nguyên.
+Trình tự chẩn đoán|Kiểm tra IP, mask, gateway rồi access VLAN, trạng thái trunk và VLAN được phép, SVI hoặc subinterface, bảng route, ACL và chiều về. Lưu kết quả vào IPAM để tự động hóa lần sau.
+~interface GigabitEthernet0/0.10\n encapsulation dot1Q 10\n ip address 10.1.10.1 255.255.255.0\n! Trên switch lớp 3 dùng SVI thay thế\nip routing\ninterface Vlan10\n ip address 10.1.10.1 255.255.255.0
+>Chỉ có một switch L2 và một router, cần mạng kế toán, CSKH, thoại và khách. Chọn kiến trúc nào?|Dùng ROAS, một subinterface và gateway cho mỗi VLAN. Tính riêng số PC, điện thoại và khách, dành địa chỉ hạ tầng. Trunk chỉ mang VLAN cần thiết, giới hạn khách ở lớp 3, kiểm tra từng gateway rồi liên VLAN.
+!Hai đoạn cấu hình là hai phương án thay thế. Không gán cùng IP gateway lên hai thiết bị độc lập.
+?Switch chỉ hỗ trợ lớp 2 và router có một cổng còn trống. Muốn định tuyến ba VLAN dùng gì?|ROAS với ba subinterface 802.1Q|Một access link và ba SVI trên switch L2|Một trunk với IP duy nhất trên cổng vật lý|Ba VLAN access và một Port-channel lớp 2|ROAS dùng một trunk và phân tách logic theo tag.
+?Hai host ping được SVI tương ứng, switch đa lớp có đủ mạng trực tiếp nhưng chưa bật chức năng định tuyến IPv4. Kiểm tra lệnh nào?|ip routing|switchport voice vlan 10|spanning-tree portfast|standby 1 preempt|Thiết bị phải chuyển gói lớp 3 giữa các SVI.
+?Qua một router không NAT, trường nào thường thay đổi trên chặng Ethernet tiếp theo?|Hai MAC và TTL IPv4|Hai địa chỉ IP và cổng nguồn|Chỉ địa chỉ MAC đích của frame|TTL IPv4 và địa chỉ IP nguồn|Router đóng khung mới và giảm TTL, còn IP đầu cuối giữ nguyên.
+?VLAN 20 chỉ mất kết nối qua một uplink, VLAN 10 vẫn tốt. Bước kiểm tra trực tiếp nào hợp lý?|Kiểm tra allowed và STP của VLAN 20|Kiểm tra DNS chung trên cả hai VLAN trước|Đo tải WAN tại router biên bên ngoài campus|Kiểm tra MAC của máy thuộc VLAN 10 trước|Một trunk có thể vẫn up nhưng không chuyển VLAN 20 vì bị lọc, thiếu VLAN hoặc STP chặn.
