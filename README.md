@@ -64,7 +64,7 @@ Tiến độ LearnPack được đồng bộ một chiều sang Zstudy (bài đ�
 
 ## Học liệu và nguồn
 
-- `slides/` — các PDF slide chính thức HK261 (1–8, kèm 2A/2B, 3A/3B, 4A/4B), đề cương, Lab 2, giáo trình Elmasri & Navathe. Các tệp ZIP gốc dung lượng lớn không đưa lên git; bản PDF đầy đủ phục vụ website nằm trong `app/library/`.
+- `slides/` — các PDF slide chính thức HK261 (1–8, kèm 2A/2B, 3A/3B, 4A/4B), đề cương, Lab 2, giáo trình Elmasri & Navathe; thêm `slides/exams/` và `slides/quizzes/` cho đề/quiz cũ (xem bên dưới). Các tệp ZIP gốc dung lượng lớn không đưa lên git; bản PDF đầy đủ phục vụ website nằm trong `app/library/`.
 - `app/content/*.txt` — nội dung tự biên soạn: 48 bài tổng hợp, 198 câu trắc nghiệm, 67 câu trả lời ngắn, 24 câu tự luận (trong `written-*.txt`).
 - `app/web/course.json`, `sources.json` — dữ liệu đã biên dịch cho Zstudy.
 - `app/library/` — PDF và chỉ mục chữ phục vụ trình đọc/tìm kiếm.
@@ -72,6 +72,15 @@ Tiến độ LearnPack được đồng bộ một chiều sang Zstudy (bài đ�
   - `build.py`: `content/` + `sources.json` → `web/course.json`.
   - `learnpack_pack.py`: `web/course.json` + `sources.json` + PDF → gói LearnPack, ảnh minh họa và gói ZIP.
   - `library.py`, `icons.py`: tiện ích dựng thư viện/biểu tượng.
+
+### Đề các kỳ & quiz cũ
+
+Trước đây đề/quiz chỉ nằm trong `app/library/` với mã khóa (`a7`, `a87`, …) và trong hai ZIP gốc, nên rất khó thấy khi mở `slides/`. Nay đã bổ sung:
+
+- **`slides/exams/`** — 10 đề chính (HK191, F2.2, HK241, HK192, HK202, HK211, HK211 luyện, HK142, VHVL 2021, kèm file đáp án HK191) đặt tên theo kỳ; `bo-sung/` giữ thêm 2 đề khác và 5 file lời giải `.docx` (HK191, HK192, HK202, HK211, Quiz Chương 2).
+- **`slides/quizzes/`** — 18 quiz chính (gồm tuyển tập 356 câu) + `bo-sung/` 7 quiz của giảng viên/kỳ khác.
+- **`docs/LIBRARY.md`** — danh mục đầy đủ 76 tài liệu của app: khóa, tên, số trang, file đọc nhanh, nguồn gốc trong ZIP, và giải thích file nào đang dùng trong app / file nào là bổ sung tham khảo.
+- App vẫn dùng bản chuẩn trong `app/library/` (mở qua **Thư viện** / **Thi thử**); `slides/exams`, `slides/quizzes` là bản đọc nhanh tiện mở trực tiếp. Chạy `app/tools/export_materials.py` để đồng bộ lại từ `app/library/` và hai ZIP gốc.
 
 Quy ước thư mục: PDF nguồn (kể cả `Lab 2_New.pdf`) nằm trong `slides/`; bản PDF phục vụ website nằm trong `app/library/`; thư mục gốc chỉ chứa launcher, README, `docs/`, website `app/` và `slides/`.
 
@@ -81,8 +90,11 @@ Quy ước thư mục: PDF nguồn (kể cả `Lab 2_New.pdf`) nằm trong `slid
 Zstudy/
 ├─ Start-Zstudy.cmd / Stop-Zstudy.cmd
 ├─ README.md
-├─ docs/                           # ARCHITECTURE.md + ảnh chụp
-├─ slides/                         # PDF gốc để tham khảo (ZIP gốc không đưa lên git)
+├─ docs/                           # ARCHITECTURE.md, LIBRARY.md + ảnh chụp
+├─ slides/                         # PDF nguồn: slide, Lab 2, giáo trình
+│  ├─ exams/                       # đề các kỳ (bản đọc nhanh) + bo-sung/
+│  ├─ quizzes/                     # quiz cũ (bản đọc nhanh) + bo-sung/
+│  └─ *.zip                        # ZIP gốc, không đưa lên git
 └─ app/
    ├─ server.py                    # máy chủ HTTP cục bộ + API SQL + /learnpack/
    ├─ sql_lab.py, sql_tasks.py, sql_data.py
@@ -157,7 +169,7 @@ py -3.12 -B tests/browser_learnpack.py
 
 Thư mục `.work/` chỉ dùng cho kiểm thử cục bộ và không nằm trong git. Trên máy mới, cài Playwright cho Python 3.12 (`pip install playwright` và `playwright install chrome`) trước khi chạy hai test trình duyệt.
 
-Kết quả kiểm thử bản bàn giao: **43 unit tests OK** (nội dung, SQL, HTTP, gói LearnPack), **20/20 kiểm tra trình duyệt Zstudy × LearnPack**, **100 responsive views** cho các luồng cũ, cùng validator LearnPack upstream (`48 lessons, 0 failing practice item(s)`).
+Kết quả kiểm thử bản bàn giao: **49 unit tests OK** (nội dung, SQL, HTTP, gói LearnPack, học liệu), **20/20 kiểm tra trình duyệt Zstudy × LearnPack**, **100 responsive views** cho các luồng cũ, cùng validator LearnPack upstream (`48 lessons, 0 failing practice item(s)`).
 
 ## Giấy phép và ghi công
 
