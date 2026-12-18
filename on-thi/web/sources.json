@@ -1,0 +1,3064 @@
+{
+ "sy": {
+  "title": "Đề cương học phần CO2013",
+  "group": "official",
+  "chapters": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "source": "DCMH.CO2013_Database Systems.pdf",
+  "info": "HK261 · Hình thức thi ở trang 1 và 5. Chuẩn đầu ra ở trang 3–7, nội dung từng buổi ở trang 8–11.",
+  "pages": 12,
+  "sha": "111124d2a3198defec9b283d78f840a040561c952159edb4a3256bfbe9e63c1e",
+  "toc": []
+ },
+ "1": {
+  "title": "1 · Tổng quan hệ cơ sở dữ liệu",
+  "group": "official",
+  "chapters": [
+   1
+  ],
+  "source": "1_DatabaseSystem_Overview.pdf",
+  "info": "Tệp, DBMS, ba mức lược đồ và độc lập dữ liệu.",
+  "pages": 63,
+  "sha": "0bb5c4ab76d5fee7451e6e19904159723e193b536308d84d755469ac3efd01cc",
+  "toc": []
+ },
+ "2A": {
+  "title": "2A · Mô hình thực thể – liên kết",
+  "group": "official",
+  "chapters": [
+   2
+  ],
+  "source": "2A_EntityRelationship Model.pdf",
+  "info": "Ký pháp Chen, thực thể yếu, lực lượng, bẫy liên kết.",
+  "pages": 98,
+  "sha": "a9015b917088f3b30aba20051ac5a35190131133a3c0147d4d0d2e55899777d4",
+  "toc": []
+ },
+ "2B": {
+  "title": "2B · Mô hình EER mở rộng",
+  "group": "official",
+  "chapters": [
+   2
+  ],
+  "source": "2B_EERD.pdf",
+  "info": "Chuyên biệt hóa, kế thừa và kiểu hợp.",
+  "pages": 72,
+  "sha": "ae96347bf8b6741556b910aeebd39da02adf4f57600ed9a1f469c8ac0624fba4",
+  "toc": []
+ },
+ "3A": {
+  "title": "3A · Mô hình quan hệ và ánh xạ",
+  "group": "official",
+  "chapters": [
+   3
+  ],
+  "source": "3A_RelationalDataModelAndRelationalMapping.pdf",
+  "info": "Khóa, ràng buộc và các bước chuyển ER/EER thành bảng.",
+  "pages": 99,
+  "sha": "aab24de345050234ee8536733a4bee8db631bc5f1875e950e66ec0fa0283bb3a",
+  "toc": []
+ },
+ "3B": {
+  "title": "3B · Đại số quan hệ",
+  "group": "official",
+  "chapters": [
+   3
+  ],
+  "source": "3B_RelationaAlgebra.pdf",
+  "info": "Chọn, chiếu, kết, chia và các phép mở rộng.",
+  "pages": 93,
+  "sha": "7f56eb4f9c31c6641cc353546808c9a64a1a560f2a96bc0002b2ff46fa59181a",
+  "toc": []
+ },
+ "4A": {
+  "title": "4A · Ngôn ngữ SQL",
+  "group": "official",
+  "chapters": [
+   4
+  ],
+  "source": "4A_SQL.pdf",
+  "info": "DDL, DML, truy vấn con, gom nhóm, khung nhìn và phân quyền.",
+  "pages": 131,
+  "sha": "47076acdd586ba6dfaf90e0aa886757fc7ba5f220f9781ff3333a5729a8573cb",
+  "toc": []
+ },
+ "4B": {
+  "title": "4B · SQL nâng cao trên SQL Server",
+  "group": "official",
+  "chapters": [
+   4
+  ],
+  "source": "4B_AdvancedSQL.pdf",
+  "info": "T-SQL, thủ tục, hàm, trigger, con trỏ và xử lý lỗi.",
+  "pages": 57,
+  "sha": "0f1e9a5d0ed36c2aedb3177933ff752273a8b7e1f47f3668d588942613ebfef0",
+  "toc": []
+ },
+ "5": {
+  "title": "5 · Phụ thuộc hàm và chuẩn hóa",
+  "group": "official",
+  "chapters": [
+   5
+  ],
+  "source": "5_Normalization.pdf",
+  "info": "Bao đóng, phủ tối thiểu, khóa, 1NF đến BCNF.",
+  "pages": 89,
+  "sha": "7fd7c8a808baf9df66d280299da365cf0c6d78fbaf474fbe7d9bbb64067ff7ae",
+  "toc": []
+ },
+ "6": {
+  "title": "6 · Lưu trữ và chỉ mục",
+  "group": "official",
+  "chapters": [
+   6
+  ],
+  "source": "6_DataStorageIndexingStructures.pdf",
+  "info": "Tệp, phân khối, RAID, chỉ mục đơn mức và đa mức, cây B+.",
+  "pages": 82,
+  "sha": "143d97e794473c5b49d289f6ffef4be6f2f015a3322333c138b6ff4a234813b2",
+  "toc": []
+ },
+ "7": {
+  "title": "7 · Bảo mật cơ sở dữ liệu",
+  "group": "official",
+  "chapters": [
+   7
+  ],
+  "source": "7_DatabaseSecurity.pdf",
+  "info": "Điều khiển truy cập, dòng thông tin và mã hóa.",
+  "pages": 82,
+  "sha": "3a4359049f07dc1941451d0421d042d508f086ba41e87b7222cf84f4cd7f781e",
+  "toc": []
+ },
+ "8": {
+  "title": "8 · Big Data và NoSQL",
+  "group": "official",
+  "chapters": [
+   8
+  ],
+  "source": "8_BigData_NoSQL.pdf",
+  "info": "Bốn đặc trưng V và các họ cơ sở dữ liệu NoSQL.",
+  "pages": 32,
+  "sha": "06ff9ab4c8c192d3a9b56c84bab39ffeee9e8aad6c8c1e4669d79629fd68eef4",
+  "toc": []
+ },
+ "lab": {
+  "title": "Lab 2 · Ánh xạ ERD và EERD",
+  "group": "official",
+  "chapters": [
+   2,
+   3
+  ],
+  "source": "Lab 2_New.pdf",
+  "info": "Mười bài đọc sơ đồ và chuyển sang lược đồ quan hệ.",
+  "pages": 7,
+  "sha": "be939f226f6ef5dd882d2ada3005c69247d3f5dbfb5a2180158254357e1171e3",
+  "toc": []
+ },
+ "book": {
+  "title": "Fundamentals of Database Systems",
+  "group": "book",
+  "chapters": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "source": "Ramez-Elmasri-Shamkant-B.-Navathe-Fundamentals-of-Database-Systems-Pearson-2015.pdf",
+  "info": "R. Elmasri & S. B. Navathe · Ấn bản 7. Số trang trong ứng dụng theo tệp PDF, gồm cả phần đầu sách.",
+  "pages": 1273,
+  "sha": "002eceecdb5e47b050e61b30d13a8f207fb44cea4f927b98d864308c026288a5",
+  "toc": [
+   [
+    1,
+    "Cover",
+    1
+   ],
+   [
+    1,
+    "Title Page",
+    4
+   ],
+   [
+    1,
+    "Copyright Page",
+    5
+   ],
+   [
+    1,
+    "Dedication",
+    6
+   ],
+   [
+    1,
+    "Preface",
+    8
+   ],
+   [
+    1,
+    "Acknowledgments",
+    14
+   ],
+   [
+    1,
+    "Contents",
+    18
+   ],
+   [
+    1,
+    "About the Authors",
+    31
+   ],
+   [
+    1,
+    "part 1 Introduction to Databases",
+    32
+   ],
+   [
+    2,
+    "chapter 1 Databases and Database Users",
+    34
+   ],
+   [
+    3,
+    "1.1 Introduction",
+    35
+   ],
+   [
+    3,
+    "1.2 An Example",
+    37
+   ],
+   [
+    3,
+    "1.3 Characteristics of the Database Approach",
+    41
+   ],
+   [
+    3,
+    "1.4 Actors on the Scene",
+    46
+   ],
+   [
+    3,
+    "1.5 Workers behind the Scene",
+    48
+   ],
+   [
+    3,
+    "1.6 Advantages of Using the DBMS Approach",
+    48
+   ],
+   [
+    3,
+    "1.7 A Brief History of Database Applications",
+    54
+   ],
+   [
+    3,
+    "1.8 When Not to Use a DBMS",
+    58
+   ],
+   [
+    3,
+    "1.9 Summary",
+    58
+   ],
+   [
+    3,
+    "Review Questions",
+    59
+   ],
+   [
+    3,
+    "Exercises",
+    59
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    60
+   ],
+   [
+    2,
+    "chapter 2 Database System Concepts and Architecture",
+    62
+   ],
+   [
+    3,
+    "2.1 Data Models, Schemas, and Instances",
+    63
+   ],
+   [
+    3,
+    "2.2 Three-Schema Architecture and Data Independence",
+    67
+   ],
+   [
+    3,
+    "2.3 Database Languages and Interfaces",
+    69
+   ],
+   [
+    3,
+    "2.4 The Database System Environment",
+    73
+   ],
+   [
+    3,
+    "2.5 Centralized and Client/Server Architectures for DBMSs",
+    77
+   ],
+   [
+    3,
+    "2.6 Classification of Database Management Systems",
+    82
+   ],
+   [
+    3,
+    "2.7 Summary",
+    85
+   ],
+   [
+    3,
+    "Review Questions",
+    86
+   ],
+   [
+    3,
+    "Exercises",
+    86
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    87
+   ],
+   [
+    1,
+    "part 2 Conceptual Data Modeling and Database Design",
+    88
+   ],
+   [
+    2,
+    "chapter 3 Data Modeling Using the Entity–Relationship (ER) Model",
+    90
+   ],
+   [
+    3,
+    "3.1 Using High-Level Conceptual Data Models for Database Design",
+    91
+   ],
+   [
+    3,
+    "3.2 A Sample Database Application",
+    93
+   ],
+   [
+    3,
+    "3.3 Entity Types, Entity Sets, Attributes, and Keys",
+    94
+   ],
+   [
+    3,
+    "3.4 Relationship Types, Relationship Sets, Roles, and Structural Constraints",
+    103
+   ],
+   [
+    3,
+    "3.5 Weak Entity Types",
+    110
+   ],
+   [
+    3,
+    "3.6 Refining the ER Design for the COMPANY Database",
+    111
+   ],
+   [
+    3,
+    "3.7 ER Diagrams, Naming Conventions, and Design Issues",
+    112
+   ],
+   [
+    3,
+    "3.8 Example of Other Notation: UML Class Diagrams",
+    116
+   ],
+   [
+    3,
+    "3.9 Relationship Types of Degree Higher than Two",
+    119
+   ],
+   [
+    3,
+    "3.10 Another Example: A UNIVERSITY Database",
+    123
+   ],
+   [
+    3,
+    "3.11 Summary",
+    125
+   ],
+   [
+    3,
+    "Review Questions",
+    127
+   ],
+   [
+    3,
+    "Exercises",
+    127
+   ],
+   [
+    3,
+    "Laboratory Exercises",
+    134
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    135
+   ],
+   [
+    2,
+    "chapter 4 The Enhanced Entity–Relationship (EER) Model",
+    138
+   ],
+   [
+    3,
+    "4.1 Subclasses, Superclasses, and Inheritance",
+    139
+   ],
+   [
+    3,
+    "4.2 Specialization and Generalization",
+    141
+   ],
+   [
+    3,
+    "4.3 Constraints and Characteristics of Specialization and Generalization Hierarchies",
+    144
+   ],
+   [
+    3,
+    "4.4 Modeling of UNION Types Using Categories",
+    151
+   ],
+   [
+    3,
+    "4.5 A Sample UNIVERSITY EER Schema, Design Choices, and Formal Definitions",
+    153
+   ],
+   [
+    3,
+    "4.6 Example of Other Notation: Representing Specialization and Generalization in UML Class Diagrams",
+    158
+   ],
+   [
+    3,
+    "4.7 Data Abstraction, Knowledge Representation, and Ontology Concepts",
+    159
+   ],
+   [
+    3,
+    "4.8 Summary",
+    166
+   ],
+   [
+    3,
+    "Review Questions",
+    166
+   ],
+   [
+    3,
+    "Exercises",
+    167
+   ],
+   [
+    3,
+    "Laboratory Exercises",
+    174
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    177
+   ],
+   [
+    1,
+    "part 3 The Relational Data Model and SQL",
+    178
+   ],
+   [
+    2,
+    "chapter 5 The Relational Data Model and Relational Database Constraints",
+    180
+   ],
+   [
+    3,
+    "5.1 Relational Model Concepts",
+    181
+   ],
+   [
+    3,
+    "5.2 Relational Model Constraints and Relational Database Schemas",
+    188
+   ],
+   [
+    3,
+    "5.3 Update Operations, Transactions, and Dealing with Constraint Violations",
+    196
+   ],
+   [
+    3,
+    "5.4 Summary",
+    200
+   ],
+   [
+    3,
+    "Review Questions",
+    201
+   ],
+   [
+    3,
+    "Exercises",
+    201
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    206
+   ],
+   [
+    2,
+    "chapter 6 Basic SQL",
+    208
+   ],
+   [
+    3,
+    "6.1 SQL Data Definition and Data Types",
+    210
+   ],
+   [
+    3,
+    "6.2 Specifying Constraints in SQL",
+    215
+   ],
+   [
+    3,
+    "6.3 Basic Retrieval Queries in SQL",
+    218
+   ],
+   [
+    3,
+    "6.4 INSERT, DELETE, and UPDATE Statements in SQL",
+    229
+   ],
+   [
+    3,
+    "6.5 Additional Features of SQL",
+    232
+   ],
+   [
+    3,
+    "6.6 Summary",
+    233
+   ],
+   [
+    3,
+    "Review Questions",
+    234
+   ],
+   [
+    3,
+    "Exercises",
+    234
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    236
+   ],
+   [
+    2,
+    "chapter 7 More SQL: Complex Queries, Triggers, Views, and Schema Modification",
+    238
+   ],
+   [
+    3,
+    "7.1 More Complex SQL Retrieval Queries",
+    238
+   ],
+   [
+    3,
+    "7.2 Specifying Constraints as Assertions and Actions as Triggers",
+    256
+   ],
+   [
+    3,
+    "7.3 Views (Virtual Tables) in SQL",
+    259
+   ],
+   [
+    3,
+    "7.4 Schema Change Statements in SQL",
+    263
+   ],
+   [
+    3,
+    "7.5 Summary",
+    265
+   ],
+   [
+    3,
+    "Review Questions",
+    267
+   ],
+   [
+    3,
+    "Exercises",
+    267
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    269
+   ],
+   [
+    2,
+    "chapter 8 The Relational Algebra and Relational Calculus",
+    270
+   ],
+   [
+    3,
+    "8.1 Unary Relational Operations: SELECT and PROJECT",
+    272
+   ],
+   [
+    3,
+    "8.2 Relational Algebra Operations from Set Theory",
+    277
+   ],
+   [
+    3,
+    "8.3 Binary Relational Operations: JOIN and DIVISION",
+    282
+   ],
+   [
+    3,
+    "8.4 Additional Relational Operations",
+    290
+   ],
+   [
+    3,
+    "8.5 Examples of Queries in Relational Algebra",
+    296
+   ],
+   [
+    3,
+    "8.6 The Tuple Relational Calculus",
+    299
+   ],
+   [
+    3,
+    "8.7 The Domain Relational Calculus",
+    308
+   ],
+   [
+    3,
+    "8.8 Summary",
+    310
+   ],
+   [
+    3,
+    "Review Questions",
+    311
+   ],
+   [
+    3,
+    "Exercises",
+    312
+   ],
+   [
+    3,
+    "Laboratory Exercises",
+    317
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    319
+   ],
+   [
+    2,
+    "chapter 9 Relational Database Design by ER- and EER-to-Relational Mapping",
+    320
+   ],
+   [
+    3,
+    "9.1 Relational Database Design Using ER-to-Relational Mapping",
+    321
+   ],
+   [
+    3,
+    "9.2 Mapping EER Model Constructs to Relations",
+    329
+   ],
+   [
+    3,
+    "9.3 Summary",
+    334
+   ],
+   [
+    3,
+    "Review Questions",
+    334
+   ],
+   [
+    3,
+    "Exercises",
+    334
+   ],
+   [
+    3,
+    "Laboratory Exercises",
+    336
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    337
+   ],
+   [
+    1,
+    "part 4 Database Programming Techniques",
+    338
+   ],
+   [
+    2,
+    "chapter 10 Introduction to SQL Programming Techniques",
+    340
+   ],
+   [
+    3,
+    "10.1 Overview of Database Programming Techniques and Issues",
+    341
+   ],
+   [
+    3,
+    "10.2 Embedded SQL, Dynamic SQL, and SQLJ",
+    345
+   ],
+   [
+    3,
+    "10.3 Database Programming with Function Calls and Class Libraries: SQL/CLI and JDBC",
+    357
+   ],
+   [
+    3,
+    "10.4 Database Stored Procedures and SQL/PSM",
+    366
+   ],
+   [
+    3,
+    "10.5 Comparing the Three Approaches",
+    369
+   ],
+   [
+    3,
+    "10.6 Summary",
+    370
+   ],
+   [
+    3,
+    "Review Questions",
+    371
+   ],
+   [
+    3,
+    "Exercises",
+    371
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    372
+   ],
+   [
+    2,
+    "chapter 11 Web Database Programming Using PHP",
+    374
+   ],
+   [
+    3,
+    "11.1 A Simple PHP Example",
+    375
+   ],
+   [
+    3,
+    "11.2 Overview of Basic Features of PHP",
+    377
+   ],
+   [
+    3,
+    "11.3 Overview of PHP Database Programming",
+    384
+   ],
+   [
+    3,
+    "11.4 Brief Overview of Java Technologies for Database Web Programming",
+    389
+   ],
+   [
+    3,
+    "11.5 Summary",
+    389
+   ],
+   [
+    3,
+    "Review Questions",
+    390
+   ],
+   [
+    3,
+    "Exercises",
+    390
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    390
+   ],
+   [
+    1,
+    "part 5 Object, Object-Relational, and XML: Concepts, Models, Languages, and Standards",
+    392
+   ],
+   [
+    2,
+    "chapter 12 Object and Object-Relational Databases",
+    394
+   ],
+   [
+    3,
+    "12.1 Overview of Object Database Concepts",
+    396
+   ],
+   [
+    3,
+    "12.2 Object Database Extensions to SQL",
+    410
+   ],
+   [
+    3,
+    "12.3 The ODMG Object Model and the Object Definition Language ODL",
+    417
+   ],
+   [
+    3,
+    "12.4 Object Database Conceptual Design",
+    436
+   ],
+   [
+    3,
+    "12.5 The Object Query Language OQL",
+    439
+   ],
+   [
+    3,
+    "12.6 Overview of the C++ Language Binding in the ODMG Standard",
+    448
+   ],
+   [
+    3,
+    "12.7 Summary",
+    449
+   ],
+   [
+    3,
+    "Review Questions",
+    451
+   ],
+   [
+    3,
+    "Exercises",
+    452
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    453
+   ],
+   [
+    2,
+    "chapter 13 XML: Extensible Markup Language",
+    456
+   ],
+   [
+    3,
+    "13.1 Structured, Semistructured, and Unstructured Data",
+    457
+   ],
+   [
+    3,
+    "13.2 XML Hierarchical (Tree) Data Model",
+    461
+   ],
+   [
+    3,
+    "13.3 XML Documents, DTD, and XML Schema",
+    464
+   ],
+   [
+    3,
+    "13.4 Storing and Extracting XML Documents from Databases",
+    473
+   ],
+   [
+    3,
+    "13.5 XML Languages",
+    474
+   ],
+   [
+    3,
+    "13.6 Extracting XML Documents from Relational Databases",
+    478
+   ],
+   [
+    3,
+    "13.7 XML/SQL: SQL Functions for Creating XML Data",
+    484
+   ],
+   [
+    3,
+    "13.8 Summary",
+    486
+   ],
+   [
+    3,
+    "Review Questions",
+    487
+   ],
+   [
+    3,
+    "Exercises",
+    487
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    487
+   ],
+   [
+    1,
+    "part 6 Database Design Theory and Normalization",
+    488
+   ],
+   [
+    2,
+    "chapter 14 Basics of Functional Dependencies and Normalization for Relational Databases",
+    490
+   ],
+   [
+    3,
+    "14.1 Informal Design Guidelines for Relation Schemas",
+    492
+   ],
+   [
+    3,
+    "14.2 Functional Dependencies",
+    502
+   ],
+   [
+    3,
+    "14.3 Normal Forms Based on Primary Keys",
+    505
+   ],
+   [
+    3,
+    "14.4 General Definitions of Second and Third Normal Forms",
+    514
+   ],
+   [
+    3,
+    "14.5 Boyce-Codd Normal Form",
+    518
+   ],
+   [
+    3,
+    "14.6 Multivalued Dependency and Fourth Normal Form",
+    522
+   ],
+   [
+    3,
+    "14.7 Join Dependencies and Fifth Normal Form",
+    525
+   ],
+   [
+    3,
+    "14.8 Summary",
+    526
+   ],
+   [
+    3,
+    "Review Questions",
+    527
+   ],
+   [
+    3,
+    "Exercises",
+    528
+   ],
+   [
+    3,
+    "Laboratory Exercises",
+    532
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    533
+   ],
+   [
+    2,
+    "chapter 15 Relational Database Design Algorithms and Further Dependencies",
+    534
+   ],
+   [
+    3,
+    "15.1 Further Topics in Functional Dependencies: Inference Rules, Equivalence, and Minimal Cover",
+    536
+   ],
+   [
+    3,
+    "15.2 Properties of Relational Decompositions",
+    544
+   ],
+   [
+    3,
+    "15.3 Algorithms for Relational Database Schema Design",
+    550
+   ],
+   [
+    3,
+    "15.4 About Nulls, Dangling Tuples, and Alternative Relational Designs",
+    554
+   ],
+   [
+    3,
+    "15.5 Further Discussion of Multivalued Dependencies and 4NF",
+    558
+   ],
+   [
+    3,
+    "15.6 Other Dependencies and Normal Forms",
+    561
+   ],
+   [
+    3,
+    "15.7 Summary",
+    564
+   ],
+   [
+    3,
+    "Review Questions",
+    565
+   ],
+   [
+    3,
+    "Exercises",
+    566
+   ],
+   [
+    3,
+    "Laboratory Exercises",
+    567
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    568
+   ],
+   [
+    1,
+    "part 7 File Structures, Hashing, Indexing, and Physical Database Design",
+    570
+   ],
+   [
+    2,
+    "chapter 16 Disk Storage, Basic File Structures, Hashing, and Modern Storage Architectures",
+    572
+   ],
+   [
+    3,
+    "16.1 Introduction",
+    573
+   ],
+   [
+    3,
+    "16.2 Secondary Storage Devices",
+    578
+   ],
+   [
+    3,
+    "16.3 Buffering of Blocks",
+    587
+   ],
+   [
+    3,
+    "16.4 Placing File Records on Disk",
+    591
+   ],
+   [
+    3,
+    "16.5 Operations on Files",
+    595
+   ],
+   [
+    3,
+    "16.6 Files of Unordered Records (Heap Files)",
+    598
+   ],
+   [
+    3,
+    "16.7 Files of Ordered Records (Sorted Files)",
+    599
+   ],
+   [
+    3,
+    "16.8 Hashing Techniques",
+    603
+   ],
+   [
+    3,
+    "16.9 Other Primary File Organizations",
+    613
+   ],
+   [
+    3,
+    "16.10 Parallelizing Disk Access Using RAID Technology",
+    615
+   ],
+   [
+    3,
+    "16.11 Modern Storage Architectures",
+    619
+   ],
+   [
+    3,
+    "16.12 Summary",
+    623
+   ],
+   [
+    3,
+    "Review Questions",
+    624
+   ],
+   [
+    3,
+    "Exercises",
+    626
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    629
+   ],
+   [
+    2,
+    "chapter 17 Indexing Structures for Files and Physical Database Design",
+    632
+   ],
+   [
+    3,
+    "17.1 Types of Single-Level Ordered Indexes",
+    633
+   ],
+   [
+    3,
+    "17.2 Multilevel Indexes",
+    644
+   ],
+   [
+    3,
+    "17.3 Dynamic Multilevel Indexes Using B-Trees and B+-Trees",
+    648
+   ],
+   [
+    3,
+    "17.4 Indexes on Multiple Keys",
+    662
+   ],
+   [
+    3,
+    "17.5 Other Types of Indexes",
+    664
+   ],
+   [
+    3,
+    "17.6 Some General Issues Concerning Indexing",
+    669
+   ],
+   [
+    3,
+    "17.7 Physical Database Design in Relational Databases",
+    674
+   ],
+   [
+    3,
+    "17.8 Summary",
+    677
+   ],
+   [
+    3,
+    "Review Questions",
+    678
+   ],
+   [
+    3,
+    "Exercises",
+    679
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    681
+   ],
+   [
+    1,
+    "part 8 Query Processing and Optimization",
+    684
+   ],
+   [
+    2,
+    "chapter 18 Strategies for Query Processing",
+    686
+   ],
+   [
+    3,
+    "18.1 Translating SQL Queries into Relational Algebra and Other Operators",
+    688
+   ],
+   [
+    3,
+    "18.2 Algorithms for External Sorting",
+    691
+   ],
+   [
+    3,
+    "18.3 Algorithms for SELECT Operation",
+    694
+   ],
+   [
+    3,
+    "18.4 Implementing the JOIN Operation",
+    699
+   ],
+   [
+    3,
+    "18.5 Algorithms for PROJECT and Set Operations",
+    707
+   ],
+   [
+    3,
+    "18.6 Implementing Aggregate Operations and Different Types of JOINs",
+    709
+   ],
+   [
+    3,
+    "18.7 Combining Operations Using Pipelining",
+    712
+   ],
+   [
+    3,
+    "18.8 Parallel Algorithms for Query Processing",
+    714
+   ],
+   [
+    3,
+    "18.9 Summary",
+    719
+   ],
+   [
+    3,
+    "Review Questions",
+    719
+   ],
+   [
+    3,
+    "Exercises",
+    720
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    720
+   ],
+   [
+    2,
+    "chapter 19 Query Optimization",
+    722
+   ],
+   [
+    3,
+    "19.1 Query Trees and Heuristics for Query Optimization",
+    723
+   ],
+   [
+    3,
+    "19.2 Choice of Query Execution Plans",
+    732
+   ],
+   [
+    3,
+    "19.3 Use of Selectivities in Cost-Based Optimization",
+    741
+   ],
+   [
+    3,
+    "19.4 Cost Functions for SELECT Operation",
+    745
+   ],
+   [
+    3,
+    "19.5 Cost Functions for the JOIN Operation",
+    748
+   ],
+   [
+    3,
+    "19.6 Example to Illustrate Cost-Based Query Optimization",
+    757
+   ],
+   [
+    3,
+    "19.7 Additional Issues Related to Query Optimization",
+    759
+   ],
+   [
+    3,
+    "19.8 An Example of Query Optimization in Data Warehouses",
+    762
+   ],
+   [
+    3,
+    "19.9 Overview of Query Optimization in Oracle",
+    764
+   ],
+   [
+    3,
+    "19.10 Semantic Query Optimization",
+    768
+   ],
+   [
+    3,
+    "19.11 Summary",
+    769
+   ],
+   [
+    3,
+    "Review Questions",
+    770
+   ],
+   [
+    3,
+    "Exercises",
+    771
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    771
+   ],
+   [
+    1,
+    "part 9 Transaction Processing, Concurrency Control, and Recovery",
+    774
+   ],
+   [
+    2,
+    "chapter 20 Introduction to Transaction Processing Concepts and Theory",
+    776
+   ],
+   [
+    3,
+    "20.1 Introduction to Transaction Processing",
+    777
+   ],
+   [
+    3,
+    "20.2 Transaction and System Concepts",
+    784
+   ],
+   [
+    3,
+    "20.3 Desirable Properties of Transactions",
+    788
+   ],
+   [
+    3,
+    "20.4 Characterizing Schedules Based on Recoverability",
+    790
+   ],
+   [
+    3,
+    "20.5 Characterizing Schedules Based on Serializability",
+    794
+   ],
+   [
+    3,
+    "20.6 Transaction Support in SQL",
+    804
+   ],
+   [
+    3,
+    "20.7 Summary",
+    807
+   ],
+   [
+    3,
+    "Review Questions",
+    808
+   ],
+   [
+    3,
+    "Exercises",
+    808
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    810
+   ],
+   [
+    2,
+    "chapter 21 Concurrency Control Techniques",
+    812
+   ],
+   [
+    3,
+    "21.1 Two-Phase Locking Techniques for Concurrency Control",
+    813
+   ],
+   [
+    3,
+    "21.2 Concurrency Control Based on Timestamp Ordering",
+    823
+   ],
+   [
+    3,
+    "21.3 Multiversion Concurrency Control Techniques",
+    826
+   ],
+   [
+    3,
+    "21.4 Validation (Optimistic) Techniques and Snapshot Isolation Concurrency Control",
+    829
+   ],
+   [
+    3,
+    "21.5 Granularity of Data Items and Multiple Granularity Locking",
+    831
+   ],
+   [
+    3,
+    "21.6 Using Locks for Concurrency Control in Indexes",
+    836
+   ],
+   [
+    3,
+    "21.7 Other Concurrency Control Issues",
+    837
+   ],
+   [
+    3,
+    "21.8 Summary",
+    838
+   ],
+   [
+    3,
+    "Review Questions",
+    839
+   ],
+   [
+    3,
+    "Exercises",
+    840
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    841
+   ],
+   [
+    2,
+    "chapter 22 Database Recovery Techniques",
+    844
+   ],
+   [
+    3,
+    "22.1 Recovery Concepts",
+    845
+   ],
+   [
+    3,
+    "22.2 NO-UNDO/REDO Recovery Based on Deferred Update",
+    852
+   ],
+   [
+    3,
+    "22.3 Recovery Techniques Based on Immediate Update",
+    854
+   ],
+   [
+    3,
+    "22.4 Shadow Paging",
+    857
+   ],
+   [
+    3,
+    "22.5 The ARIES Recovery Algorithm",
+    858
+   ],
+   [
+    3,
+    "22.6 Recovery in Multidatabase Systems",
+    862
+   ],
+   [
+    3,
+    "22.7 Database Backup and Recovery from Catastrophic Failures",
+    863
+   ],
+   [
+    3,
+    "22.8 Summary",
+    864
+   ],
+   [
+    3,
+    "Review Questions",
+    865
+   ],
+   [
+    3,
+    "Exercises",
+    866
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    869
+   ],
+   [
+    1,
+    "part 10 Distributed Databases, NOSQL Systems, and Big Data",
+    870
+   ],
+   [
+    2,
+    "chapter 23 Distributed Database Concepts",
+    872
+   ],
+   [
+    3,
+    "23.1 Distributed Database Concepts",
+    873
+   ],
+   [
+    3,
+    "23.2 Data Fragmentation, Replication, and Allocation Techniques for Distributed Database Design",
+    878
+   ],
+   [
+    3,
+    "23.3 Overview of Concurrency Control and Recovery in Distributed Databases",
+    885
+   ],
+   [
+    3,
+    "23.4 Overview of Transaction Management in Distributed Databases",
+    888
+   ],
+   [
+    3,
+    "23.5 Query Processing and Optimization in Distributed Databases",
+    890
+   ],
+   [
+    3,
+    "23.6 Types of Distributed Database Systems",
+    896
+   ],
+   [
+    3,
+    "23.7 Distributed Database Architectures",
+    899
+   ],
+   [
+    3,
+    "23.8 Distributed Catalog Management",
+    906
+   ],
+   [
+    3,
+    "23.9 Summary",
+    907
+   ],
+   [
+    3,
+    "Review Questions",
+    908
+   ],
+   [
+    3,
+    "Exercises",
+    909
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    911
+   ],
+   [
+    2,
+    "chapter 24 NOSQL Databases and Big Data Storage Systems",
+    914
+   ],
+   [
+    3,
+    "24.1 Introduction to NOSQL Systems",
+    915
+   ],
+   [
+    3,
+    "24.2 The CAP Theorem",
+    919
+   ],
+   [
+    3,
+    "24.3 Document-Based NOSQL Systems and MongoDB",
+    921
+   ],
+   [
+    3,
+    "24.4 NOSQL Key-Value Stores",
+    926
+   ],
+   [
+    3,
+    "24.5 Column-Based or Wide Column NOSQL Systems",
+    931
+   ],
+   [
+    3,
+    "24.6 NOSQL Graph Databases and Neo4j",
+    934
+   ],
+   [
+    3,
+    "24.7 Summary",
+    940
+   ],
+   [
+    3,
+    "Review Questions",
+    940
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    941
+   ],
+   [
+    2,
+    "chapter 25 Big Data Technologies Based on MapReduce and Hadoop",
+    942
+   ],
+   [
+    3,
+    "25.1 What Is Big Data?",
+    945
+   ],
+   [
+    3,
+    "25.2 Introduction to MapReduce and Hadoop",
+    947
+   ],
+   [
+    3,
+    "25.3 Hadoop Distributed File System (HDFS)",
+    952
+   ],
+   [
+    3,
+    "25.4 MapReduce: Additional Details",
+    957
+   ],
+   [
+    3,
+    "25.5 Hadoop v2 alias YARN",
+    967
+   ],
+   [
+    3,
+    "25.6 General Discussion",
+    975
+   ],
+   [
+    3,
+    "25.7 Summary",
+    984
+   ],
+   [
+    3,
+    "Review Questions",
+    985
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    987
+   ],
+   [
+    1,
+    "part 11 Advanced Database Models, Systems, and Applications",
+    990
+   ],
+   [
+    2,
+    "chapter 26 Enhanced Data Models: Introduction to Active, Temporal, Spatial, Multimedia, and Deductive Databases",
+    992
+   ],
+   [
+    3,
+    "26.1 Active Database Concepts and Triggers",
+    994
+   ],
+   [
+    3,
+    "26.2 Temporal Database Concepts",
+    1005
+   ],
+   [
+    3,
+    "26.3 Spatial Database Concepts",
+    1018
+   ],
+   [
+    3,
+    "26.4 Multimedia Database Concepts",
+    1025
+   ],
+   [
+    3,
+    "26.5 Introduction to Deductive Databases",
+    1030
+   ],
+   [
+    3,
+    "26.6 Summary",
+    1043
+   ],
+   [
+    3,
+    "Review Questions",
+    1045
+   ],
+   [
+    3,
+    "Exercises",
+    1046
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    1049
+   ],
+   [
+    2,
+    "chapter 27 Introduction to Information Retrieval and Web Search",
+    1052
+   ],
+   [
+    3,
+    "27.1 Information Retrieval (IR) Concepts",
+    1053
+   ],
+   [
+    3,
+    "27.2 Retrieval Models",
+    1060
+   ],
+   [
+    3,
+    "27.3 Types of Queries in IR Systems",
+    1066
+   ],
+   [
+    3,
+    "27.4 Text Preprocessing",
+    1068
+   ],
+   [
+    3,
+    "27.5 Inverted Indexing",
+    1071
+   ],
+   [
+    3,
+    "27.6 Evaluation Measures of Search Relevance",
+    1075
+   ],
+   [
+    3,
+    "27.7 Web Search and Analysis",
+    1078
+   ],
+   [
+    3,
+    "27.8 Trends in Information Retrieval",
+    1088
+   ],
+   [
+    3,
+    "27.9 Summary",
+    1094
+   ],
+   [
+    3,
+    "Review Questions",
+    1095
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    1097
+   ],
+   [
+    2,
+    "chapter 28 Data Mining Concepts",
+    1100
+   ],
+   [
+    3,
+    "28.1 Overview of Data Mining Technology",
+    1101
+   ],
+   [
+    3,
+    "28.2 Association Rules",
+    1104
+   ],
+   [
+    3,
+    "28.3 Classification",
+    1116
+   ],
+   [
+    3,
+    "28.4 Clustering",
+    1119
+   ],
+   [
+    3,
+    "28.5 Approaches to Other Data Mining Problems",
+    1122
+   ],
+   [
+    3,
+    "28.6 Applications of Data Mining",
+    1125
+   ],
+   [
+    3,
+    "28.7 Commercial Data Mining Tools",
+    1125
+   ],
+   [
+    3,
+    "28.8 Summary",
+    1128
+   ],
+   [
+    3,
+    "Review Questions",
+    1128
+   ],
+   [
+    3,
+    "Exercises",
+    1129
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    1130
+   ],
+   [
+    2,
+    "chapter 29 Overview of Data Warehousing and OLAP",
+    1132
+   ],
+   [
+    3,
+    "29.1 Introduction, Definitions, and Terminology",
+    1133
+   ],
+   [
+    3,
+    "29.2 Characteristics of Data Warehouses",
+    1134
+   ],
+   [
+    3,
+    "29.3 Data Modeling for Data Warehouses",
+    1136
+   ],
+   [
+    3,
+    "29.4 Building a Data Warehouse",
+    1142
+   ],
+   [
+    3,
+    "29.5 Typical Functionality of a Data Warehouse",
+    1145
+   ],
+   [
+    3,
+    "29.6 Data Warehouse versus Views",
+    1146
+   ],
+   [
+    3,
+    "29.7 Difficulties of Implementing Data Warehouses",
+    1147
+   ],
+   [
+    3,
+    "29.8 Summary",
+    1148
+   ],
+   [
+    3,
+    "Review Questions",
+    1148
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    1149
+   ],
+   [
+    1,
+    "part 12 Additional Database Topics: Security",
+    1150
+   ],
+   [
+    2,
+    "chapter 30 Database Security",
+    1152
+   ],
+   [
+    3,
+    "30.1 Introduction to Database Security Issues",
+    1153
+   ],
+   [
+    3,
+    "30.2 Discretionary Access Control Based on Granting and Revoking Privileges",
+    1160
+   ],
+   [
+    3,
+    "30.3 Mandatory Access Control and Role-Based Access Control for Multilevel Security",
+    1165
+   ],
+   [
+    3,
+    "30.4 SQL Injection",
+    1174
+   ],
+   [
+    3,
+    "30.5 Introduction to Statistical Database Security",
+    1177
+   ],
+   [
+    3,
+    "30.6 Introduction to Flow Control",
+    1178
+   ],
+   [
+    3,
+    "30.7 Encryption and Public Key Infrastructures",
+    1180
+   ],
+   [
+    3,
+    "30.8 Privacy Issues and Preservation",
+    1184
+   ],
+   [
+    3,
+    "30.9 Challenges to Maintaining Database Security",
+    1185
+   ],
+   [
+    3,
+    "30.10 Oracle Label-Based Security",
+    1186
+   ],
+   [
+    3,
+    "30.11 Summary",
+    1189
+   ],
+   [
+    3,
+    "Review Questions",
+    1190
+   ],
+   [
+    3,
+    "Exercises",
+    1191
+   ],
+   [
+    3,
+    "Selected Bibliography",
+    1192
+   ],
+   [
+    1,
+    "appendix A Alternative Diagrammatic Notations for ER Models",
+    1194
+   ],
+   [
+    1,
+    "appendix B Parameters of Disks",
+    1198
+   ],
+   [
+    1,
+    "appendix C Overview of the QBE Language",
+    1202
+   ],
+   [
+    2,
+    "C.1 Basic Retrievals in QBE",
+    1202
+   ],
+   [
+    2,
+    "C.2 Grouping, Aggregation, and Database Modification in QBE",
+    1206
+   ],
+   [
+    1,
+    "Selected Bibliography",
+    1210
+   ],
+   [
+    1,
+    "Index",
+    1246
+   ],
+   [
+    2,
+    "A",
+    1246
+   ],
+   [
+    2,
+    "B",
+    1248
+   ],
+   [
+    2,
+    "C",
+    1248
+   ],
+   [
+    2,
+    "D",
+    1250
+   ],
+   [
+    2,
+    "E",
+    1254
+   ],
+   [
+    2,
+    "F",
+    1256
+   ],
+   [
+    2,
+    "G",
+    1256
+   ],
+   [
+    2,
+    "H",
+    1257
+   ],
+   [
+    2,
+    "I",
+    1257
+   ],
+   [
+    2,
+    "J",
+    1259
+   ],
+   [
+    2,
+    "K",
+    1259
+   ],
+   [
+    2,
+    "L",
+    1259
+   ],
+   [
+    2,
+    "M",
+    1260
+   ],
+   [
+    2,
+    "N",
+    1261
+   ],
+   [
+    2,
+    "O",
+    1262
+   ],
+   [
+    2,
+    "P",
+    1263
+   ],
+   [
+    2,
+    "Q",
+    1264
+   ],
+   [
+    2,
+    "R",
+    1265
+   ],
+   [
+    2,
+    "S",
+    1267
+   ],
+   [
+    2,
+    "T",
+    1270
+   ],
+   [
+    2,
+    "U",
+    1272
+   ],
+   [
+    2,
+    "V",
+    1273
+   ],
+   [
+    2,
+    "W",
+    1273
+   ],
+   [
+    2,
+    "X",
+    1273
+   ],
+   [
+    2,
+    "Y",
+    1273
+   ]
+  ]
+ },
+ "a87": {
+  "title": "Đề cuối kỳ HK191 · Mã 0001",
+  "group": "exam",
+  "chapters": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Exam/With Keys/191/dbs_final191.pdf",
+  "info": "40 câu trắc nghiệm, 80 phút. Có phiếu làm bài trong mục Thi thử.",
+  "pages": 7,
+  "sha": "d59846d7a71b19c78d095be80caa0e67d112050f5cdd45551933365b55fa4ada",
+  "toc": []
+ },
+ "a5": {
+  "title": "Đáp án HK191 · Bốn mã đề",
+  "group": "exam",
+  "chapters": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Exam/With Keys/191/dbs_final191_officialSol.pdf",
+  "info": "Mã 0001 nằm ở cột đầu trang 1.",
+  "pages": 2,
+  "sha": "11e909459b2578b8e7bedbaff1b351095763e385d3d301840849e0c9fba4811c",
+  "toc": []
+ },
+ "a7": {
+  "title": "Đề F2.2 · 25/05/2024",
+  "group": "exam",
+  "chapters": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Exam/With Keys/CO2013-Final-Exam-F2-2-20240315-answers.pdf",
+  "info": "35 câu trắc nghiệm và 2 bài viết. Trang PDF 1–5 có lời giải, đề bắt đầu ở trang 5.",
+  "pages": 21,
+  "sha": "a541c424b93aa5683e2aa106f2c102e8dd9a523af80987a2febc0f8032923eb6",
+  "toc": []
+ },
+ "a90": {
+  "title": "Ôn cuối kỳ HK241",
+  "group": "exam",
+  "chapters": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Exam/With Keys/CO2013_Final_Review_HK241.pdf",
+  "info": "Bản xem lại 45 câu trên hệ thống học tập. Một số đáp án là hình.",
+  "pages": 31,
+  "sha": "2386e6d490d674eeb77c470a669325a3416ec0ed31f036c9c21333b8245c8df4",
+  "toc": []
+ },
+ "a49": {
+  "title": "Đề ôn tập HK192",
+  "group": "exam",
+  "chapters": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Exam/With Keys/dbs_final192_mock.pdf",
+  "info": "Bản xem lại bài kiểm tra cuối kỳ.",
+  "pages": 45,
+  "sha": "6a0a0ea77c548e3b4d1026d837cecddc09c81a300cef4068ab9dc3b0a0e58d01",
+  "toc": []
+ },
+ "a78": {
+  "title": "Đề cuối kỳ HK202",
+  "group": "exam",
+  "chapters": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Exam/No Key/dbs_final202.pdf",
+  "info": "Bản làm bài trực tuyến, cần tự đối chiếu đáp án.",
+  "pages": 22,
+  "sha": "783a50cc43d619a796c93810aae2a763eb872b393379686483a6d65170cf57cf",
+  "toc": []
+ },
+ "a94": {
+  "title": "Đề cuối kỳ HK211",
+  "group": "exam",
+  "chapters": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Exam/No Key/dbs_final211.pdf",
+  "info": "60 câu, nhiều câu đọc hình và phân tích kết quả SQL.",
+  "pages": 39,
+  "sha": "2bb706ecde4284a17c18006f69d7776de9f554c31c7c1c3f99d235cdf9ffd3c6",
+  "toc": []
+ },
+ "a88": {
+  "title": "Đề luyện HK211",
+  "group": "exam",
+  "chapters": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Exam/With Keys/dbs_final211_mock.pdf",
+  "info": "Bản quét, tra cứu trực tiếp từng trang.",
+  "pages": 25,
+  "sha": "466640bce6a8b0502f0fd01e4b168c7d68e3d9e4a4dc5b7d89f868d126d53dca",
+  "toc": []
+ },
+ "a0": {
+  "title": "Đề tự luận hệ VHVL · 2021",
+  "group": "exam",
+  "chapters": [
+   2,
+   3,
+   4,
+   5
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Exam/No Key/[VHVL] De thi He CSDL_T01_29.08.2021.pdf",
+  "info": "Bài tình huống quản lý nhân viên bán hàng.",
+  "pages": 2,
+  "sha": "95da4e96bfa524f62711b21a71afdf84ebfe074c35feff8af240064e553ef88c",
+  "toc": []
+ },
+ "a95": {
+  "title": "Final Review",
+  "group": "past",
+  "chapters": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Exam/Final Review.pdf",
+  "info": "Hệ thống lại các chủ đề theo slide các kỳ trước.",
+  "pages": 156,
+  "sha": "6662e1090ea98917f162a4c25cdbd82c4f38e0f04ee9fe06ef13de0541efc2d2",
+  "toc": []
+ },
+ "a93": {
+  "title": "Ghi chú ôn cuối kỳ",
+  "group": "past",
+  "chapters": [
+   5,
+   6,
+   7
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Exam/Database_CK_Notes.pdf",
+  "info": "Tài liệu sinh viên, cần đối chiếu với slide HK261.",
+  "pages": 18,
+  "sha": "ba5dac2565bf02d67190fc34de2c5c1a5188fd1e5ac33dc33f38bb6f25d76fbe",
+  "toc": []
+ },
+ "a82": {
+  "title": "Kiến trúc hệ cơ sở dữ liệu",
+  "group": "past",
+  "chapters": [
+   1
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Slides/TS. Phan Trọng Nhân/Chapter_1 - Database System Concepts and Architecture.pdf",
+  "info": "Bài giảng cũ của TS. Phan Trọng Nhân.",
+  "pages": 42,
+  "sha": "f1efbe584b0530da1b4537da927554f311e135a76401f5dd6a8ee479367ac98b",
+  "toc": []
+ },
+ "a83": {
+  "title": "Thiết kế ERD",
+  "group": "past",
+  "chapters": [
+   2
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Slides/TS. Phan Trọng Nhân/Chapter_2-ERD.pdf",
+  "info": "Bài giảng cũ của TS. Phan Trọng Nhân.",
+  "pages": 70,
+  "sha": "324b423a1cd803a03337a8498397b8928f9919821770996aca554319eadb1074",
+  "toc": []
+ },
+ "a85": {
+  "title": "Thiết kế EERD",
+  "group": "past",
+  "chapters": [
+   2
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Slides/TS. Phan Trọng Nhân/Chapter_3 - EERD.pdf",
+  "info": "Bài giảng cũ của TS. Phan Trọng Nhân.",
+  "pages": 67,
+  "sha": "5832645f5a808716f91adecd3115f3389bf48aa721559f5da2e52c96043613b3",
+  "toc": []
+ },
+ "a91": {
+  "title": "Ánh xạ mô hình quan hệ",
+  "group": "past",
+  "chapters": [
+   3
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Slides/TS. Phan Trọng Nhân/Chapter_4-RelationalDataModelAndRelationalMapping.pdf",
+  "info": "Bài giảng cũ của TS. Phan Trọng Nhân.",
+  "pages": 83,
+  "sha": "3bb93ce8f876d37ee8952c8dda15e75bbbe6658f4984c330df5a24c68e08113b",
+  "toc": []
+ },
+ "a84": {
+  "title": "Đại số quan hệ",
+  "group": "past",
+  "chapters": [
+   3
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Slides/TS. Phan Trọng Nhân/Chapter_5-Relational Algebra.pdf",
+  "info": "Bài giảng cũ của TS. Phan Trọng Nhân.",
+  "pages": 82,
+  "sha": "cc341b38827962751db6af851e0c3f2913bae4552d80e56cc3ddbe88fe835597",
+  "toc": []
+ },
+ "a80": {
+  "title": "Truy vấn SQL",
+  "group": "past",
+  "chapters": [
+   4
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Slides/TS. Phan Trọng Nhân/Chapter_6 - SQL.pdf",
+  "info": "Bài giảng cũ của TS. Phan Trọng Nhân.",
+  "pages": 142,
+  "sha": "bb46836ae303ed260fca2c5324ff23068961f6884a500fe28e78710c86eaa8ec",
+  "toc": []
+ },
+ "a86": {
+  "title": "Phụ thuộc hàm và chuẩn hóa",
+  "group": "past",
+  "chapters": [
+   5
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Slides/TS. Phan Trọng Nhân/Chapter_7-Functional Dependencies _ Normalization for Relational DBs.pdf",
+  "info": "Bài giảng cũ của TS. Phan Trọng Nhân.",
+  "pages": 90,
+  "sha": "e02de1e51ce489f20d4f3c73e7ec2b96c86c4d150c66c4f33088d500b01bb51b",
+  "toc": []
+ },
+ "a79": {
+  "title": "Bảo mật dữ liệu",
+  "group": "past",
+  "chapters": [
+   7
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Slides/TS. Phan Trọng Nhân/Chapter_9 - Database Security.pdf",
+  "info": "Bài giảng cũ của TS. Phan Trọng Nhân.",
+  "pages": 83,
+  "sha": "0efd9f861a31fc5fd5683d32433970b9e2c548809ce2a049d8e6d52598c1569f",
+  "toc": []
+ },
+ "a4": {
+  "title": "Quiz 1 · Tổng quan",
+  "group": "quiz",
+  "chapters": [
+   1
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Quiz/Quiz_Trần Minh Quang_HK221/Quiz_1_ Attempt review.pdf",
+  "info": "HK221",
+  "pages": 2,
+  "sha": "11d9b02b59d9ae6a7083dbe0d30e2e8196b5eba866130d8be938f665305343bd",
+  "toc": []
+ },
+ "a27": {
+  "title": "Mô hình hóa ER",
+  "group": "quiz",
+  "chapters": [
+   2
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Quiz/Quiz_Trần Minh Quang_HK221/Quiz2_ER modeling_ Attempt review.pdf",
+  "info": "HK221",
+  "pages": 3,
+  "sha": "3993f44c074227d3f000af8c7097cf674059044d54ef9ce4a6df74801b4fcffd",
+  "toc": []
+ },
+ "a34": {
+  "title": "Thực thể yếu",
+  "group": "quiz",
+  "chapters": [
+   2
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Quiz/Quiz_Trần Minh Quang_HK221/Quiz3_ ERWeakness_ Attempt review.pdf",
+  "info": "HK221",
+  "pages": 2,
+  "sha": "6b81eee1d26f2ba54f5627b0a1bd76da82fb7503b9a6fe0ad4ced06e6b549382",
+  "toc": []
+ },
+ "a12": {
+  "title": "EER và kế thừa",
+  "group": "quiz",
+  "chapters": [
+   2
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Quiz/Quiz_Trần Minh Quang_HK221/Quiz4_EER1_ Attempt review.pdf",
+  "info": "HK221",
+  "pages": 2,
+  "sha": "06a64a67ffbae58e366643cfad25788af3aeefcdc3157465742e5f70da7135d5",
+  "toc": []
+ },
+ "a10": {
+  "title": "Ràng buộc EER",
+  "group": "quiz",
+  "chapters": [
+   2
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Quiz/Quiz_Trần Minh Quang_HK221/Quiz5_EER Constraints_ Attempt review.pdf",
+  "info": "HK221",
+  "pages": 2,
+  "sha": "90ca88a51e5a0a9801e8552822871115ca05355801c95e3215f2a150a3f458eb",
+  "toc": []
+ },
+ "a38": {
+  "title": "Mô hình quan hệ",
+  "group": "quiz",
+  "chapters": [
+   3
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Quiz/Quiz_Trần Minh Quang_HK221/Quiz6_Relational data model_ Attempt review.pdf",
+  "info": "HK221",
+  "pages": 2,
+  "sha": "7c4211e97027351a89f77687d5fbbf6f1f42fd00caed6848cd6c2353e373fa0f",
+  "toc": []
+ },
+ "a14": {
+  "title": "Đọc truy vấn SQL",
+  "group": "quiz",
+  "chapters": [
+   4
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Quiz/Quiz_Trần Minh Quang_HK221/Quiz-SQL_ Attempt review.pdf",
+  "info": "HK221",
+  "pages": 4,
+  "sha": "ddcd8c33534e0f16ec4e9ab192956b023f57cb7c9933a66ea51d9faee97dc21b",
+  "toc": []
+ },
+ "a67": {
+  "title": "Đại số quan hệ và DML",
+  "group": "quiz",
+  "chapters": [
+   3,
+   4
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Quiz/Quiz_Võ Thị Ngọc Châu_HK221/Online-Test-Relational-Algebra-SQL-SELECT-INSERT-DELETE-UPDATE-Monday-14.11.2022-18_00-23_55.pdf",
+  "info": "HK221",
+  "pages": 23,
+  "sha": "cdbf575b3481b5f6ae7a62fbfef50ca708692bdb50a5ba0aa31c65c1362cc24e",
+  "toc": []
+ },
+ "a33": {
+  "title": "Nguyên tắc thiết kế",
+  "group": "quiz",
+  "chapters": [
+   5
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Quiz/Quiz_Võ Thị Ngọc Châu_HK221/Online Test for Database Design Guidelines - updated Thursday, 15.12.2022, 17_00_ Attempt review.pdf",
+  "info": "HK221",
+  "pages": 5,
+  "sha": "abe1bad171433132db5f13be72093e0ea3065e6d5c613e8d83fdffdc120221ae",
+  "toc": []
+ },
+ "a8": {
+  "title": "Phụ thuộc hàm và chuẩn hóa",
+  "group": "quiz",
+  "chapters": [
+   5
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Quiz/Quiz_Trần Minh Quang_HK221/FD & Normalization QUIZ_ Attempt review.pdf",
+  "info": "HK221",
+  "pages": 5,
+  "sha": "06acfbffcca1ddb4dd1ee52826d4d113c478ab19e58f187df306b196ebabeed6",
+  "toc": []
+ },
+ "a3": {
+  "title": "Các dạng chuẩn",
+  "group": "quiz",
+  "chapters": [
+   5
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Quiz/Quiz_Võ Thị Ngọc Châu_HK221/Online Test for Normal Forms - updated Thursday, 15.12.2022, 17_00_ Attempt review.pdf",
+  "info": "HK221",
+  "pages": 6,
+  "sha": "9e04b39079f863ad35d06d059f0e3a5183a9ff784a98972eadc8b415aa777ad5",
+  "toc": []
+ },
+ "a16": {
+  "title": "Nhập môn chỉ mục",
+  "group": "quiz",
+  "chapters": [
+   6
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Quiz/Quiz_Võ Thị Ngọc Châu_HK221/Online Test for Introduction on Indexing - updated Thursday, 15.12.2022, 17_00_ Attempt review.pdf",
+  "info": "HK221",
+  "pages": 5,
+  "sha": "bc3aa5bebb82466446bd9d3e648dc37d5a763317403c5d08a41be9f3eac6c612",
+  "toc": []
+ },
+ "a28": {
+  "title": "Chỉ mục đơn mức",
+  "group": "quiz",
+  "chapters": [
+   6
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Quiz/Quiz_Võ Thị Ngọc Châu_HK221/Online Test for Single-level Ordered Indexes - updated Thursday, 15.12.2022, 17_00_ Attempt review.pdf",
+  "info": "HK221",
+  "pages": 5,
+  "sha": "e4006bd72079d44d9835f39806a0adab0e65cbf5e10e58604d27fe8ca58d2873",
+  "toc": []
+ },
+ "a24": {
+  "title": "Chỉ mục đa mức",
+  "group": "quiz",
+  "chapters": [
+   6
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Quiz/Quiz_Võ Thị Ngọc Châu_HK221/Online Test for Multilevel Indexes - updated Thursday, 15.12.2022, 17_00_ Attempt review.pdf",
+  "info": "HK221",
+  "pages": 5,
+  "sha": "30a49c34b8f10ca4939dd6e1f7b113ac249bf0de2dd47108dcde98faab0cca89",
+  "toc": []
+ },
+ "a13": {
+  "title": "Chỉ mục nâng cao",
+  "group": "quiz",
+  "chapters": [
+   6
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Quiz/Quiz_Trần Minh Quang_HK221/Advanced indexing_ Attempt review.pdf",
+  "info": "HK221",
+  "pages": 3,
+  "sha": "937a7874575f732331ca232da293d8d1d1b64c8aa45a513405f75f226999e435",
+  "toc": []
+ },
+ "a21": {
+  "title": "Bài toán chỉ mục",
+  "group": "quiz",
+  "chapters": [
+   6
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Quiz/Quiz_Trần Minh Quang_HK221/Indexing_quiz_ Attempt review.pdf",
+  "info": "HK221",
+  "pages": 2,
+  "sha": "fe1f7d03e21a586830df6d71d9cde6f63081007526a03ee0f72b62e130be2dde",
+  "toc": []
+ },
+ "a64": {
+  "title": "Bảo mật cơ sở dữ liệu",
+  "group": "quiz",
+  "chapters": [
+   7
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Quiz/Quiz_Trần Minh Quang_HK221/DBsec TEST_ Attempt review.pdf",
+  "info": "HK221",
+  "pages": 8,
+  "sha": "47f5888d91320ee3935fd617f020fb8cbf3514c6b74f48d9d8e1d1adf1c84307",
+  "toc": []
+ },
+ "a11": {
+  "title": "Lab 1 · Thiết kế ERD",
+  "group": "extra",
+  "chapters": [
+   2
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Lab + Assignment/Lab/Lab_Author_Võ Thị Ngọc Châu/Lab1_ERD_Design.pdf",
+  "info": "Bài thực hành CO2013",
+  "pages": 2,
+  "sha": "0c3e86456304fcc91a05c8b5de910aefa6ee6d2e715a1b95b26ad3248cdae9ba",
+  "toc": []
+ },
+ "a6": {
+  "title": "Lab 2 · Ánh xạ ERD",
+  "group": "extra",
+  "chapters": [
+   2,
+   3
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Lab + Assignment/Lab/Lab_Author_Võ Thị Ngọc Châu/Lab2_ERD_Mapping.pdf",
+  "info": "Bài thực hành CO2013",
+  "pages": 3,
+  "sha": "d86f656fb269826650dad3a15f1d58021acaa8bccfa751abe7f516d8a77759a0",
+  "toc": [
+   [
+    1,
+    "UExercise 1:",
+    1
+   ],
+   [
+    1,
+    "UExercise 2:",
+    1
+   ],
+   [
+    1,
+    "UExercise 3:",
+    2
+   ],
+   [
+    1,
+    "UExercise 4:",
+    2
+   ],
+   [
+    1,
+    "UExercise 5:",
+    2
+   ]
+  ]
+ },
+ "a15": {
+  "title": "Lab 3 · Đại số quan hệ",
+  "group": "extra",
+  "chapters": [
+   3
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Lab + Assignment/Lab/Lab_Author_Võ Thị Ngọc Châu/Lab3_W5_RelationalAlgebra.pdf",
+  "info": "Bài thực hành CO2013",
+  "pages": 2,
+  "sha": "f2261810d0c00ac5a606993cc14502a233f54ddeb301dc4c91696ef3e50bb964",
+  "toc": []
+ },
+ "a23": {
+  "title": "Tạo bảng và ràng buộc",
+  "group": "extra",
+  "chapters": [
+   4
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Lab + Assignment/Lab/Lab_Author_Võ Thị Ngọc Châu/W6_createTable.pdf",
+  "info": "Bài thực hành CO2013",
+  "pages": 2,
+  "sha": "5ee915ef7de89938e8369bb5d44554fe9396a29ba202111a9bb9e82769b11b46",
+  "toc": []
+ },
+ "a17": {
+  "title": "Truy vấn SQL",
+  "group": "extra",
+  "chapters": [
+   4
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Lab + Assignment/Lab/Lab_Author_Võ Thị Ngọc Châu/W7_SQL_v1.pdf",
+  "info": "Bài thực hành CO2013",
+  "pages": 2,
+  "sha": "87305a319c5d69dce51be86bbd1f21df4b36a491f15ea7b272a872a657b509ae",
+  "toc": []
+ },
+ "a40": {
+  "title": "View, trigger, thủ tục và hàm",
+  "group": "extra",
+  "chapters": [
+   4
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Lab + Assignment/Lab/Lab_Author_Võ Thị Ngọc Châu/Lab4_W7b_View_Trigger_Store Procedure_Function.pdf",
+  "info": "Bài thực hành CO2013",
+  "pages": 2,
+  "sha": "4c1acc2b25fdec69f44257d56fc707280149ded5eb316c7ae1b07b8606c98c1f",
+  "toc": []
+ },
+ "a55": {
+  "title": "Lab 5 · Phụ thuộc hàm",
+  "group": "extra",
+  "chapters": [
+   5
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Lab + Assignment/Lab/Lab_Author_Võ Thị Ngọc Châu/Lab5_W8_9_FunctionalDependency.pdf",
+  "info": "Bài thực hành CO2013",
+  "pages": 1,
+  "sha": "27580549525e5b74828ce9323e93a0f6ae49c5964c74a063da05345d5088965e",
+  "toc": []
+ },
+ "a44": {
+  "title": "Bài tập T-SQL 02",
+  "group": "extra",
+  "chapters": [
+   4
+  ],
+  "source": "ZIP 1 · CO2013 - Hệ cơ sở Dữ liệu/Lab + Assignment/Lab/Lab_Author_Trương Quỳnh Chi/T-SQL-Practice 02.pdf",
+  "info": "Bài thực hành CO2013",
+  "pages": 18,
+  "sha": "4988171f91b618feb86470df071d70c9ee97cbe5058a6ad58e43ca555965f4ae",
+  "toc": []
+ },
+ "b140": {
+  "title": "Đề cuối kỳ HK142 · Mã 0001",
+  "group": "exam",
+  "chapters": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/HỆ CƠ SỞ DỮ LIỆU - UPDATE 2019/Đề thi/de_ck.pdf",
+  "info": "Mã môn cũ 503002. Có 40 câu trắc nghiệm và 2 câu tự luận, chưa kèm đáp án.",
+  "pages": 7,
+  "sha": "8f1f0043ea55ae16ec1c0cb7b45a7726627e46b84b8ac26b3d5a78fb7e70f4ac",
+  "toc": [
+   [
+    1,
+    "A. TRẮC NGHIỆM (7đ)",
+    1
+   ],
+   [
+    1,
+    "B. TỰ LUẬN (3đ)",
+    7
+   ]
+  ]
+ },
+ "b16": {
+  "title": "Tuyển tập câu hỏi CSDL",
+  "group": "quiz",
+  "chapters": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/HỆ CƠ SỞ DỮ LIỆU - UPDATE 2019/Đề thi/356-cau-trc-nghim-csdl-2-140112013514-phpapp01.pdf",
+  "info": "Ngân hàng trắc nghiệm tham khảo, cần kiểm chứng đáp án.",
+  "pages": 53,
+  "sha": "63fafb8f8bf683c26c59d2289abff30591fc34fac688a6c40aad0823b2159e85",
+  "toc": []
+ },
+ "b36": {
+  "title": "Lab 3 · Ánh xạ mô hình",
+  "group": "extra",
+  "chapters": [
+   2,
+   3
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/HỆ CƠ SỞ DỮ LIỆU - UPDATE 2019/HỆ CƠ SỞ DỮ LIỆU (TN)/02. ERD Mapping/Lab3_Mapping.pdf",
+  "info": "Bài thực hành Bách khoa năm học 2015–2016.",
+  "pages": 4,
+  "sha": "e3b402537ff955886ae18c747dce5c2d7e1388f7f8f14c5e3d16f64705c40d31",
+  "toc": []
+ },
+ "b83": {
+  "title": "Lab 4 · Đại số quan hệ",
+  "group": "extra",
+  "chapters": [
+   3
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/HỆ CƠ SỞ DỮ LIỆU - UPDATE 2019/HỆ CƠ SỞ DỮ LIỆU (TN)/03. Đại số quan hệ/Lab 4_Relational Algebra_v1.pdf",
+  "info": "Bài thực hành Bách khoa năm học 2016–2017.",
+  "pages": 3,
+  "sha": "83a74ce50405e5a3c0a1c125b3c1d4f365052b64d94aefe5cfce96c3d31814ab",
+  "toc": []
+ },
+ "b81": {
+  "title": "Nhân viên và phòng ban",
+  "group": "extra",
+  "chapters": [
+   3,
+   4
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/Slide bài giảng Cơ sở dữ liệu - Vũ Tuyết Trinh/BT.pdf",
+  "info": "Bài tập trên lược đồ Employees, Departments, WorksIn.",
+  "pages": 2,
+  "sha": "d398b805ab47557298955dc9608f32cbfeebbd31fef1c48f2224370ac3f0ee66",
+  "toc": []
+ },
+ "b89": {
+  "title": "Trigger và ràng buộc",
+  "group": "extra",
+  "chapters": [
+   4
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/HỆ CƠ SỞ DỮ LIỆU - UPDATE 2019/Triggers.pdf",
+  "info": "Bài thực hành về điều kiện toàn vẹn.",
+  "pages": 9,
+  "sha": "99724b3a10af8eeb35f85105f27292809f06a19e19787a36cb5eb828d7e28e27",
+  "toc": []
+ },
+ "b76": {
+  "title": "Lập trình thủ tục với T-SQL",
+  "group": "past",
+  "chapters": [
+   4
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/HỆ CƠ SỞ DỮ LIỆU - UPDATE 2019/T-SQL Programming_Procedures_updated.pdf",
+  "info": "Bổ sung cho bài 4B.",
+  "pages": 11,
+  "sha": "147214d7153e3d1f4578f66cf96e8e2a41af93bc69636a789fbfc334cebeb118",
+  "toc": []
+ },
+ "b184": {
+  "title": "Hàm trong T-SQL",
+  "group": "extra",
+  "chapters": [
+   4
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/HỆ CƠ SỞ DỮ LIỆU - UPDATE 2019/LAB 02. T-SQL Programming_Functions.pdf",
+  "info": "Bổ sung cho bài 4B.",
+  "pages": 16,
+  "sha": "ab5486d3cc999fcaf4c30feaddfa9636eaee170d7c08842fa48dd8b20586491a",
+  "toc": []
+ },
+ "b177": {
+  "title": "Lưu trữ và cấu trúc chỉ mục",
+  "group": "past",
+  "chapters": [
+   6
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/HỆ CƠ SỞ DỮ LIỆU - UPDATE 2019/slide bài giảng/8_DataStorageIndexingStructures.pdf",
+  "info": "Chương 8 trong bộ cũ, tương ứng chương 6 HK261.",
+  "pages": 57,
+  "sha": "e8e83ddc432b3cd52f5abaee278dc6a620a56aabfc3c3aab6afc1163c4690d85",
+  "toc": []
+ },
+ "b188": {
+  "title": "Kiểm soát truy cập",
+  "group": "past",
+  "chapters": [
+   7
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/HỆ CƠ SỞ DỮ LIỆU - UPDATE 2019/slide bài giảng/Chap9_DBS.pdf",
+  "info": "Chương 9 trong bộ cũ, tương ứng chương 7 HK261.",
+  "pages": 78,
+  "sha": "e262fa90e7c952c38057706cd63a3b89c8a63c221e3d2445956e70bea4fe3b13",
+  "toc": []
+ },
+ "b61": {
+  "title": "Quản lý đề tài nghiên cứu",
+  "group": "extra",
+  "chapters": [
+   3,
+   4
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/HỆ CƠ SỞ DỮ LIỆU - UPDATE 2019/QLDT/BT_QLDT.pdf",
+  "info": "Bộ bài tập của KHTN, dùng thêm khi luyện truy vấn.",
+  "pages": 1,
+  "sha": "845d441f74729ef668fe702706b8065d2c0ae34218311fc9e96433a2230d663a",
+  "toc": []
+ },
+ "b127": {
+  "title": "Tình huống thiết kế ER",
+  "group": "extra",
+  "chapters": [
+   2
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/HỆ CƠ SỞ DỮ LIỆU - UPDATE 2019/SLIDE KHTN/BÀI TẬP/Bài tập chương 2 và 3/Bai tap chuong 2 - Mo hinh thuc the ket hop.pdf",
+  "info": "KHTN · Bài tập mô hình thực thể kết hợp.",
+  "pages": 19,
+  "sha": "7b554dcf14ea7335cf954ff5ad177eeeabe3cbdc338bee7914bb1154be29c73f",
+  "toc": []
+ },
+ "b51": {
+  "title": "Bài tập lược đồ quan hệ",
+  "group": "extra",
+  "chapters": [
+   3
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/HỆ CƠ SỞ DỮ LIỆU - UPDATE 2019/SLIDE KHTN/BÀI TẬP/Bài tập chương 3/Bai tap chuong 3 - Mo hinh du lieu quan he.pdf",
+  "info": "KHTN · Mô hình dữ liệu quan hệ.",
+  "pages": 9,
+  "sha": "bf435e72cacb4e48365c6d9f0c154075c6dbfe14a43c41166021c2963521f46e",
+  "toc": []
+ },
+ "b70": {
+  "title": "Bài tập đại số và phép tính quan hệ",
+  "group": "extra",
+  "chapters": [
+   3
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/HỆ CƠ SỞ DỮ LIỆU - UPDATE 2019/SLIDE KHTN/BÀI TẬP/Bài tập chương 4/Bai tap chuong 4 - DSQH-PTQH.pdf",
+  "info": "KHTN · Dùng phần đại số trước.",
+  "pages": 13,
+  "sha": "f9f3e6061cc2b6d5445df64b89e505b64eef95214c3d5eaacc307b4014f44de6",
+  "toc": []
+ },
+ "b111": {
+  "title": "Ràng buộc toàn vẹn",
+  "group": "extra",
+  "chapters": [
+   3,
+   4
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/HỆ CƠ SỞ DỮ LIỆU - UPDATE 2019/SLIDE KHTN/BÀI TẬP/Bài tập chương 7/Bai tap chuong 7 -  RBTV.pdf",
+  "info": "KHTN · Phân tích và cài đặt ràng buộc.",
+  "pages": 1,
+  "sha": "f18f5cabda85efaeb53d6cce7fe48567893b717fd2ca76cfa374e4d653457358",
+  "toc": []
+ },
+ "b41": {
+  "title": "Hàm kết hợp và gom nhóm",
+  "group": "past",
+  "chapters": [
+   4
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/Tham khảo trường KHTN/Thầy 1/Thực hành/CTT102-Topic04-Ham ket hop, gom nhom .pdf",
+  "info": "KHTN · Truy vấn có tổng hợp.",
+  "pages": 7,
+  "sha": "e9d6c6a72577112772e514ce0c8035191c5b0dd9eca142f6cdbe6a905e57d4ef",
+  "toc": []
+ },
+ "b97": {
+  "title": "Truy vấn lồng nâng cao",
+  "group": "past",
+  "chapters": [
+   4
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/Tham khảo trường KHTN/Thầy 1/Thực hành/CTT102-Topic06-Truy van long nang cao.pdf",
+  "info": "KHTN · Truy vấn tương quan và phép chia.",
+  "pages": 11,
+  "sha": "40cf61e564089ae37d70e5fcd53399558fa16757c9ef282b0817d0d6faeae7de",
+  "toc": []
+ },
+ "b67": {
+  "title": "Phụ thuộc hàm và dạng chuẩn",
+  "group": "past",
+  "chapters": [
+   5
+  ],
+  "source": "ZIP 2 · HỆ CƠ SỞ DỮ LIỆU [CO2013]/Tham khảo trường KHTN/Thầy 1/CTT102-Chuong 8-PTHDC.pdf",
+  "info": "KHTN · Cách trình bày bổ sung.",
+  "pages": 39,
+  "sha": "9f88d764d0236f3f017a614ebf64ae8f4bb7b8e84e885f4ec478a8ace7bbd2d5",
+  "toc": []
+ }
+}

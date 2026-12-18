@@ -1,0 +1,89 @@
+##fd-design|normal|Đơn hàng và dạng chuẩn|Chuẩn hóa|5:62|book:550|a7:10
+--
+R(O, P, D, N, Q) lần lượt là đơn hàng, sản phẩm, ngày đặt, tên sản phẩm, số lượng. F = {O → D, P → N, OP → Q}. Giả sử giá trị nguyên tử. Tìm các khóa, dạng chuẩn cao nhất đến BCNF, phân rã và chứng minh hai tính chất nối không mất mát, bảo toàn FD.
+--
+O, P không có ở vế phải nên bắt buộc. (OP)⁺ = OPDNQ. Khóa duy nhất là OP.
+O → D và P → N là phụ thuộc bộ phận vào khóa, D và N không prime. R chỉ đạt 1NF.
+Tách OD và OPNQ, giao O xác định OD. Tiếp tục tách PN và OPQ từ OPNQ, giao P xác định PN. Mỗi bước đều không mất mát.
+Trong OD, PN, OPQ các vế trái lần lượt là khóa của bảng, nên đạt BCNF. Cả ba FD ban đầu đều nằm trong một bảng con tương ứng nên được bảo toàn.
+--
+Tìm đúng khóa và giải thích cả đủ lẫn tối thiểu.
+Xác định chuẩn 1NF vì phụ thuộc bộ phận.
+Phân rã OD, PN, OPQ hoặc phương án tương đương.
+Chứng minh lần lượt hai phép nối và bảo toàn các FD.
+
+##fd-counter|decompose|Đạt 3NF nhưng vi phạm BCNF|Chuẩn hóa|5:64|book:518|book:544
+--
+R(A,B,C) ở 1NF, F = {AB → C, C → B}. Liệt kê mọi khóa, chỉ ra tại sao R đạt 3NF nhưng không đạt BCNF. Tách theo FD vi phạm và kiểm tra có bảo toàn mọi phụ thuộc không.
+--
+A bắt buộc. AB và AC lần lượt sinh toàn bộ R. A một mình không đủ nên hai tập này là toàn bộ khóa tối thiểu. Mọi thuộc tính đều prime, do đó thỏa quy tắc 3NF.
+C⁺ = BC thiếu A. C → B vi phạm BCNF. Tách CB và AC, giao C xác định CB nên nối không mất mát.
+Chiếu các FD chỉ còn C → B không tầm thường. Theo các FD cục bộ, (AB)⁺ vẫn là AB nên không bảo toàn AB → C.
+--
+Tìm đủ AB và AC.
+Dùng thuộc tính prime giải thích 3NF và nêu FD vi phạm BCNF.
+Tách thành CB, AC và chứng minh nối không mất mát.
+Chứng minh AB → C không bảo toàn bằng bao đóng cục bộ.
+
+##fd-cover|minimal|Rút gọn phụ thuộc và tổng hợp 3NF|Chuẩn hóa|5:38|book:536|book:550
+--
+R(A,B,C,D,E), F = {A → BC, B → C, AB → D, D → E}. Tìm một phủ tối thiểu, một khóa ứng viên, tổng hợp 3NF và nêu có cần thêm quan hệ chứa khóa không.
+--
+Tách A → BC thành A → B và A → C. Bỏ A → C nhờ A → B và B → C. Vì A suy ra B, có thể bỏ B khỏi vế trái AB → D.
+Một phủ tối thiểu là {A → B, B → C, A → D, D → E}. Không FD nào bỏ được nữa. A bắt buộc và A⁺ = ABCDE, nên A là khóa duy nhất.
+Gom các FD cùng vế trái tạo ABD, BC và DE. ABD đã chứa A nên không cần thêm bảng khóa. Các FD trong phủ đều kiểm tra được cục bộ.
+--
+Tách vế phải và loại được A → C.
+Rút AB → D thành A → D và cho phủ tương đương.
+Xác định đúng khóa A.
+Tổng hợp đủ bảng và giải thích điều kiện bảng khóa.
+
+##index-compare|multilevel|So sánh hai chỉ mục trên cùng tệp|Tính toán|6:48|6:61|book:644
+--
+Có 30.000 bản ghi dài 150 byte, khối 512 byte, khóa 9 byte, con trỏ khối 6 byte, con trỏ bản ghi 7 byte. Tệp unspanned, không tính tiêu đề. So sánh chỉ mục primary thưa trên tệp sắp theo khóa và secondary dày trên tệp không theo thứ tự khóa. Tính số khối dữ liệu, khối chỉ mục và chi phí tìm nhị phân theo slide, kể cả một lần đọc dữ liệu.
+--
+bfr = ⌊512/150⌋ = 3, b = 10.000.
+Primary có 10.000 mục, mỗi mục 15 byte. bfrᵢ = 34, bᵢ = ⌈10000/34⌉ = 295. Chi phí ⌈log₂295⌉ + 1 = 10 I/O.
+Secondary có 30.000 mục, mỗi mục 16 byte. bfrᵢ = 32, bᵢ = ⌈30000/32⌉ = 938. Chi phí ⌈log₂938⌉ + 1 = 11 I/O.
+--
+Tính đúng hệ số phân khối và số khối dữ liệu.
+Primary dùng đúng số mục, con trỏ khối và 295 khối.
+Secondary dùng con trỏ bản ghi và 938 khối.
+Tính đúng 10 và 11 I/O, giải thích lần đọc dữ liệu.
+
+##index-level|multilevel|Tính các tầng của chỉ mục thưa|Tính toán|6:66|a24:1|book:644
+--
+Tệp sắp theo khóa gồm 96.000 bản ghi, R = 100 byte, B = 1.024 byte, khóa và con trỏ khối dài lần lượt 10 và 6 byte. Không vắt khối, bỏ qua header. Lập chỉ mục primary nhiều mức đóng đầy tối đa. Tính cấu trúc từng mức, dung lượng riêng của chỉ mục theo khối và số I/O khi gốc được cache.
+--
+bfr = 10, b = 9.600. Mỗi mục chỉ mục dài 16 byte, mỗi khối chứa 64 mục.
+Mức 1 có ⌈9600/64⌉ = 150 khối. Mức 2 có ⌈150/64⌉ = 3 khối. Mức 3 có 1 khối.
+Tổng khối chỉ mục 150 + 3 + 1 = 154. Gốc đã được cache, đọc mức 2, mức 1 và khối dữ liệu, tổng 3 I/O đĩa cho một tra cứu khóa thành công.
+--
+Đúng 9.600 khối dữ liệu và 64 mục mỗi khối chỉ mục.
+Tính đủ các mức 150, 3, 1.
+Cộng đúng 154 khối chỉ mục.
+Bỏ gốc trong RAM và cộng khối dữ liệu khi tính 3 I/O.
+
+##mac-write|mac|Kiểm tra luồng thông tin|Bảo mật|7:48|7:57|book:1165
+--
+Cho TS > S > C > U. Chủ thể X ở mức C có quyền DAC đọc, ghi trên cả ba đối tượng A(U), B(C), D(S). Theo Bell–LaPadula của môn, liệt kê các phép đọc, ghi được phép. X có thể đọc D rồi ghi nội dung sang A không?
+--
+X đọc A và B vì C ≥ U và C ≥ C. X không đọc D vì C < S.
+X ghi B và D vì C ≤ C và C ≤ S. X không ghi A vì C > U.
+Không thể truyền dữ liệu từ D sang A theo chuỗi này. Cả bước đọc lên và ghi xuống đều bị MAC cấm dù DAC cho phép.
+--
+Áp dụng đúng điều kiện không đọc lên cho ba đối tượng.
+Áp dụng đúng điều kiện không ghi xuống cho ba đối tượng.
+Chỉ ra hai hành động bị cấm và lý do DAC không đủ.
+
+##choose-db|nosql|Lựa chọn mô hình lưu trữ|Tình huống|8:12|8:24|book:919
+--
+Nền tảng bán vé có hai nhu cầu. Không bao giờ bán trùng một ghế của một suất chiếu và gợi ý bạn bè qua các chuỗi quan hệ. Đề xuất mô hình cho mỗi nhu cầu, nêu một ràng buộc cụ thể và giải thích lựa chọn khi hệ thống bị phân hoạch mạng.
+--
+Đặt vé phù hợp CSDL quan hệ có giao dịch, bảng vé đang hiệu lực có UNIQUE(Suat, Ghe) và một nguồn quyết định nhất quán. Khi không thể xác minh quyền bán, có thể trì hoãn hoặc từ chối xác nhận để tránh bán trùng.
+Đồ thị phù hợp truy vấn đường đi bạn bè. Gợi ý có thể dùng bản sao cập nhật trễ nếu nghiệp vụ chấp nhận. Cần tách dữ liệu gợi ý khỏi quyết định bán ghế. Một hệ quan hệ vẫn có thể làm cả hai nếu quy mô nhỏ và chi phí vận hành nhiều hệ quá lớn.
+--
+Nêu giao dịch và tính duy nhất theo cặp suất, ghế.
+Giải thích đồ thị theo dạng truy vấn quan hệ nhiều bước.
+Chỉ ra đánh đổi khi bị phân hoạch và nhu cầu nào chấp nhận dữ liệu cũ.
+Nêu được chi phí hoặc điều kiện khiến một kiến trúc đơn giản hơn phù hợp.

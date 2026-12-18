@@ -1,0 +1,159 @@
+/* Zstudy overlay for the embedded LearnPack app (loaded after style.css).
+   Branding (Zstudy mark + CO2013 course label + "Về Zstudy"), the warm reading palette that
+   matches the Zstudy #knowledge frame, the #6746e8 accent, and iframe/embedded adjustments. */
+
+/* ---------- tokens: warm reading studio + Zstudy purple accent ---------- */
+:root {
+  --bg: #fbf8f3;               /* same cream as the Zstudy #knowledge frame */
+  --surface: #ffffff;
+  --sunken: #f3ede4;
+  --ink: #221b17;
+  --muted: #6b5f58;
+  --line: #ebdfd0;
+  --accent: #6746e8;
+  --accent-ink: #ffffff;
+  --accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --ok: #1f7a52;
+  --bad: #b8382c;
+  --lava: linear-gradient(90deg, #b9a6ff, var(--accent) 55%, #4f2ecf);
+  --radius-s: 9px;
+  --radius: 14px;
+  --shadow: 0 1px 2px rgba(34, 27, 23, .05), 0 5px 18px rgba(34, 27, 23, .055);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #191412; --surface: #221c19; --sunken: #2b2420; --ink: #f3ece6; --muted: #b3a69d;
+    --line: #3a312c; --accent: #ae98ff !important; --accent-ink: #17122b !important;
+    --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+    --ok: #5cc489; --bad: #ff7a6e;
+    --lava: linear-gradient(90deg, #d6c9ff, var(--accent) 55%, #7c66e6) !important;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #191412; --surface: #221c19; --sunken: #2b2420; --ink: #f3ece6; --muted: #b3a69d;
+  --line: #3a312c; --accent: #ae98ff !important; --accent-ink: #17122b !important;
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+  --ok: #5cc489; --bad: #ff7a6e;
+  --lava: linear-gradient(90deg, #d6c9ff, var(--accent) 55%, #7c66e6) !important;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25); color-scheme: dark;
+}
+/* The pack's accent (#6746e8) applies in light mode; dark mode follows Zstudy's dark primary
+   (#ae98ff) for readable links and active states on the dark surface. */
+
+/* ---------- Zstudy brand in the top bar ---------- */
+.topbar { gap: 12px; }
+.topbar .brand-mark { margin-right: -2px; }
+.topbar .brand-mark img { width: 28px; height: 28px; border-radius: 9px; }
+.brand-wrap { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.brand { flex: none; display: inline-flex; align-items: center; font: 750 19px/1.1 var(--font-head); letter-spacing: -.025em; color: var(--ink); }
+.brand:hover { color: var(--accent); }
+.zs-course-name { min-width: 0; padding-left: 10px; border-left: 1px solid var(--line); font: 550 13px/1.35 var(--font-body);
+  letter-spacing: -.005em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.zs-course-name:empty { display: none; }
+
+/* "Về Zstudy" back link (top bar + bottom of the outline) */
+.zs-home { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 32px; padding: 0 11px 0 9px; margin-left: 2px;
+  border: 1px solid var(--line); border-radius: 99px; background: var(--surface); color: var(--muted);
+  font: 600 12.5px/1 var(--font-body); text-decoration: none; white-space: nowrap;
+  transition: color .15s, border-color .15s, background .15s; }
+.zs-home svg { flex: none; }
+.zs-home:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.zs-home:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.side-link.zs-home-link { margin-top: 16px; padding-left: 10px; font-weight: 600; color: var(--muted); }
+.side-link.zs-home-link:hover { color: var(--accent); background: var(--accent-soft); }
+.side-link.zs-home-link .zs-home-ic { width: 16px; text-align: center; font-weight: 700; color: var(--accent); }
+
+/* Embedded in Zstudy: the parent owns the light/dark switch, so LearnPack's own theme control
+   is hidden and the two stay in sync through the bridge. */
+html.zs-embedded #theme-btn, html.zs-embedded .side-theme { display: none !important; }
+
+/* ---------- polish: match the Zstudy shell's rounded, soft look ---------- */
+.card { border-radius: var(--radius); }
+.btn { border-radius: var(--radius-s); font-weight: 600; }
+.btn.small, .btn.ghost.small { border-radius: 8px; }
+.icon-btn { border-radius: 9px; }
+.side-link { border-radius: 9px; }
+.side-section-head { border-radius: 9px; }
+.option { border-radius: 10px; }
+.explain { border-radius: 10px; }
+.resources a { border-radius: 10px; }
+.timer-btn { border-radius: 99px; }
+.timer-pop.card { border-radius: 16px; }
+.page-title { letter-spacing: -.028em; }
+.topbar-progress .lava-track { height: 7px; }
+.hero .page-title { font-size: clamp(26px, 3vw, 36px); letter-spacing: -.035em; }
+.hero p { font-size: 14.5px; }
+.crumbs { font-size: 12.5px; font-weight: 600; color: var(--accent); letter-spacing: .01em; }
+.step-label { font-family: var(--font-body); font-weight: 700; letter-spacing: .075em; }
+.section-row { border-radius: var(--radius); }
+.today { border-radius: var(--radius); }
+.review-empty { border-radius: var(--radius); }
+.backup-row { color: var(--muted); }
+
+/* Figures from the pack: clickable images under /learnpack/media/ linking to a PDF page. */
+.prose img { max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.prose a > img { display: block; transition: border-color .15s, box-shadow .15s; }
+.prose a:hover > img { border-color: var(--accent); box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 20%, transparent); }
+.resources a[href*="/pdf/"] .host { color: var(--accent); }
+
+/* PDF / document links look like a hand-off to the Zstudy reader. */
+a[href*="/pdf/"] { cursor: pointer; }
+.prose a[href*="/pdf/"]:not(:has(img))::after { content: " ↗"; font-size: .82em; opacity: .7; }
+
+/* Warm notes drawer to match the reading studio. */
+.notes { --nv-bg: #fffdf9; --nv-ink: #221b17; --nv-muted: #8a7d72; --nv-line: #ebdfd0; --nv-fill: #f5efe7;
+  --nv-tint: #b07a2e; --nv-select: #f8edd8; --nv-ring: #d8cbbb; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .notes { --nv-bg: #211b17; --nv-ink: #f3ece6; --nv-muted: #a99c91; --nv-line: #3a312c;
+    --nv-fill: #2b2420; --nv-tint: #e0a45f; --nv-select: #463a25; --nv-ring: #5a4e44; }
+}
+:root[data-theme="dark"] .notes { --nv-bg: #211b17; --nv-ink: #f3ece6; --nv-muted: #a99c91; --nv-line: #3a312c;
+  --nv-fill: #2b2420; --nv-tint: #e0a45f; --nv-select: #463a25; --nv-ring: #5a4e44; }
+
+/* Notes toolbar focus/hover states use the warm tint; keep the accent for active buttons. */
+.nv-styles button.on, .nv-row button.on { background: var(--nv-tint); color: #fff; }
+
+/* ---------- small screens: keep the added brand/back controls compact ---------- */
+/* Top bar controls stay on one line and never shrink to zero. */
+.topbar .btn, #notes-btn { white-space: nowrap; }
+.topbar .btn, .topbar .icon-btn, .topbar .timer, .topbar .topbar-progress, .topbar .zs-home { flex: none; }
+
+/* Embedded at ~736–920px (Zstudy 1024/1280 with the sidebar): drop the course label and make
+   "Về Zstudy" icon-only so timer/notes keep their room on one line. */
+@media (max-width: 920px) {
+  .topbar { gap: 8px; }
+  .topbar-progress .lava-track { width: 88px; }
+  .zs-course-name { display: none; }
+}
+@media (max-width: 900px) {
+  .zs-home { padding: 0 8px; }
+  .zs-home span { display: none; }
+}
+@media (max-width: 860px) {
+  .topbar-progress .lava-track { width: 64px; }
+}
+@media (max-width: 560px) {
+  .topbar { gap: 6px; padding: 0 10px; }
+  .topbar .brand-mark img { width: 24px; height: 24px; }
+  .brand { font-size: 17px; }
+  .zs-home { padding: 0 8px; height: 30px; }
+  .zs-home span { display: none; }
+  .side-link.zs-home-link { margin-top: 12px; }
+}
+
+/* Very narrow screens (e.g. outer Zstudy 320px -> iframe ~296px): the Today card stacks so the
+   goal ring, stats and 7-day chart never overflow the card. */
+@media (max-width: 380px) {
+  .today { grid-template-columns: 1fr; gap: 14px; padding: 18px 16px; }
+  .today-goal { margin: 0 auto; }
+  .today-stats { min-width: 0; }
+  .stat-row { gap: 16px; flex-wrap: wrap; }
+  .today-actions { gap: 8px; }
+  .goal-input { flex-wrap: wrap; }
+  .week { gap: 6px; }
+  .page-title { overflow-wrap: anywhere; }
+  .section-row { padding: 16px; }
+  .backup-row { gap: 8px; }
+}

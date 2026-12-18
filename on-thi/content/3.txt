@@ -1,0 +1,95 @@
+#relation|Bộ, thuộc tính, miền và khóa|3A:5|181|a38:1
++Quan hệ|R(A₁,…,Aₙ) là lược đồ. Một thể hiện r là tập con của tích các miền. Bậc (degree) đếm thuộc tính, lực lượng (cardinality) đếm bộ.
++Tính chất|Quan hệ toán học không có hai bộ giống hệt, thứ tự bộ không mang ý nghĩa. Trong truy vấn SQL, kết quả có thể lặp nếu không yêu cầu DISTINCT.
++Khóa ứng viên|Siêu khóa xác định duy nhất bộ. Khóa ứng viên là siêu khóa tối thiểu theo quan hệ bao hàm. Chọn một khóa ứng viên làm khóa chính.
+=CAR có hai khóa ứng viên SerialNo và (State, RegNo). (SerialNo, Make) có phải khóa ứng viên không?|Đây là siêu khóa. Bỏ Make vẫn định danh được xe, nên không tối thiểu. Hai khóa ứng viên của một quan hệ có thể có số thuộc tính khác nhau.
+!Dữ liệu mẫu chưa trùng không đủ để chứng minh một thuộc tính là khóa cho mọi trạng thái hợp lệ.
+6|Một quan hệ có 7 thuộc tính, 260 bộ. Bậc của nó bằng bao nhiêu?|7|Bậc đếm cột. Số 260 là lực lượng của thể hiện.
+7*|R(A,B,C) có miền gồm 3, 4 và 5 giá trị, không NULL và không có thêm ràng buộc. Tối đa bao nhiêu bộ khác nhau?|60|Tích Descartes có 3 × 4 × 5 = 60 bộ. Quan hệ là tập con của tích này.
+18 a90:3|Nếu A là khóa ứng viên của R(A,B,C), nhận định nào chắc chắn đúng?|AB là siêu khóa nhưng không tối thiểu|B chắc chắn là khóa|AC là khóa ứng viên|C bắt buộc khác NULL|A đã đủ nhận diện bộ. Mọi tập chứa A là siêu khóa, thêm B là thừa.
+17*|Khi nào siêu khóa K là khóa ứng viên?|Không có tập con thực sự nào của K là siêu khóa|Có ít thuộc tính nhất trong mọi siêu khóa|Được lập chỉ mục|Được viết đầu tiên trong bảng|Tối thiểu theo bao hàm khác với ngắn nhất. Khóa ghép có thể cùng tồn tại với khóa đơn.
+12|Hoán đổi thứ tự hai bộ trong quan hệ toán học tạo ra điều gì?|Vẫn là quan hệ cũ|Một lược đồ mới|Một khóa mới|Vi phạm miền|Tập hợp không có thứ tự. Muốn hiển thị có thứ tự trong SQL cần ORDER BY.
+
+#integrity|Toàn vẹn và các thao tác cập nhật|3A:14|188|a87:3
++Miền và thực thể|Miền quy định các giá trị hợp lệ. Khóa chính phải duy nhất và không thành phần nào được NULL.
++Toàn vẹn tham chiếu|Khóa ngoại chỉ tới khóa được tham chiếu. Với khóa ngoại đơn tùy chọn, giá trị là NULL hoặc phải có ở bảng đích. Với khóa ngoại ghép cần đọc quy tắc MATCH.
++Tác động cập nhật|Thêm dòng con có thể thiếu cha. Xóa hoặc đổi mã cha có thể để lại dòng mồ côi. RESTRICT, CASCADE hay SET NULL là các chính sách xử lý khác nhau.
+%3A:24
+=DEPT có mã 1 và 3. EMP.DeptNo cho phép NULL và tham chiếu DEPT. Xét thêm ba dòng có DeptNo là 1, 2 và NULL.|1 hợp lệ. 2 không có cha nên bị từ chối. NULL được phép vì chưa gán phòng. Nếu cột có NOT NULL thì dòng thứ ba cũng bị từ chối.
+!Khóa ngoại không tự động UNIQUE. Nhiều nhân viên có thể cùng tham chiếu một phòng.
+20|Khóa chính ghép (A,B) nhận giá trị (7,NULL). Quy tắc nào bị vi phạm?|Toàn vẹn thực thể|Lực lượng quan hệ|Tính giao hoán|Ràng buộc phân cấp|Từng thành phần của khóa chính đều phải khác NULL.
+21 a87:3|Trong quan hệ cha–con có khóa ngoại, thao tác nào dễ tạo dòng con mồ côi khi thiếu cơ chế kiểm tra?|Xóa cha đang được tham chiếu|Xóa con cuối cùng|Thêm một cha mới có khóa hợp lệ|Đổi thứ tự hiển thị|Sau khi xóa cha, con có thể trỏ đến giá trị không tồn tại.
+15|Cột SoLuong có CHECK (SoLuong > 0). Giá trị −2 vi phạm điều gì trực tiếp?|Miền giá trị cho phép|Tính duy nhất của khóa|Toàn vẹn tham chiếu|Số lượng bộ|Ràng buộc giới hạn giá trị ở từng dòng, −2 làm điều kiện sai.
+23|Nhiều dòng con cùng có khóa ngoại bằng 5, khóa 5 tồn tại bên cha. Điều gì đúng nếu không có ràng buộc khác?|Hợp lệ|Luôn vi phạm khóa ngoại|Buộc khóa chính cha phải lặp|Phải tách bảng thành ba bảng|Khóa ngoại kiểm tra sự tồn tại ở bảng đích, không cấm nhiều dòng tham chiếu.
+26*|Bảng con dùng ON DELETE SET NULL cho cột FK có NOT NULL. Khi xóa cha còn con, điều gì có thể ngăn thao tác?|Không thể gán NULL cho cột bắt buộc|Khóa cha chắc chắn bị trùng|Mọi con được xóa bất kể chính sách|Số cột con quá lớn|Hai yêu cầu xung đột. Hệ có thể từ chối định nghĩa hoặc việc xóa sẽ không thể hoàn tất.
+
+#mapping|Ánh xạ thực thể, 1:1 và 1:N|3A:40|321|b36:1
++Thực thể mạnh và yếu|Tạo bảng chứa các thuộc tính đơn của thực thể mạnh. Thực thể yếu nhận khóa của chủ làm FK và ghép nó với khóa bộ phận làm PK.
++Liên kết 1:1|Ưu tiên đặt FK ở phía tham gia toàn phần để tránh NULL. FK cần UNIQUE để giới hạn chiều ngược và NOT NULL nếu phía giữ FK bắt buộc tham gia.
++Liên kết 1:N|Đưa khóa của phía 1 sang phía N làm FK, kèm các thuộc tính đơn của liên kết. Ràng buộc mọi cha phải có con cần kiểm tra riêng.
+%lab9
+=Chuyển BANK → BANK_BRANCH → ACCOUNT thành bảng, biết Acct_no là khóa toàn cục.|BANK(Code, Name, Addr)~BANK_BRANCH(Code, Branch_no, Addr), PK(Code, Branch_no), FK Code → BANK~ACCOUNT(Acct_no, Balance, Type, Code, Branch_no), FK(Code, Branch_no) → BANK_BRANCH.
+!FK ghép phải trỏ tới cùng một bộ cha. Hai FK độc lập không bảo đảm cặp giá trị đó tồn tại.
+43 @lab9|ACCOUNT cần tham chiếu BANK_BRANCH. Không dùng khóa thay thế thì FK nào phù hợp?|Cặp (Code, Branch_no)|Chỉ Code|Chỉ Branch_no|Cặp (Acct_no, Balance)|Chi nhánh được nhận diện trong phạm vi ngân hàng. Cần giữ đồng thời hai cột tham chiếu.
+52 @lab2|Khi ánh xạ ADMITS theo cách đặt khóa ngoại, cột nào nên thêm?|PhysicianNumber trong PATIENT, NOT NULL|PatientID duy nhất trong PHYSICIAN|Cột Age trong PATIENT làm khóa|Specialty trong PATIENT thay cho mã bác sĩ|Phía nhiều là PATIENT và tham gia bắt buộc, mỗi bệnh nhân có một bác sĩ nhận.
+46* @lab8|Đặt DeanId trong COLLEGE cho DEAN giữa COLLEGE (1,1) và INSTRUCTOR (0,1). Ngoài FK cần gì?|UNIQUE và NOT NULL|Chỉ DEFAULT 0|Chỉ NOT NULL|Cho NULL và lặp tùy ý|NOT NULL buộc có trưởng khoa. UNIQUE ngăn cùng một người đứng đầu hai COLLEGE.
+43* @lab7|Nên chọn PK nào cho FLIGHT_LEG khi chỉ biết Leg_no là khóa bộ phận?|Number và Leg_no|Chỉ Leg_no|Chỉ Number|Airport_code và Airline|Leg_no phân biệt trong một FLIGHT. Number là phần định danh nhận từ chủ.
+40 @lab4|Nếu chuyển thuộc tính phức hợp Address của CUSTOMER theo cách tách thành phần đơn, cần giữ gì?|City, Street và State trong CUSTOMER|Chỉ tên Address không có giá trị|Một bảng mới cho mọi chữ cái|City làm khóa chính của CUSTOMER|Thuộc tính phức hợp đơn trị tách thành các thành phần nguyên tử ngay trong bảng của thực thể.
+52*|Mỗi phòng phải có ít nhất 4 nhân viên. FK DeptNo NOT NULL trên EMP có đủ không?|Chưa, cần kiểm tra số nhân viên mỗi phòng|Đủ vì FK luôn đếm được số con|Đủ nếu thêm UNIQUE vào DeptNo|Đủ nếu sắp xếp theo DeptNo|FK bảo đảm chiều từ EMP sang phòng tồn tại. Nó không bảo đảm số dòng tham chiếu tối thiểu cho một phòng.
+
+#bridge|Bảng nối, thuộc tính đa trị và liên kết bậc ba|3A:57|324|a6:1
++Nhiều–nhiều|Tạo bảng nối chứa hai FK và thuộc tính của liên kết. Nếu từng cặp chỉ xuất hiện một lần, tổ hợp hai FK là khóa.
++Đa trị và đệ quy|Đưa các giá trị lặp sang bảng riêng có khóa của chủ. Với liên kết đệ quy, đặt tên FK theo vai trò để không lẫn hai đầu.
++Bậc ba|Giữ FK đến ba phía. Xét các phụ thuộc hàm rút ra từ nhãn 1 để tìm từng khóa ứng viên. Một FK có thể cần giữ trong bảng dù không tham gia PK.
+%lab1
+=Môn CO2013 cần CO1005 và CO1023. Một môn tiên quyết có thể phục vụ nhiều môn.|COURSE(Number, Name, Credits)~PREREQ(CourseNo, RequiredNo), PK(CourseNo, RequiredNo), cả hai FK đến COURSE.Number. Có thể thêm CHECK để cấm tự làm tiên quyết trực tiếp.
+!Khóa là cặp không tự ngăn chu trình dài. Muốn cấm chu trình phải kiểm tra cả đường đi.
+59 @lab1|Bảng PREREQ(CourseNo, RequiredNo) cần mấy khóa ngoại tới COURSE nếu giữ cả hai vai? Nhập số.|2|Cả môn đang xét và môn tiên quyết đều phải là COURSE hợp lệ.
+57 @lab8|Với mỗi sinh viên chỉ có một điểm trong một SECTION, ánh xạ TAKES nào phù hợp?|TAKES(SId, SecId, Grade) với PK(SId, SecId)|Thêm đúng một SecId vào STUDENT|Chỉ lưu Grade trong SECTION|Dùng Grade làm khóa chính|Quan hệ M:N cần bảng nối. Cặp sinh viên và lớp xác định điểm.
+63 @lab2|Thuộc tính Specialty đa trị của bác sĩ nên ánh xạ ra sao?|PHYSICIAN_SPECIALTY(Number, Specialty) với khóa ghép|Một cột ghép chuỗi các chuyên khoa|Specialty làm khóa của PATIENT|Một cột Specialty cố định trên mỗi bệnh nhân|Bảng riêng cho phép lưu nhiều chuyên khoa mỗi bác sĩ mà không lặp giá trị trong cùng bác sĩ.
+66* @lab4|SALE(Vin,Sid,Ssn,Date) có nhãn N ở xe và 1 ở mỗi phía còn lại. Bỏ qua quy tắc bổ sung, cặp khóa ứng viên nào phù hợp?|{Vin,Sid} và {Vin,Ssn}|Chỉ {Sid,Ssn}|Chỉ {Vin}|{Sid} và {Ssn}|Cố định xe và nhân viên thì xác định khách. Cố định xe và khách thì xác định nhân viên. Không suy được một xe duy nhất từ cặp người.
+61|Một nhân viên có tối đa một quản lý trực tiếp cũng là nhân viên. Ánh xạ gọn nhất?|SupervisorID là FK tới EMPLOYEE.ID ngay trong EMPLOYEE|Tạo một bảng cho từng quản lý|Lưu danh sách cấp dưới trong một ô|Dùng tên quản lý làm khóa chính nhân viên|Khóa ngoại tự tham chiếu đặt ở phía nhiều cho phép nhiều nhân viên dùng chung quản lý.
+57* @lab9|Chỉ xét ACCOUNT, LOAN, CUSTOMER cùng hai liên kết M:N là A_C và L_C. Theo ánh xạ chuẩn cần bao nhiêu bảng?|5|Ba bảng thực thể cộng hai bảng nối độc lập. Không gộp hai loại giao dịch vào một liên kết bậc ba.
+
+#map-eer|Chọn cách ánh xạ EER|3A:73|329|b36:1
++Phương án 8A và 8B|8A giữ bảng cha cùng các bảng con. PK của con cũng là FK về cha. 8B chỉ giữ các bảng con, đòi toàn phần để không mất cá thể chỉ thuộc cha và có thể lặp dữ liệu khi chồng lấp.
++Phương án 8C và 8D|8C dùng một cột phân loại cho các lớp rời nhau. 8D dùng nhiều cờ thành viên để biểu diễn cả chồng lấp. Cần ràng buộc các cờ theo tính toàn phần.
++Category|Khi các lớp nguồn dùng khóa khác nhau, có thể cấp một khóa thay thế chung cho category rồi liên kết về nguồn tương ứng.
+%3A:75
+=PERSON có hai vai sinh viên và nhân viên, một người có thể không có vai nào. Nên đặt khóa thế nào?|PERSON(Pid, Name), STUDENT(Pid, Program), EMPLOYEE(Pid, Salary). Hai Pid ở bảng con vừa là PK vừa là FK về PERSON. Cùng một Pid có thể ở cả hai bảng con.
+!Chỉ kiểm tra FK từ con về cha chưa bảo đảm tổng quát hóa toàn phần hoặc loại trừ lẫn nhau.
+74 @lab4|Giữ VEHICLE, CAR, TRUCK, SUV theo 8A. Vin trong CAR đóng vai trò nào?|Vừa PK vừa FK đến VEHICLE|Chỉ là thuộc tính dẫn xuất|FK đến TRUCK|Cột tùy ý được lặp|Lớp con giữ cùng định danh với cha. Một xe có tối đa một bộ CAR.
+74|Vì sao 8B không phù hợp cho chuyên biệt hóa bộ phận?|Cá thể chỉ thuộc cha sẽ không có bảng để lưu|Mọi khóa ngoại phải NULL|Phải tạo quá nhiều bảng cha|8B luôn cần ít nhất ba khóa chính mỗi bảng|Khi không giữ bảng cha, mọi cá thể phải nằm trong ít nhất một lớp con.
+77|Một tài khoản có thể đồng thời là người bán và người mua. Nếu chỉ dùng một bảng với cờ cho từng vai, đó là cách nào?|8D|8A|8B|8C|8D cho phép nhiều cờ đúng đồng thời, phù hợp với overlapping.
+83 @lab5|PERSON dùng Ssn, CORPORATION dùng Name. Khi tạo bảng OWNER kiểu hợp, giải pháp phổ biến là gì?|Tạo OwnerId làm khóa thay thế chung|Bắt công ty phải có Ssn cá nhân|Bắt mọi chủ là công ty|Ghép mọi số điện thoại thành PK|Hai miền định danh khác nhau khiến một mã chung của OWNER thuận tiện cho các bảng tham chiếu.
+74*|Chuyên biệt hóa thành 4 lớp con. Chỉ xét nhóm này theo 8A, cần tạo bao nhiêu bảng?|5|Một bảng cha và bốn bảng con. Đếm số bảng tách biệt với số cột phân loại.
+
+#algebra|Chọn, chiếu, đổi tên và phép tập hợp|3B:9|272|b83:1
++Chọn σ và chiếu π|σ lọc bộ theo điều kiện và giữ các cột. π lấy các thuộc tính đã nêu rồi loại bộ trùng theo ngữ nghĩa tập hợp. ρ đổi tên quan hệ hoặc thuộc tính.
++Phép tập hợp|Hợp ∪, giao ∩ và hiệu − đòi hai vế tương thích hợp, cùng số thuộc tính và miền tương ứng phù hợp. Hiệu có hướng.
++Tích Descartes|R × S ghép mọi bộ của hai phía. Nếu có tên trùng, dùng đổi tên hoặc định danh theo quan hệ để tránh nhập nhằng.
+%3B:16
+=R(A,B) = {(1,x),(1,y),(2,y)}. Tính πA(σB=y(R)).|Chọn được (1,y) và (2,y). Chiếu lên A còn {1,2}. Nếu chiếu trước và bỏ B thì không thể áp điều kiện B=y.
+!SELECT cột trong SQL không mặc định loại trùng như π. Thêm DISTINCT khi cần đúng ngữ nghĩa tập.
+15|R(A,B) có các bộ (1,x), (1,y), (2,z). πA(R) có bao nhiêu bộ?|2|Chỉ có hai giá trị A khác nhau. Hai bộ mang A=1 gộp thành một khi chiếu.
+15*|R có 90 bộ, K là khóa. Số bộ của πK(R) là bao nhiêu?|90|Khóa phân biệt tất cả các bộ, nên chiếu lên khóa không làm mất bộ do trùng.
+10 b83:1|Biểu thức nào giữ nguyên mọi cột nhưng chỉ lấy nhân viên có Salary > 10000?|σ Salary>10000 (EMP)|π Salary (EMP)|ρ Salary (EMP)|EMP × EMP|Phép chọn σ thay đổi tập bộ, phép chiếu π thay đổi tập thuộc tính.
+29|X = {1,2,3}, Y = {2,4}. X − Y bằng gì?|{1,3}|{4}|{2}|{1,2,3,4}|Giữ các phần tử thuộc vế trái nhưng không thuộc vế phải.
+32 a87:3|Phép nào không đòi hai toán hạng tương thích hợp?|Tích Descartes|Hợp|Giao|Hiệu|Tích ghép các cột hai phía, có thể đổi tên để tránh trùng.
+20*|Muốn tự kết EMP với EMP để lấy tên người quản lý, phép nào giúp phân biệt hai vai trước khi kết?|ρ|π|σ|÷|Đổi tên cho hai bản xuất hiện của EMP để điều kiện nối phân biệt nhân viên và quản lý.
+25*|R có 8 bộ, S có 7 bộ và giao gồm 3 bộ. Lực lượng R ∪ S bằng bao nhiêu?|12|Cộng 8 và 7 rồi trừ 3 bộ bị đếm hai lần.
+
+#join|Kết, chia và lượng từ “mọi”|3B:38|282|b70:1
++Kết θ và kết tự nhiên|Kết θ tương đương chọn trên tích Descartes. Kết tự nhiên so bằng tất cả thuộc tính trùng tên và chỉ giữ một bản mỗi cột chung.
++Kết ngoài|Left outer join giữ mọi bộ trái. Nếu không khớp, các thuộc tính bổ sung bên phải nhận NULL. Một bộ trái có nhiều đối tác vẫn tạo nhiều dòng.
++Phép chia|R(X,Y) ÷ S(Y) trả về những X trong πX(R) đi cùng mọi Y của S. Có thể lấy ứng viên rồi trừ các X bị thiếu ít nhất một cặp bắt buộc.
+%3B:54
+=R = {(An,SQL),(An,ER),(Bình,SQL)}, S = {SQL,ER}. Tìm người học đủ.|πX(R) = {An,Bình}. Tích với S tạo bốn cặp. Lấy tích trừ R thấy thiếu (Bình,ER). Loại Bình, chỉ còn An. Công thức là πX(R) − πX((πX(R) × S) − R).
+!“Đủ mọi” vẫn cho phép có thêm. “Đúng bằng tập yêu cầu” cần kiểm tra cả chiều không thừa.
+38|R có 4 bộ, S có 6 bộ, mọi cặp đều thỏa θ. Kết θ trả bao nhiêu bộ nếu giữ các thuộc tính hai phía?|24|Có 4 × 6 cặp và điều kiện không loại cặp nào.
+49|R(A,B,C) kết tự nhiên S(B,C,D). Điều kiện ngầm nào được dùng?|R.B=S.B và R.C=S.C|Chỉ R.B=S.B|Chỉ R.C=S.C|R.A=S.D|Tất cả tên cột chung đều tham gia điều kiện bằng.
+53|R(X,Y) = {(1,a),(1,b),(2,b),(3,a),(3,b),(3,c)}. S(Y) = {a,b}. Phép chia trả tập X nào?|{1,3}|{1}|{2}|{1,2,3}|1 và 3 có đủ cả a và b. Có thêm c không làm 3 mất điều kiện.
+53*|Nếu S(Y) rỗng, R(X,Y) có ba X phân biệt. Theo định nghĩa ứng viên πX(R), phép chia cho bao nhiêu X?|3|Không có Y bắt buộc bị thiếu, mọi X trong miền ứng viên đều đạt.
+65*|Ba dòng trái lần lượt khớp 0, 2, 3 dòng phải. LEFT JOIN trong SQL trước khi lọc có mấy dòng?|6|Dòng không khớp vẫn tạo một dòng đệm. Tổng là 1 + 2 + 3.
+52*|Nhóm phép nào có thể dùng để diễn tả phép chia R(X,Y) ÷ S(Y)?|Chiếu, tích Descartes và hiệu|Chỉ chọn và chiếu|Chỉ hợp|Chỉ đổi tên|Tạo các cặp bắt buộc, trừ cặp đã có, chiếu người còn thiếu rồi lấy hiệu với tập ứng viên.
+73|Điểm khác nhau điển hình giữa đại số và phép tính quan hệ là gì?|Đại số nêu phép toán, phép tính nêu điều kiện logic|Phép tính chỉ quản lý tệp vật lý|Đại số không thể kết|Phép tính luôn loại mọi bộ|Đại số diễn tả cách kết hợp phép toán. Relational calculus dựa trên vị từ mô tả kết quả.

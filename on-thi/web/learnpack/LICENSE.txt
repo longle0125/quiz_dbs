@@ -1,0 +1,34 @@
+MIT License
+
+Copyright (c) 2026 Promise Okafor
+
+Modifications for Zstudy (CO2013 · Hệ cơ sở dữ liệu), 2026:
+- Rebranded the top bar as Zstudy and localised the interface to Vietnamese
+  (app.js, local.js, index.html, style overrides in zstudy/zstudy.css).
+- Removed the QTM CO3151 StudyDesk / netstudy integration hooks from app.js and index.html.
+- Added zstudy/zstudy.js and zstudy/zstudy.css: Zstudy branding, CO2013 course label,
+  "Về Zstudy" link, theme sync and the same-origin iframe bridge with the Zstudy
+  #knowledge page (zstudy-ready, zstudy-route, zstudy-theme, zstudy-open-doc, zstudy-home).
+- Externalised the inline boot script into boot.js (CSP script-src 'self').
+- Dropped the add-a-course card and all-courses menu; the app boots on the single
+  built-in course pack (packs/co2013.json).
+The upstream LearnPack application, its vendor libraries and licenses remain the work of
+their authors (see vendor/THIRD-PARTY.txt and python/LICENSE-*).
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

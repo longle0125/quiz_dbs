@@ -1,0 +1,90 @@
+#entity|Chọn thực thể, thuộc tính và khóa|2A:20|94|a27:1
++Thực thể và kiểu thực thể|Một sinh viên cụ thể là một thực thể. SINH_VIEN là kiểu thực thể, mô tả các thuộc tính chung. Tập thực thể tại một thời điểm chứa các cá thể đang tồn tại.
++Thuộc tính|Elip kép biểu thị đa trị. Elip nét đứt biểu thị dẫn xuất. Một thuộc tính phức hợp tách thành các thành phần như họ và tên. Tính phức hợp độc lập với tính đa trị.
++Khóa|Một khóa xác định duy nhất thực thể và phải tối thiểu. Một kiểu có thể có nhiều khóa. Một khóa ghép cần cả nhóm thuộc tính để nhận diện.
+%2A:29
+=Một người có nhiều địa chỉ, mỗi địa chỉ gồm số nhà, đường và quận. Mô hình hóa thế nào?|Address vừa đa trị vừa phức hợp. Nếu cần lưu lịch sử chuyển đến và đi, có thể nâng thành đối tượng riêng kèm liên kết có ngày hiệu lực.
+!Một thuộc tính đa trị khác với nhiều thuộc tính có tên gần giống nhau. Không nên giới hạn ở Phone1 và Phone2 nếu nghiệp vụ cho phép số lượng bất kỳ.
+5 a87:1|Bước nào thường tạo ERD từ yêu cầu nghiệp vụ trước khi chọn DBMS?|Thiết kế ý niệm|Thiết kế vật lý|Tạo chỉ mục|Nạp dữ liệu|ERD mô tả ý nghĩa của dữ liệu và quan hệ độc lập với cách cài đặt.
+24|Ngày sinh được lưu, tuổi được tính theo ngày hiện tại. Age thường vẽ thế nào trong Chen?|Elip nét đứt|Elip kép|Hình chữ nhật kép|Hình thoi kép|Age là thuộc tính dẫn xuất, có thể tính từ ngày sinh và ngày xét.
+24 @lab2|Trong hình bác sĩ và bệnh nhân, Specialty của PHYSICIAN có đặc tính nào?|Đa trị|Khóa đơn|Chỉ là thuộc tính suy diễn|Thuộc tính của PATIENT|Đường bao elip kép cho phép một bác sĩ có nhiều chuyên khoa.
+28 @lab8|Trong hình trường đại học, thuộc tính nào của STUDENT được tách thành các phần nhỏ?|SName|DOB|Major|SId|SName nối với FName, MName và LName, nên là thuộc tính phức hợp.
+27|Mỗi ô tủ trong cùng một tòa có số riêng nhưng hai tòa được dùng cùng số. Tổ hợp nào đủ và tối thiểu theo quy tắc này?|Mã tòa và số tủ|Chỉ số tủ|Chỉ mã tòa|Mã tòa, số tủ và màu sơn|Bỏ mã tòa có thể trùng giữa các tòa. Bỏ số tủ không nhận diện được tủ trong cùng tòa.
+26|Trong mô hình quản lý sách, bản sao có mã riêng và lịch sử mượn. Cách biểu diễn nào giữ đúng danh tính từng bản?|Thực thể BảnSao liên kết với ĐầuSách|Một giá trị SốLượng trên ĐầuSách|Một thuộc tính dẫn xuất TuổiSách|Một cờ CònSách|Số lượng tổng không phân biệt từng bản khi cần theo dõi lịch sử.
+
+#cardinality|Đọc lực lượng và sự tham gia|2A:40|103|a90:23
++Tỷ số lực lượng|Trong ký pháp 1:N, một thực thể ở phía 1 có thể liên kết với nhiều thực thể phía N. Tỷ số nói về giới hạn trên.
++Tham gia toàn phần|Đường đôi chỉ mọi cá thể ở phía đó đều phải tham gia. Đường đơn cho phép có cá thể không tham gia.
++Ký pháp (min,max)|Đọc cặp số ngay cạnh thực thể đang xét để biết mỗi cá thể đó tham gia bao nhiêu lần. Min dương buộc tham gia, max bằng 1 giới hạn tối đa một lần.
+%2A:64
+=DEPT có (4,N), EMP có (1,1) trên WORKS_FOR. Có thể tạo một phòng mới chỉ với hai nhân viên không?|Không. Mỗi nhân viên thuộc đúng một phòng, mỗi phòng có ít nhất bốn nhân viên. Một khóa ngoại NOT NULL trong EMP chỉ bảo đảm vế nhân viên.
+!Đừng đọc cặp (min,max) như cách đọc nhãn 1 và N ở hai đầu đối diện của Chen.
+64 @lab8|Theo liên kết TAKES, một SECTION phải có tối thiểu bao nhiêu sinh viên? Nhập số.|5|Cặp (5,N) đặt sát SECTION. Mỗi lần TAKES nối một sinh viên với lớp học phần đó.
+64 @lab8|Qua DEAN, một INSTRUCTOR có bắt buộc làm trưởng một COLLEGE không?|Không, được phụ trách tối đa một COLLEGE|Có, phải phụ trách đúng một|Có, phải phụ trách ít nhất hai|Không, được phụ trách vô hạn|Cạnh INSTRUCTOR ghi (0,1), còn mỗi COLLEGE có (1,1).
+43 @lab2|Đường đôi giữa PATIENT và ADMITS nói gì?|Mọi bệnh nhân đều tham gia ADMITS|Mọi bác sĩ phải nhận ít nhất một bệnh nhân|Một bệnh nhân có nhiều ID|Mỗi bác sĩ chỉ nhận một bệnh nhân|Đường đôi biểu thị tham gia toàn phần ở phía bệnh nhân. Nhãn 1 phía bác sĩ còn cho biết mỗi bệnh nhân gắn tối đa một bác sĩ nhận.
+40 @lab6|Quan hệ PRODUCES giữa PRODUCER và MOVIE có tỷ số lực lượng nào?|M:N|1:1|1:N từ PRODUCER|N:1 từ PRODUCER|M và N ở hai đầu cho phép nhiều nhà sản xuất cùng tham gia nhiều phim.
+43*|Mỗi hợp đồng buộc có đúng một khách hàng. Một khách có thể chưa ký hoặc ký nhiều hợp đồng. Cặp số đặt cạnh KHÁCH và HỢP_ĐỒNG là gì?|(0,N) và (1,1)|(1,1) và (0,N)|(1,N) và (1,1)|(0,1) và (1,N)|Đọc số lần một cá thể tham gia. Một khách có thể có 0 hợp đồng, một hợp đồng không được thiếu khách.
+64* @lab8|Có 4 SECTION và không giới hạn số lớp mỗi sinh viên được học. Theo TAKES, tối thiểu cần bao nhiêu cặp (SId, SecId)?|20|Mỗi lớp cần ít nhất 5 lượt. Bốn lớp cần ít nhất 4 × 5 = 20 cặp, có thể chỉ do 5 sinh viên tạo ra.
+
+#weak|Thực thể yếu và khóa bộ phận|2A:47|110|a34:1
++Phụ thuộc định danh|Thực thể yếu cần khóa của chủ sở hữu kết hợp với khóa bộ phận (partial key). Hình chữ nhật kép đánh dấu thực thể yếu, hình thoi kép là liên kết định danh.
++Khóa bộ phận|Nét gạch đứt dưới tên cho biết một giá trị chỉ phân biệt các cá thể trong cùng một chủ. Nhiều cấp thực thể yếu kế thừa toàn bộ khóa định danh ở cấp trước.
+%lab9
+=Chi nhánh có số 03 tại hai ngân hàng khác nhau. Có thể lấy Branch_no làm khóa toàn cục không?|Không. Nếu mã ngân hàng là Code, khóa của chi nhánh là (Code, Branch_no). Một tài khoản tham chiếu chi nhánh cần cả hai thành phần, trừ khi có khóa thay thế thích hợp.
+!Tham gia toàn phần chưa đủ kết luận thực thể yếu. Một nhân viên vẫn có thể có mã toàn cục dù bắt buộc thuộc phòng.
+47 @lab9|BANK_BRANCH được định danh nhờ yếu tố nào?|Code của BANK ghép với Branch_no|Chỉ Branch_no|Chỉ Addr|Chỉ Code|Branch_no là khóa bộ phận. Liên kết BRANCHES dùng khóa của ngân hàng làm phần còn lại.
+47 @lab3|SHIP_MOVEMENT có Timestamp làm khóa bộ phận. Nếu hai tàu báo vị trí đồng thời thì sao?|Vẫn phân biệt được nhờ khóa của SHIP|Chắc chắn trùng khóa|Phải bỏ thuộc tính Time|Phải lấy vĩ độ làm khóa|Định danh gồm SName của chủ và Timestamp gồm Date, Time.
+47* @lab7|Với chuỗi FLIGHT → FLIGHT_LEG → LEG_INSTANCE → SEAT, cần bao nhiêu thành phần nguyên tử để định danh một SEAT theo hình? Nhập số.|4|Number xác định chuyến. Thêm Leg_no cho chặng, Date cho lần bay, Seat_no cho ghế của lần bay đó.
+48|Dấu hiệu nào trực tiếp biểu diễn liên kết định danh trong Chen?|Hình thoi kép|Elip đơn|Hình chữ nhật đơn|Mũi tên nét đứt|Thực thể yếu dùng chữ nhật kép, còn liên kết định danh dùng thoi kép.
+47|Mọi sinh viên bắt buộc thuộc khoa và có MSSV duy nhất toàn trường. Điều gì suy ra được?|Sinh viên có thể là thực thể mạnh tham gia toàn phần|Sinh viên chắc chắn yếu|Khoa chắc chắn yếu|MSSV chỉ là khóa bộ phận|Khả năng nhận diện độc lập và yêu cầu phải tham gia là hai câu hỏi khác nhau.
+
+#degree|Liên kết đệ quy, bậc ba và thuộc tính|2A:34|119|a15:1
++Bậc và vai trò|Bậc của liên kết đếm số vị trí tham gia. Một kiểu thực thể có thể đóng hai vai trong liên kết đệ quy như người quản lý và cấp dưới.
++Thuộc tính của liên kết|Khi giá trị phụ thuộc vào đúng tổ hợp các bên, đặt nó trên liên kết. Ví dụ số giờ nhân viên làm trong từng dự án phụ thuộc cả nhân viên lẫn dự án.
++Liên kết bậc ba|Một bộ ba mang ý nghĩa riêng. Nhãn 1 ở một phía giới hạn số thực thể phía đó khi cố định hai phía còn lại.
+%lab1
+=Nhà cung cấp S giao linh kiện P cho dự án J. Biết từng cặp S–P, P–J và S–J đã đủ chưa?|Chưa. Ba cặp có thể xuất hiện trong ba lần giao khác nhau. Nối lại có thể sinh bộ (S,P,J) chưa từng giao. Giữ liên kết bậc ba với thuộc tính số lượng.
+!Thay một liên kết bậc ba bằng ba liên kết nhị phân cần chứng minh bảo toàn ý nghĩa.
+39 @lab1|Hình PREREQUISITES thể hiện trường hợp nào?|COURSE tham gia hai vai trong một liên kết đệ quy M:N|Hai kiểu COURSE khác nhau|Một thực thể yếu không có chủ|Một chuyên biệt hóa toàn phần|Một môn có thể yêu cầu nhiều môn và có thể là tiên quyết cho nhiều môn khác.
+45 @lab8|Vì sao Grade đặt trên TAKES?|Điểm gắn với một sinh viên ở một lớp cụ thể|Mọi lớp của một sinh viên luôn cùng điểm|Mọi sinh viên một lớp cùng điểm|Grade là khóa của SECTION|Chỉ SId hoặc chỉ SecId đều không đủ để diễn đạt điểm của lần học.
+52* @lab4|Với SALE bậc ba, nhãn 1 ở phía CUSTOMER có nghĩa gì khi cố định VEHICLE và SALESPERSON?|Tối đa một CUSTOMER cho cặp đó|CUSTOMER chỉ mua được đúng một xe trong đời|Mọi xe đều đã bán|Một CUSTOMER có đúng một địa chỉ|Giới hạn ở một nhánh của liên kết bậc ba được đọc khi cố định hai nhánh kia.
+53*|Giữ ba quan hệ từng cặp thay cho SUPPLY(S,P,J) có thể gây lỗi gì khi kết tự nhiên?|Sinh tổ hợp giao hàng giả|Mất mọi khóa chính trong CSDL|Tự sinh thuộc tính đa trị|Tự loại toàn bộ bản ghi|Các cặp đều hợp lệ riêng lẻ nhưng tổ hợp ba phần tử chưa chắc từng xuất hiện.
+37|Một lần phân công gắn đúng một giảng viên, một môn và một phòng. Nếu giữ cả ba vai trên một liên kết thì bậc bằng bao nhiêu?|3|Bậc đếm số vai tham gia vào một lần liên kết, không đếm số thuộc tính.
+
+#traps|Nhận biết fan trap và chasm trap|2A:75|112|a7:19
++Fan trap|Hai nhánh một–nhiều tỏa từ cùng một thực thể. Đường nối tồn tại nhưng không xác định cặp cụ thể mà câu hỏi yêu cầu.
++Chasm trap|Có đường nối ở cấp lược đồ nhưng một vài cá thể không có đường đi vì bước trung gian là tùy chọn.
++Cách sửa|Viết ra câu hỏi nghiệp vụ và dựng phản ví dụ nhỏ. Đổi vị trí liên kết hoặc thêm liên kết trực tiếp biểu diễn đúng sự kiện còn thiếu.
+%2A:77
+=Một chi nhánh có hai nhân viên và ba căn hộ. Mỗi nhân viên phụ trách căn nào?|Hai nhánh từ chi nhánh chỉ cho 2 × 3 cặp khả dĩ. Để biết cặp thật, cần ghi nhận liên kết PhụTrách giữa nhân viên và căn hộ.
+!Đừng thêm liên kết dư thừa trước khi xác định sự kiện nào không thể suy ra từ mô hình.
+76|Khoa có nhiều giáo viên và nhiều đề tài. Chỉ lưu hai liên kết này khiến câu “ai phụ trách đề tài nào” mơ hồ. Bẫy gì?|Fan trap|Chasm trap|Phụ thuộc bộ phận|Đệ quy|Cùng một khoa tạo ra nhiều cặp giáo viên–đề tài mà không chỉ ra cặp phụ trách thật.
+79 a7:19|Một hãng có sản phẩm dù chưa phân người thiết kế. Đường Hãng → Người → Sản phẩm bỏ sót sản phẩm đó. Bẫy gì?|Chasm trap|Fan trap|Khóa thay thế|Chuyên biệt hóa chồng lấp|Một mắt xích tùy chọn làm đường liên kết bị đứt ở mức cá thể.
+80*|Mỗi nhà thuộc đúng một chi nhánh ngay cả khi chưa có nhân viên quản lý. Cách khắc phục đường nối bị đứt qua nhân viên?|Ghi trực tiếp liên kết Nhà–Chi nhánh|Ép mọi nhà có nhân viên giả|Tăng kích thước khóa|Đổi mã nhà thành thuộc tính dẫn xuất|Quan hệ thuộc chi nhánh là sự kiện tồn tại độc lập với phân công nhân viên.
+77*|Một đơn vị có 3 nhân viên và 4 hợp đồng, chỉ lưu liên kết từng nhóm với đơn vị. Kết qua mã đơn vị tạo tối đa bao nhiêu cặp nhân viên–hợp đồng trong đơn vị đó?|12|Ba nhân viên đều ghép được với cả bốn hợp đồng. Kết quả có 12 cặp, chưa chứng minh đó là 12 phân công thật.
+
+#special|Chuyên biệt hóa và tổng quát hóa|2B:12|141|a10:1
++Kế thừa|Mỗi cá thể lớp con đồng thời là cá thể lớp cha, mang khóa, thuộc tính và các liên kết của cha. Chuyên biệt hóa đi từ cha xuống con, tổng quát hóa đi theo chiều ngược lại.
++Rời nhau hoặc chồng lấp|Ký hiệu d (disjoint) giới hạn tối đa một lớp con. Ký hiệu o (overlapping) cho phép thuộc nhiều lớp con.
++Toàn phần hoặc bộ phận|Đường đôi buộc mỗi cá thể lớp cha thuộc ít nhất một lớp con. Đường đơn cho phép không thuộc lớp con nào. Đây là trục khác với d và o.
+%lab4
+=Một người dùng phải là sinh viên hoặc giảng viên hoặc cả hai. Chọn ràng buộc nào?|“Phải” đòi toàn phần, “cả hai” cho phép chồng lấp. Dùng đường đôi từ USER đến vòng tròn o. Nếu còn tài khoản khác không thuộc hai vai thì đổi thành bộ phận.
+!Câu “có thể đồng thời” cho phép giao khác rỗng, không bắt mọi người thuộc cả hai lớp.
+28 @lab4|Ký hiệu d trên nhánh của VEHICLE loại trừ khả năng nào?|Một xe đồng thời thuộc CAR và TRUCK trong cùng nhóm|Một xe không thuộc lớp con nào|CAR kế thừa Vin|TRUCK có thuộc tính riêng|d chỉ ràng buộc tối đa một lớp con. Đường từ VEHICLE đến vòng tròn là đường đơn.
+27 a7:5|Mọi tài khoản đều là học viên hoặc giảng viên, một người có thể đóng cả hai vai. Kết hợp nào đúng?|Total và overlapping|Total và disjoint|Partial và disjoint|Partial và overlapping|Phải thuộc ít nhất một lớp và được phép thuộc nhiều lớp.
+29|Một chuyên biệt hóa rời nhau và toàn phần buộc một thực thể cha thuộc chính xác bao nhiêu lớp con trong nhóm? Nhập số.|1|Disjoint cho tối đa một. Total cho tối thiểu một. Kết hợp thành đúng một.
+15|Từ CAR và TRUCK rút ra VEHICLE dựa trên thuộc tính chung là quá trình nào?|Tổng quát hóa|Chuyên biệt hóa|Phân rã BCNF|Tạo kiểu yếu|Tổng quát hóa xuất phát từ các kiểu chuyên biệt rồi tìm kiểu cha chung.
+6|Nếu EMPLOYEE là lớp con của PERSON thì điều gì luôn đúng?|Mọi EMPLOYEE là một PERSON|Mọi PERSON là một EMPLOYEE|Lớp con mất mọi khóa của cha|Hai lớp không thể có cá thể chung|Quan hệ lớp con là quan hệ tập con, không nhất thiết bằng nhau.
+27*|Nhóm có ba lớp con, cho phép chồng lấp và bắt buộc toàn phần. Một cá thể cha có bao nhiêu cách chọn tập lớp con hợp lệ? Nhập số.|7|Có 2³ tập con của ba vai. Toàn phần loại đúng tập rỗng nên còn 7.
+
+#category|Lớp con chung và kiểu hợp|2B:34|151|a87:2
++Lớp con chung (shared subclass)|Là tập con của giao các lớp cha. Một trợ giảng được định nghĩa vừa là sinh viên vừa là nhân viên phải thỏa cả hai tư cách.
++Kiểu hợp (category)|Là tập con của hợp các kiểu nguồn. Chủ tài sản có thể là cá nhân hoặc công ty và các nguồn có thể dùng khóa khác nhau.
++Phân cấp và lưới|Ở dạng cây mỗi lớp con chỉ có một cha trực tiếp. Lưới cho phép đa kế thừa, thường gặp khi có lớp con chung.
+%lab5
+=Một máy bay có thể do công ty hoặc cá nhân sở hữu. Nên cho OWNER thừa kế đồng thời cả hai không?|Dùng category OWNER ⊆ PERSON ∪ CORPORATION. Nếu dùng lớp con chung, mỗi chủ sở hữu sẽ phải vừa là cá nhân vừa là công ty.
+!Dấu ∪ không tự yêu cầu mọi thành viên của hai kiểu nguồn đều là OWNER.
+38 @lab5|Vòng tròn U bên dưới OWNER mô tả điều gì?|OWNER là kiểu hợp của CORPORATION và PERSON|Mọi chủ phải đồng thời là công ty và người|Chủ là thuộc tính đa trị|Mọi người bắt buộc sở hữu máy bay|OWNER được chọn từ hợp của hai tập nguồn.
+42 a87:2|Một trợ giảng bắt buộc vừa là STUDENT vừa là EMPLOYEE. Quan hệ tập hợp nào đúng?|TA ⊆ STUDENT ∩ EMPLOYEE|TA = STUDENT ∪ EMPLOYEE|TA và STUDENT rời nhau|EMPLOYEE ⊆ TA|Mỗi TA cần cả hai tư cách, nhưng không phải ai có cả hai cũng làm trợ giảng.
+34|Đặc điểm nào phân biệt lưới kế thừa với cây phân cấp đơn?|Một lớp có thể có nhiều lớp cha trực tiếp|Mọi lớp đều phải rời nhau|Không có khóa|Mọi thực thể là thực thể yếu|Đa kế thừa tạo các đường đi từ nhiều cha đến cùng một lớp con.
+42*|Tập A có 8 người, B có 6 người, 3 người thuộc cả hai. Một category con của A ∪ B có tối đa bao nhiêu thành viên?|11|Kích thước hợp bằng 8 + 6 − 3 = 11. Category có thể là tập con thực sự của hợp này.

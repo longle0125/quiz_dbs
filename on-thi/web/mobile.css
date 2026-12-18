@@ -1,0 +1,92 @@
+@media(max-width:1220px){
+ :root{--side:207px;--gut:25px;--gap:20px}
+ #sidebar{padding-inline:12px}.dashboard{grid-template-columns:minmax(0,1fr) 292px}
+ .chapter-rows{padding-inline:17px}.chapter-row{gap:12px;min-height:82px}
+ .hero-art{right:0;width:49%}.hero{min-height:222px}.progress-card,.quick-panel{padding-inline:17px}
+ .ring-area{gap:13px}.ch-progress{width:13%;min-width:55px}.ch-arrow{margin-left:0}
+ .hero-stats{gap:10px;font-size:13px}.ch-name b{font-size:14px}
+ .split{grid-template-columns:minmax(0,1fr) 263px}.padded{padding:19px}
+}
+@media(max-width:1000px){
+ :root,body.collapsed{--side:0px;--top:63px;--gut:22px;--gap:18px}
+ .desktop{display:none}.mobile{display:flex}
+ #sidebar{width:248px;transform:translateX(-102%);transition:transform .2s;visibility:hidden;padding-inline:15px}
+ .menu-open #sidebar{transform:none;visibility:visible}
+ .menu-open .scrim{background:#211e423d;inset:0;position:fixed;z-index:11;display:block}
+ body.menu-open{overflow:hidden}
+ #main{padding-top:22px}
+ .breadcrumbs{gap:9px}.breadcrumbs .mobile{margin-left:-8px}
+ .nav-link{height:43px}
+ .dashboard{grid-template-columns:minmax(0,1fr) 288px;margin-top:23px}
+ .hero{padding:25px 26px}.hero .actions{margin-top:23px}
+ .hero-art{width:48%;right:-.5%}.hero .btn{padding-inline:15px}
+ .lesson-split{grid-template-columns:1fr}.lesson-aside{position:static;max-height:none}
+ .chapter-grid{gap:14px}.chapter-card{padding:19px}
+ .split:not(.lesson-split){grid-template-columns:minmax(0,1fr) 245px}
+}
+@media(max-width:820px){
+ .dashboard{grid-template-columns:1fr}.dash-right{grid-template-columns:1fr 1fr;align-items:start}
+ .chapter-row{min-height:78px}.chapters-head{margin-bottom:12px}
+ .hero{min-height:204px}.hero-art{width:46%;right:-1.5%}
+ .split:not(.lesson-split){grid-template-columns:1fr}
+ .chapter-grid{grid-template-columns:1fr}
+ .rowlist{padding-inline:16px}.article{padding:21px}
+ .reader,.large-figure{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0}
+ .read-menu{position:absolute;inset:0 auto 0 0;width:min(350px,92vw);box-shadow:6px 0 15px #18153733;z-index:1}
+ .reader-controls{gap:5px;padding:8px}.reader-controls .btn span{display:none}
+}
+@media(max-width:700px){
+ :root{--gut:16px;--top:59px;--gap:16px;--radius:14px}
+ .finder{width:35px;height:35px;padding:0;justify-content:center;background:none;color:var(--text);border-color:transparent;margin:0}
+ .finder .ic{width:19px;height:19px}.finder span,.finder kbd,.subcrumb{display:none}
+ .top-actions{gap:0}.top-actions>.icon-btn{width:35px;height:35px}
+ #main{padding-top:18px;padding-bottom:44px}
+ .hero{border-radius:16px;padding:24px 21px 22px}.hero-art{width:41%;top:0;height:72%;right:-2%}
+ .hero h1{font-size:clamp(26px,5vw,31px);margin:9px 0}
+ .hero .eyebrow{font-size:10.5px;gap:6px}
+ .hero-stats{font-size:12px;gap:8px}.hero-stats span{gap:4px}.hero-stats span .ic{width:14px;height:14px}
+ .hero .actions{margin-top:23px;gap:10px}.hero .actions .btn{font-size:13px;padding:10px 13px;gap:7px}
+ .dashboard{margin-top:19px;gap:16px}.dash-right{grid-template-columns:1fr;gap:16px}
+ .chapter-row{min-height:74px;gap:11px;padding:13px 0}
+ .chapter-rows{padding:0 14px}.ch-name b{font-size:14px}.ch-name span{font-size:11.5px;gap:6px;margin-top:4px}
+ .chapters-head h2,h2{font-size:18px}.chapters-head .inline{font-size:12px}.ch-progress{display:none}
+ .tile{width:41px;height:41px;border-radius:11px}.tile>.ic{max-width:21px}
+ .ring-info{max-width:none}.ring-area{justify-content:start;gap:28px}.ring{width:98px}.ring-info b,.ring-info>div{font-size:13px}
+ .padded{padding:17px}.page-head{flex-wrap:wrap;gap:13px;margin-bottom:19px}
+ .page-head h1{font-size:25px}.page-head p{font-size:13.5px}
+ .page-head .btn,.btn{font-size:13.5px;padding-inline:13px}
+ .tabs{margin-bottom:17px}.tabs>a,.tabs>button{font-size:13px;padding:10px 9px}
+ .article{padding:18px 16px}.article h1{font-size:23px}.article p{font-size:14.5px}
+ .example,.warning{padding:15px}.lesson-actions .btn{flex:1}.lesson-row,.source-row{gap:7px}.lesson-row>a,.open-source{gap:10px;font-size:14px}.source-text>span{font-size:12px}
+ .lesson-row .actions,.source-row .actions{gap:0}
+ .lesson-row .actions>a,.source-row .actions .icon-btn:last-child:not(.starbtn){display:none}
+ .lesson-row small,.card-bottom,.source-text small{font-size:11.5px}
+ .row-filters{flex-direction:column;align-items:stretch}.row-filters select{width:100%}
+ .modal-top{padding:13px 16px}.modal-body{padding:17px}
+ .reader-document{padding:6px}
+ .reader .modal-top,.large-figure .modal-top{padding:11px 9px 11px 15px}
+ .reader .modal-top h2{font-size:14px}.reader-controls .icon-btn,.reader-controls .btn{width:31px;height:33px;min-height:32px;padding:3px}
+ .reader-controls #doc-page{width:52px;padding:4px;font-size:13px;appearance:textfield}.reader-controls input::-webkit-inner-spin-button{display:none}
+ .reader-controls .group{gap:0;font-size:12px}.reader-controls .group>span{margin-left:4px}.reader-controls{justify-content:space-between;gap:2px}
+ .reader-controls #fit{font-size:12px;min-width:38px}
+ .lookup{margin-top:5dvh;max-height:88dvh}.lookup #hits{max-height:calc(88dvh - 70px)}
+}
+@media(max-width:520px){
+ .hero{padding:21px 17px 18px;min-height:auto}
+ .hero-art{width:42%;right:-6%;top:3px;height:94px}
+ .hero h1{font-size:clamp(22px,5.85vw,30px);margin:11px 0 17px}
+ .hero-stats{font-size:12px;gap:10px;flex-wrap:wrap}.hero-stats i{height:12px}
+ .hero .actions{margin-top:19px;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+ .hero .actions .btn{padding:10px 6px;min-height:41px;font-size:12.5px;gap:6px}
+ .hero .eyebrow{font-size:9.5px;gap:5px}.hero .eyebrow .ic{width:16px}
+ .chapters-head{gap:6px}.chapters-head h2{font-size:17px}
+ .hero-content{width:100%}.code{font-size:13px;padding:14px}.figure-body{padding:4px}
+ .card-bottom{flex-wrap:wrap}.rowlist{padding-inline:13px}.back-row{gap:7px}.back-row .actions{gap:1px;flex-wrap:nowrap}
+}
+@media(max-width:370px){
+ :root{--gut:11px}
+ .hero{padding-inline:13px}.hero-art{right:-8%}.hero .actions .btn{font-size:11.5px}
+ .hero-stats{font-size:11px;gap:7px}.chapters-head h2{font-size:16px}.chapters-head a{font-size:11px}
+ .ch-name span{font-size:10.5px;gap:4px}.ch-name b{font-size:13px}.chapter-row{gap:9px}
+ .reader-controls .group .icon-btn{width:24px}
+}

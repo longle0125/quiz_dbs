@@ -1,0 +1,59 @@
+#data|Dữ liệu, thông tin và siêu dữ liệu|1:4|35|a4:1
++Dữ liệu (data)|Sự kiện có thể ghi nhận. Ngữ cảnh biến giá trị rời rạc thành thông tin dùng được để quyết định.
++Siêu dữ liệu (metadata)|Tên cột, kiểu, ràng buộc và mô tả đối tượng. DBMS quản lý các mô tả này trong catalog.
++Cơ sở dữ liệu|Tập dữ liệu có liên hệ, có ý nghĩa trong một phần thế giới thực (miniworld), được xây cho mục đích cụ thể.
+=Trong sổ điểm, 8.5, DECIMAL(3,1) và “An đạt học phần” khác nhau ra sao?|8.5 là giá trị dữ liệu. DECIMAL(3,1) mô tả cách biểu diễn nên là siêu dữ liệu. Kết luận đạt cần ghép giá trị với sinh viên, học phần và quy tắc xét điểm.
+!Một con số đứng riêng chưa cho biết đại lượng, đơn vị hay đối tượng.
+5|Đâu là siêu dữ liệu của bảng SinhVien?|Ràng buộc duy nhất trên MSSV|Mã số 2410021|Tên một sinh viên|Điểm 8,5|Ràng buộc mô tả quy tắc áp dụng cho mọi trạng thái hợp lệ của bảng.
+8|Một ứng dụng thư viện chỉ mô hình hóa sách, bản sao và việc mượn. Phần thực tế được chọn gọi là gì?|Miniworld|Catalog|Chỉ mục|Bộ đệm|Miniworld xác định phạm vi nghiệp vụ cần phản ánh, không bao gồm toàn bộ thế giới thực.
+24|DBMS tra cứu kiểu dữ liệu một cột ở đâu?|System catalog|Tệp nhật ký giao dịch|Bản ghi đầu tiên|Bộ nhớ đệm kết quả|Catalog mô tả cấu trúc và các ràng buộc ngay cả khi bảng rỗng.
+10|Ghi nhận một lượt mượn vừa phát sinh là thao tác nào?|Cập nhật trạng thái dữ liệu|Định nghĩa lược đồ|Thiết kế vật lý|Biên dịch hệ quản trị|Thêm lượt mượn làm đổi các bộ đang lưu, không thay đổi định nghĩa bảng.
+
+#dbms|Từ tệp riêng đến hệ quản trị|1:14|41|a87:1
++Tệp riêng và tệp chung|Mỗi phòng giữ một tệp dễ tạo bản sao bất nhất. Dùng chung một tệp vẫn có thể buộc nhiều chương trình phụ thuộc vào định dạng và tự xử lý cập nhật đồng thời.
++DBMS|Phần mềm định nghĩa, lưu trữ, truy vấn, chia sẻ, kiểm soát quyền và phục hồi dữ liệu. Một hệ cơ sở dữ liệu còn bao gồm dữ liệu và các ứng dụng liên quan.
++Đánh đổi|DBMS có chi phí vận hành, tài nguyên và học cách dùng. Tệp đơn giản có thể phù hợp khi dữ liệu nhỏ, cấu trúc ổn định và chỉ có một người ghi.
+=Hai phòng đều giữ địa chỉ sinh viên. Một phòng đã đổi, phòng kia vẫn gửi thư đến địa chỉ cũ.|Có dư thừa và đã phát sinh bất nhất. Cho các phòng cùng tham chiếu hồ sơ gốc, kiểm soát quyền cập nhật và xử lý giao dịch đồng thời.
+!DBMS giúp kiểm soát dư thừa. Chỉ cài DBMS chưa bảo đảm lược đồ tốt.
+16 a87:1|Sao chép số điện thoại vào ba tệp nhưng chỉ sửa hai tệp dẫn đến hiện tượng gì?|Bất nhất dữ liệu|Độc lập logic|Phân mảnh ngang|Toàn vẹn thực thể|Ba bản sao là dư thừa. Khi giá trị không còn khớp, hậu quả cụ thể là bất nhất.
+20 b140:1|Nhiều ứng dụng đọc cùng tệp có định dạng cố định. Rủi ro nào vẫn tồn tại?|Đổi bố cục tệp làm nhiều ứng dụng phải sửa|Không chương trình nào đọc được|Mọi bản ghi tự có khóa ngoại|Dữ liệu tự phục hồi khi mất điện|Dùng tệp chung không tự tách chương trình khỏi cấu trúc lưu trữ.
+35 a7:11|Khi nào tệp đơn giản đáng cân nhắc nhất?|Một thiết bị nhỏ chỉ lưu một cấu hình ổn định|Cổng đăng ký môn có hàng nghìn người ghi|Hệ thống chuyển tiền cần khôi phục sau lỗi|Nhiều phòng ban cần phân quyền theo cột|Trường hợp đầu có ít nhu cầu giao dịch và có thể tránh chi phí của DBMS.
+26|Hai khách cùng đặt ghế cuối cùng. Chức năng nào của DBMS trực tiếp hỗ trợ xử lý xung đột này?|Điều khiển tương tranh|Nén tệp ảnh|Tạo báo cáo|Phân tích xu hướng|Giao dịch, ràng buộc duy nhất và kiểm soát tương tranh giúp tránh xác nhận trùng ghế.
+27|Đặc điểm tự mô tả của hệ CSDL dựa chủ yếu vào đâu?|Lưu cả mô tả dữ liệu trong catalog|Lặp lại tiêu đề trong mọi bản ghi|Đặt mọi tệp trong RAM|Mỗi người dùng giữ một bản sao|Hệ thống có thể tra cấu trúc dữ liệu thay vì đóng cứng toàn bộ định dạng trong từng chương trình.
+
+#roles|Thành phần DBMS và vai trò người dùng|1:28|73|a7:17
++DBA|Quản trị viên phụ trách quyền truy cập, cấu hình, giám sát, sao lưu và phục hồi. Người thiết kế đặc tả dữ liệu cùng các ràng buộc nghiệp vụ.
++Bộ xử lý truy vấn|Phân tích, kiểm tra và chọn kế hoạch thực thi. Hai kế hoạch có thể cùng kết quả nhưng số lần đọc khối rất khác nhau.
++Bộ quản lý lưu trữ|Phối hợp quản lý tệp, vùng đệm và thao tác đọc ghi vật lý. Quản lý giao dịch hỗ trợ tính đúng đắn khi nhiều phiên cùng làm việc.
+%1:29
+=Ai làm gì khi cần giới hạn quyền xem lương rồi tăng tốc báo cáo?|Người thiết kế xác định dữ liệu cần công bố. DBA cấp quyền trên view phù hợp. Bộ tối ưu so sánh đường truy cập và bộ quản lý lưu trữ đọc các khối cần dùng.
+!Phân biệt người xây phần mềm DBMS, người quản trị một hệ đang chạy và người viết ứng dụng sử dụng hệ đó.
+31 a7:17|Ai thường chịu trách nhiệm thiết lập tài khoản và chính sách sao lưu cho CSDL đang vận hành?|DBA|Người nhập liệu|Người dùng không chuyên|Nhà cung cấp thiết bị mạng|Cấp quyền và bảo đảm khả năng phục hồi là công việc quản trị.
+29 @1:29|Thành phần nào chọn giữa quét toàn bảng và dùng chỉ mục cho một truy vấn?|Bộ tối ưu truy vấn|Bộ nhập biểu mẫu|Catalog tự thực thi lệnh|Trình tạo mật khẩu|Bộ tối ưu dùng thống kê và mô hình chi phí để chọn kế hoạch.
+32|Nhóm nào phát triển các mô-đun lõi của phần mềm DBMS?|Người thiết kế và hiện thực DBMS|Người dùng cuối|Khách đọc báo cáo|Nhân viên giao dịch tại quầy|Xây dựng động cơ lưu trữ và trình xử lý truy vấn thuộc nhóm phát triển DBMS.
+26|Trong quá trình xây dựng (constructing) cơ sở dữ liệu, công việc trực tiếp là gì?|Lưu dữ liệu thực lên phương tiện do DBMS quản lý|Chỉ chọn tên các thực thể|Chỉ vẽ giao diện|Chỉ cấp quyền đăng nhập|Defining đặc tả kiểu và ràng buộc. Constructing đưa dữ liệu thực vào nơi lưu trữ.
+
+#schema|Lược đồ, trạng thái và ba mức kiến trúc|1:39|67|b140:1
++Schema và state|Lược đồ mô tả cấu trúc và quy tắc. Trạng thái hay thể hiện (instance) là dữ liệu cụ thể tại một thời điểm.
++Ba mức|Mức ngoài (external) mô tả góc nhìn từng nhóm. Mức ý niệm (conceptual) mô tả toàn bộ cấu trúc logic. Mức trong (internal) mô tả tổ chức vật lý.
++Độc lập dữ liệu|Đổi mức trong nhưng giữ được mức ý niệm là độc lập vật lý. Đổi mức ý niệm mà vẫn giữ các góc nhìn liên quan là độc lập logic. Các ánh xạ nối hai mức có thể phải thay đổi.
+%1:46
+=Tách địa chỉ từ STUDENT sang ADDRESS và giữ giao diện ứng dụng bằng view cũ. Sau đó chuyển tệp sang cấu trúc băm.|Bước đầu thể hiện độc lập logic vì đổi lược đồ ý niệm. Bước sau thể hiện độc lập vật lý vì chỉ thay đường truy cập.
+!Hãy tìm mức bị thay đổi trước. Việc người dùng không nhận ra thay đổi có thể xảy ra trong cả hai trường hợp.
+39|Thêm 200 sinh viên vào bảng đã có làm thay đổi gì?|Trạng thái CSDL|Kiểu dữ liệu của cột|Lược đồ ý niệm bắt buộc đổi|Ngôn ngữ định nghĩa dữ liệu|Các bộ mới làm thay đổi thể hiện hiện hành. Cấu trúc bảng vẫn giữ nguyên.
+45 @1:46|Mỗi khoa chỉ nhìn thấy sinh viên của mình. Các góc nhìn khác nhau thuộc mức nào?|External|Internal|Conceptual duy nhất|Thiết bị lưu trữ|Mức ngoài có thể có nhiều lược đồ theo nhóm người dùng.
+47|Thêm một B+ tree mà không đổi định nghĩa bảng minh họa tính chất nào?|Độc lập dữ liệu vật lý|Độc lập dữ liệu logic|Dư thừa có kiểm soát|Toàn vẹn tham chiếu|Bộ chỉ mục làm thay đổi mức trong. Lược đồ ý niệm được giữ nguyên.
+47*|Tách bảng nhân sự thành hai bảng, tái tạo view để ứng dụng tiếp tục hoạt động. Đây là gì?|Độc lập dữ liệu logic|Độc lập dữ liệu vật lý|Vi phạm khóa chính|Tách khối đĩa|Thay đổi diễn ra ở mức ý niệm, ánh xạ ra ngoài che giấu sự thay đổi.
+44|Kiến trúc ANSI/SPARC thường được mô tả bằng bao nhiêu mức lược đồ? Nhập số.|3|Mức ngoài, mức ý niệm và mức trong. Có thể có nhiều lược đồ ngoài trên cùng một mức.
+38|ERD và mô hình tệp băm lần lượt thuộc kiểu mô hình nào?|Ý niệm và vật lý|Vật lý và ý niệm|Hai mô hình ngoài|Hai trạng thái dữ liệu|ER tập trung vào ý nghĩa thực thể. Tệp băm mô tả cách bố trí và truy cập.
+
+#language|Ngôn ngữ và ứng dụng dữ liệu|1:51|69|a7:13
++DDL, DML và DCL|DDL định nghĩa cấu trúc. DML truy vấn và thay đổi dữ liệu. DCL điều khiển quyền. Trong cách phân nhóm của môn, SELECT nằm trong nhóm thao tác dữ liệu.
++Thủ tục và khai báo|Đại số quan hệ diễn tả chuỗi phép toán. SQL truy vấn thường nêu điều kiện của kết quả để DBMS chọn cách thực hiện.
++OLTP và OLAP|OLTP xử lý nhiều giao dịch ngắn. OLAP xem dữ liệu tổng hợp theo chiều và thời gian. Khai phá dữ liệu tìm mẫu hoặc quan hệ tiềm ẩn.
+=Hệ bán lẻ ghi một hóa đơn và báo cáo tăng trưởng doanh thu theo vùng qua ba năm.|Ghi hóa đơn là giao dịch OLTP. Tổng hợp theo vùng và thời gian là phân tích OLAP. Tìm nhóm sản phẩm hay được mua cùng nhau là khai phá dữ liệu.
+!Tên một ứng dụng không đủ để phân loại. Xét thao tác cụ thể và kết quả nó cần.
+51|Lệnh nào thuộc DDL?|ALTER TABLE|DELETE FROM|SELECT|GRANT|ALTER sửa cấu trúc bảng. DELETE tác động các dòng và GRANT liên quan phân quyền.
+52|Truy vấn khai báo tập trung diễn đạt điều gì?|Kết quả cần thu được|Địa chỉ vật lý từng khối|Thứ tự đọc từng sector|Thuật toán sắp xếp bắt buộc|Bộ tối ưu có thể chọn nhiều kế hoạch cho cùng yêu cầu.
+59|So sánh doanh thu theo quý, địa bàn và ngành hàng thuộc nhóm nào?|OLAP|Xử lý một giao dịch tại quầy|Quản lý bộ đệm|Định nghĩa kiểu dữ liệu|Đây là tổng hợp đa chiều, điển hình của xử lý phân tích trực tuyến.
+60|Phát hiện các sản phẩm có xu hướng được mua cùng nhau thuộc hoạt động nào?|Khai phá dữ liệu|Cấp quyền|Kết nối vật lý|Định nghĩa khóa ngoại|Bài toán tìm mẫu kết hợp trong lịch sử giao dịch.

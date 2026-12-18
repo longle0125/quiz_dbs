@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zstudy · CO2013</title>
+  <meta name="description" content="Zstudy · Tổng hợp kiến thức Hệ cơ sở dữ liệu CO2013: đọc bài, luyện trắc nghiệm, ôn lại và ghi chú.">
+  <meta name="theme-color" content="#6746e8">
+  <link rel="icon" href="zstudy/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+  <!-- Local boot script: sets the API-token placeholder (STATIC mode) and the theme before first paint.
+       External, so the server's CSP script-src 'self' allows it. -->
+  <script src="boot.js"></script>
+  <link rel="stylesheet" href="vendor/codemirror.css">
+  <link rel="stylesheet" id="hl-light" href="vendor/github.min.css">
+  <link rel="stylesheet" id="hl-dark" href="vendor/github-dark.min.css" disabled>
+  <link rel="stylesheet" href="style.css?v=1797449613">
+  <link rel="stylesheet" href="zstudy/zstudy.css?v=1">
+</head>
+<body>
+  <header class="topbar">
+    <button class="icon-btn menu-btn" id="menu-btn" aria-label="Hiện mục lục" aria-expanded="true">☰</button>
+    <a class="brand-mark" href="#/co2013" aria-label="Zstudy"><img src="zstudy/mark.svg" alt="" width="28" height="28"></a>
+    <div class="brand-wrap">
+      <a class="brand" id="brand" href="#/co2013">Zstudy</a>
+      <span class="zs-course-name" id="zs-course-name"></span>
+    </div>
+    <a class="zs-home" data-zs-home href="/#home" title="Về trang chủ Zstudy" aria-label="Về Zstudy">
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg><span>Về Zstudy</span>
+    </a>
+    <div class="grow"></div>
+    <div class="topbar-progress" id="topbar-progress" hidden>
+      <div class="lava-track"><div class="lava-fill" id="topbar-fill"></div></div>
+      <span id="topbar-pct"></span>
+    </div>
+    <div class="timer" id="timer" hidden>
+      <button class="timer-btn" id="timer-btn" aria-haspopup="dialog" aria-expanded="false" title="Đồng hồ tập trung">
+        <span class="timer-dot" aria-hidden="true"></span><span id="timer-time">25:00</span>
+      </button>
+      <div class="timer-pop card" id="timer-pop" role="dialog" aria-label="Đồng hồ tập trung" hidden>
+        <div class="tabs timer-phases">
+          <button class="tab" data-phase="focus">Tập trung</button>
+          <button class="tab" data-phase="short">Nghỉ ngắn</button>
+          <button class="tab" data-phase="long">Nghỉ dài</button>
+        </div>
+        <div class="timer-big" id="timer-big">25:00</div>
+        <div class="timer-actions">
+          <button class="btn" id="timer-start">Bắt đầu</button>
+          <button class="btn ghost small" id="timer-reset">Đặt lại</button>
+          <button class="btn ghost small" id="timer-skip">Bỏ qua</button>
+        </div>
+        <div class="timer-settings">
+          <label>Tập trung <input type="number" min="1" max="180" data-len="focus"></label>
+          <label>Ngắn <input type="number" min="1" max="60" data-len="short"></label>
+          <label>Dài <input type="number" min="1" max="90" data-len="long"></label>
+          <span>phút</span>
+        </div>
+        <p class="timer-meta" id="timer-meta"></p>
+      </div>
+    </div>
+    <button class="icon-btn" id="focus-btn" title="Chế độ tập trung (F)" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/><circle cx="12" cy="12" r="2.5"/></svg>
+    </button>
+    <button class="btn ghost small" id="notes-btn" hidden>Ghi chú</button>
+    <button class="icon-btn" id="theme-btn" aria-label="Đổi giao diện"></button>
+  </header>
+  <div class="shell">
+    <nav class="sidebar" id="sidebar" aria-label="Mục lục khóa học"></nav>
+    <main class="main" id="main" tabindex="-1"></main>
+    <aside class="notes" id="notes" aria-label="Ghi chú" hidden>
+      <!-- List view: every note in this course -->
+      <section class="nv-view" id="nv-list" hidden>
+        <div class="nv-bar">
+          <span></span>
+          <button class="nv-tint nv-close" data-close aria-label="Đóng ghi chú">Xong</button>
+        </div>
+        <h2 class="nv-big">Ghi chú</h2>
+        <label class="nv-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg>
+          <input type="search" id="nv-search" placeholder="Tìm kiếm" aria-label="Tìm ghi chú"></label>
+        <div class="nv-items" id="nv-items"></div>
+        <div class="nv-foot">
+          <span></span><span id="nv-count"></span>
+          <button class="nv-icon nv-tint" data-compose aria-label="Ghi chú mới" title="Ghi chú mới"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6.5"/><path d="M18.4 3.6a2 2 0 0 1 2.9 2.9L12 15.8l-3.6.8.8-3.6z"/></svg></button>
+        </div>
+      </section>
+      <!-- Note view -->
+      <section class="nv-view" id="nv-note">
+        <div class="nv-bar">
+          <button class="nv-tint nv-back" id="nv-back"><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2 2 10l8 8"/></svg>Ghi chú</button>
+          <span class="nv-status" id="nv-status" role="status"></span>
+          <button class="nv-tint nv-close" data-close aria-label="Đóng ghi chú">Xong</button>
+        </div>
+        <div class="nv-scroll">
+          <div class="nv-date" id="nv-date"></div>
+          <div class="nv-editor" id="nv-editor" contenteditable="true" spellcheck="true" aria-label="Nội dung ghi chú" data-placeholder="Bắt đầu nhập. Dòng đầu tiên sẽ là tiêu đề."></div>
+        </div>
+        <div class="nv-format" id="nv-format" hidden>
+          <div class="nv-styles">
+            <button data-block="h1">Tiêu đề</button><button data-block="h2">Mục lớn</button><button data-block="h3">Mục nhỏ</button><button data-block="div">Đoạn văn</button><button data-block="pre">Mã</button>
+          </div>
+          <div class="nv-row">
+            <button data-cmd="bold" aria-label="In đậm"><b>B</b></button><button data-cmd="italic" aria-label="In nghiêng"><i>I</i></button><button data-cmd="underline" aria-label="Gạch chân"><u>U</u></button><button data-cmd="strikeThrough" aria-label="Gạch ngang"><s>S</s></button>
+            <button data-cmd="insertUnorderedList" aria-label="Danh sách chấm">•≡</button><button data-cmd="insertOrderedList" aria-label="Danh sách số">1≡</button>
+          </div>
+        </div>
+        <div class="nv-tools">
+          <button class="nv-icon nv-tint" id="nv-check" aria-label="Danh sách việc" title="Danh sách việc (⇧⌘L)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16 9.5"/></svg></button>
+          <button class="nv-icon nv-tint nv-aa" id="nv-aa" aria-label="Định dạng chữ" title="Định dạng chữ" aria-expanded="false">Aa</button>
+          <button class="nv-icon nv-tint" id="nv-delete" aria-label="Xóa ghi chú" title="Xóa ghi chú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+          <button class="nv-icon nv-tint" data-compose aria-label="Ghi chú mới" title="Ghi chú mới"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h6.5"/><path d="M18.4 3.6a2 2 0 0 1 2.9 2.9L12 15.8l-3.6.8.8-3.6z"/></svg></button>
+        </div>
+      </section>
+    </aside>
+  </div>
+  <!-- In-app browser: off for the CO2013 pack (features.browser=false); kept translated for packs that turn it on. -->
+  <section class="browser-panel" id="browser" aria-label="Trình xem liên kết" hidden>
+    <div class="browser-resize" id="br-resize" role="separator" aria-orientation="vertical" aria-label="Đổi kích thước trình xem liên kết" tabindex="0" title="Kéo để đổi kích thước"></div>
+    <div class="browser-bar">
+      <button class="icon-btn" id="br-back" aria-label="Quay lại" title="Quay lại" disabled>‹</button>
+      <button class="icon-btn" id="br-fwd" aria-label="Tiến tới" title="Tiến tới" disabled>›</button>
+      <button class="icon-btn" id="br-reload" aria-label="Tải lại" title="Tải lại">↻</button>
+      <div class="browser-address" title="">
+        <span class="browser-title" id="br-title"></span>
+        <span class="browser-url" id="br-url"></span>
+      </div>
+      <span class="browser-mode" id="br-mode" hidden title="Trang này không cho hiển thị trong trang khác nên bạn đang xem bản đọc không có script">Bản đọc</span>
+      <a class="icon-btn browser-ext" id="br-ext" href="#" target="_blank" rel="noopener" aria-label="Mở trong tab mới" title="Mở trong tab mới">↗</a>
+      <button class="icon-btn" id="br-close" aria-label="Đóng" title="Đóng (Esc)">✕</button>
+    </div>
+    <div class="browser-body">
+      <iframe id="br-frame" title="Trình xem liên kết" referrerpolicy="no-referrer"></iframe>
+      <div class="browser-state" id="br-state" hidden></div>
+    </div>
+  </section>
+  <script src="vendor/marked.min.js"></script>
+  <script src="vendor/purify.min.js"></script>
+  <script src="vendor/highlight.min.js"></script>
+  <script src="vendor/codemirror.js"></script>
+  <script src="vendor/python.js"></script>
+  <script src="vendor/javascript.js"></script>
+  <script src="vendor/matchbrackets.js"></script>
+  <script src="study.js?v=1797449613"></script>
+  <script src="local.js?v=1797449613"></script>
+  <script src="runner.js?v=1797449613"></script>
+  <script src="app.js?v=1797449613"></script>
+  <script src="zstudy/zstudy.js?v=1"></script>
+</body>
+</html>

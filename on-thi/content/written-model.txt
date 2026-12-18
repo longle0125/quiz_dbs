@@ -1,0 +1,127 @@
+##erd-club|cardinality|Thiết kế hệ thống câu lạc bộ|Vẽ ERD|2A:64|2A:83|book:103
+--
+Mỗi sinh viên có mã và họ tên, có thể tham gia nhiều câu lạc bộ hoặc chưa tham gia. Mỗi CLB có mã, tên và ít nhất 3 thành viên. Với mỗi cặp sinh viên và CLB chỉ giữ ngày gia nhập hiện tại và vai trò. Mỗi CLB có đúng một chủ nhiệm là thành viên của CLB đó. Vẽ ERD theo (min,max) và ghi rõ ràng buộc bổ sung.
+--
+SV(MaSV, HoTen) và CLB(MaCLB, Ten) có khóa lần lượt là MaSV và MaCLB.
+SV (0,N) — THAM_GIA — (3,N) CLB. NgayGiaNhap và VaiTro thuộc THAM_GIA.
+SV (0,N) — CHU_NHIEM — (1,1) CLB. Đề không giới hạn một sinh viên làm chủ nhiệm mấy CLB.
+Ràng buộc tập con CHU_NHIEM ⊆ THAM_GIA theo đúng cặp (MaSV, MaCLB). Cũng chấp nhận một vai trò chủ nhiệm trên THAM_GIA nếu bổ sung điều kiện đúng một chủ nhiệm mỗi CLB.
+--
+Có hai thực thể cùng khóa định danh phù hợp.
+Liên kết tham gia có đúng (0,N) và (3,N).
+Thuộc tính ngày gia nhập và vai trò gắn đúng cặp.
+Biểu diễn đúng một chủ nhiệm mỗi CLB và điều kiện chủ nhiệm phải là thành viên.
+
+##erd-shop|weak|Thực thể yếu trong hệ thống bán hàng|Vẽ ERD|2A:47|3A:43|book:110
+--
+Mỗi đơn hàng có mã đơn duy nhất và ngày lập. Một đơn có ít nhất một dòng. Số dòng chỉ duy nhất trong một đơn. Mỗi dòng ghi một sản phẩm, số lượng và đơn giá lúc mua. Một sản phẩm có mã, tên và có thể chưa được bán. Sản phẩm được phép xuất hiện nhiều dòng trong cùng đơn. Vẽ ERD rồi ánh xạ sang các bảng có PK và FK.
+--
+DON(MaDon PK, NgayLap), SP(MaSP PK, Ten).
+DONG là thực thể yếu có khóa bộ phận SoDong. DON (1,N) — GỒM — (1,1) DONG là liên kết định danh. DONG (1,1) — GHI — (0,N) SP.
+DONG(MaDon, SoDong, MaSP, SoLuong, DonGia), PK(MaDon, SoDong), FK MaDon → DON, FK MaSP NOT NULL → SP. Nên kiểm tra SoLuong > 0. Mỗi đơn phải có ít nhất một dòng cần kiểm tra thêm khi hoàn tất đơn.
+Không dùng PK(MaDon, MaSP) vì hai dòng trong cùng đơn có thể ghi cùng sản phẩm.
+--
+Nhận diện đúng thực thể yếu cùng khóa bộ phận.
+Ghi đủ lực lượng, tham gia bắt buộc và sản phẩm có thể chưa bán.
+Khóa của dòng là cặp mã đơn và số dòng.
+Có hai FK và giữ đơn giá tại dòng, không ép duy nhất cặp đơn và sản phẩm.
+
+##eer-campus|special|Tài khoản kiêm nhiều vai|Vẽ EERD|2B:27|3A:74|a7:5
+--
+Một hệ thống trường học lưu USER theo username, họ và tên. Có STUDENT mang mã sinh viên duy nhất và LECTURER mang mã cán bộ duy nhất. Giảng viên cũng có thể đi học. Hệ thống cho phép các tài khoản quản trị không thuộc hai nhóm trên. Vẽ EERD và ánh xạ theo 8A. Nếu chỉ dùng một bảng, cần phân loại thế nào?
+--
+Từ USER đến vòng tròn o dùng đường đơn, vì có người thuộc cả hai lớp và có người không thuộc lớp con nào. Hai lớp con kế thừa username.
+USERS(username PK, ho, ten)
+STUDENT(username PK và FK → USERS, mssv UNIQUE NOT NULL)
+LECTURER(username PK và FK → USERS, macb UNIQUE NOT NULL)
+Với một bảng dùng 8D, hai cờ isStudent và isLecturer độc lập. Cả hai cùng sai hoặc cùng đúng đều có nghĩa. Kiểm tra cờ tương ứng với sự có mặt của mã vai trò.
+--
+Xác định overlapping và giải thích qua vai kép.
+Xác định partial từ tài khoản ngoài hai vai.
+Ba bảng theo 8A với PK/FK kế thừa và ràng buộc duy nhất cho từng mã.
+Giải thích cách dùng nhiều cờ theo 8D.
+
+##trap-studio|traps|Sửa đường liên kết bị đứt|Vẽ ERD|2A:79|3A:52|a7:19
+--
+Một xưởng có nhiều họa sĩ. Mỗi họa sĩ chỉ thuộc một xưởng. Mỗi sản phẩm phải thuộc đúng một xưởng, có thể chưa có họa sĩ và khi có thì được nhiều họa sĩ cùng xưởng thiết kế. Mô hình hiện tại chỉ có Xưởng → Họa sĩ → Sản phẩm. Nêu một phản ví dụ, sửa mô hình và ghi lược đồ quan hệ.
+--
+Sản phẩm P đã được xưởng X tiếp nhận nhưng chưa phân công họa sĩ. Đi qua họa sĩ sẽ không tìm thấy X của P. Đây là chasm trap.
+Thêm liên kết Xưởng 1:N Sản phẩm, phía sản phẩm tham gia toàn phần. Giữ liên kết M:N giữa họa sĩ và sản phẩm.
+XUONG(Xid PK), HOA_SI(Hid PK, Xid FK NOT NULL), SAN_PHAM(Pid PK, Xid FK NOT NULL), THIET_KE(Hid FK, Pid FK, PK(Hid,Pid)).
+Kiểm tra hai Xid khi phân công, chẳng hạn dùng hai FK ghép cùng Xid đến hai cặp UNIQUE (Hid,Xid), (Pid,Xid) ở bảng gốc.
+--
+Nêu đúng trường hợp chưa có họa sĩ và nhận diện chasm trap.
+Thêm liên kết trực tiếp bắt buộc về đúng một xưởng.
+Ánh xạ đủ bảng, khóa và liên kết M:N.
+Nêu biện pháp bảo đảm họa sĩ cùng xưởng với sản phẩm.
+
+##map-hospital|bridge|Ánh xạ bệnh viện từ Lab 2|Đọc hình|lab:1|3A:63|3A:57|@lab2
+--
+Chuyển sơ đồ bài 2 sang bảng. Ghi PK, FK và xử lý Specialty, Treatments. Giả sử cùng một cặp bác sĩ và bệnh nhân có thể phát sinh nhiều lần điều trị, mỗi lần khác nhau bởi cặp Date và Time. Cần biểu diễn cả quan hệ TREATs khi chưa có lần điều trị chi tiết.
+--
+PHYSICIAN(Number PK, Name, Age)
+SPECIALTY(Number FK → PHYSICIAN, Specialty, PK(Number, Specialty))
+PATIENT(ID PK, Name, Start_date, AdmittingNo NOT NULL FK → PHYSICIAN)
+TREATS(Number FK → PHYSICIAN, ID FK → PATIENT, PK(Number, ID))
+TREATMENT(Number, ID, Date, Time), PK(Number, ID, Date, Time), FK(Number, ID) → TREATS.
+Mỗi bệnh nhân phải có liên kết TREATS theo đường đôi. Riêng FK từ TREATS sang PATIENT chưa bảo đảm chiều này, cần kiểm tra nghiệp vụ bổ sung.
+--
+Tách bảng chuyên khoa với PK ghép.
+Đặt FK bắt buộc của ADMITS ở PATIENT.
+Giữ bảng nối TREATS cho cặp bác sĩ và bệnh nhân.
+Tách TREATMENT với PK đủ bốn thành phần và FK ghép về TREATS.
+
+##map-air|mapping|Lần theo chuỗi thực thể yếu|Đọc hình|lab:4|3A:43|book:321|@lab7
+--
+Từ hình bài 7, chỉ xét FLIGHT, FLIGHT_LEG, LEG_INSTANCE và SEAT. Cho lược đồ các bảng với khóa, đặt hai mã sân bay dự kiến ở đúng bảng, ghi nơi lưu Customer_name và Phone. Giả sử mỗi ghế thuộc đúng một lần bay cụ thể.
+--
+FLIGHT(Number PK, Airline, Weekdays).
+FLIGHT_LEG(Number, Leg_no, DepAirport, ArrAirport, Scheduled_dep_time, Scheduled_arr_time), PK(Number, Leg_no), FK Number → FLIGHT, hai mã sân bay là hai FK tới AIRPORT.
+LEG_INSTANCE(Number, Leg_no, Date, No_of_avail_seats, …), PK(Number, Leg_no, Date), FK(Number, Leg_no) → FLIGHT_LEG.
+SEAT(Number, Leg_no, Date, Seat_no, Customer_name, Phone), PK(Number, Leg_no, Date, Seat_no), FK(Number, Leg_no, Date) → LEG_INSTANCE. Hai thuộc tính của RESERVATION đi cùng ghế theo ánh xạ liên kết định danh 1:N ở phạm vi đề.
+--
+Ghi khóa chuyến và chặng cùng hai vai sân bay.
+Khóa lần bay gồm đầy đủ khóa chặng và Date.
+Khóa ghế gồm bốn thuộc tính, FK ghép về lần bay.
+Đặt đúng thuộc tính đặt chỗ và không nhầm giờ dự kiến với giờ thực tế.
+
+##map-org|map-eer|Phân tích một EERD phức hợp|Đọc hình|lab:7|2B:28|3A:74|@lab10
+--
+Ở bài 10, tập trung vào PROFILE với hai lớp ADMIN, EMPLOYEE và EVENT với ba lớp ABSENCE, INTERVIEW, MEETING_TASK. Đọc ký hiệu ở từng nhóm, nêu cách lưu theo 8A và điều kiện cần kiểm tra thêm. Không cần ánh xạ phần còn lại.
+--
+Vòng tròn d dưới PROFILE và đường đơn biểu diễn rời nhau, bộ phận. Một hồ sơ không được mang đồng thời hai vai. Giữ PROFILE(Id PK, …), ADMIN(Id PK và FK → PROFILE, …), EMPLOYEE(Id PK và FK → PROFILE, …).
+EVENT dùng d và đường đôi, nên mỗi sự kiện thuộc đúng một trong ba lớp con. Giữ EVENT(EventID PK, …) và ba bảng ABSENCE, INTERVIEW, MEETING_TASK, mỗi bảng dùng EventID làm PK đồng thời là FK tới EVENT. FK đơn thuần chưa bảo đảm loại trừ và bao phủ. Cần kiểm tra không có Id ở cả hai bảng vai và mỗi EventID ở đúng một bảng con.
+--
+Đọc đúng PROFILE rời nhau và bộ phận.
+Ánh xạ đủ ba bảng, khóa các bảng con đồng thời là FK.
+Nhận diện EVENT rời nhau và toàn phần.
+Ánh xạ EVENT và nêu điều kiện không được suy ra chỉ từ FK.
+
+##ra-dept|algebra|Kết, lọc và loại người chưa đạt|Đại số quan hệ|3B:38|b83:1|book:296
+--
+Cho NV(Eid, Ten, Did, Luong), PB(Did, TenPB), PC(Eid, Pid, Gio). Viết biểu thức đại số quan hệ lấy mã và tên nhân viên phòng Research có lương trên 10.000 và tham gia ít nhất một dự án trên 10 giờ. Nêu lý do không chỉ chiếu Ten.
+--
+A ← σ TenPB='Research' (PB)
+B ← σ Luong>10000 (NV)
+C ← σ Gio>10 (PC)
+Kết quả ← π Eid,Ten ((B ⋈ A) ⋈ C)
+Hai kết tự nhiên dùng Did rồi Eid. Điều kiện số giờ áp dụng từng dòng PC. Giữ Eid để hai người trùng tên không bị gộp khi chiếu. Nếu yêu cầu tổng giờ trên nhiều dự án thì phải gom nhóm.
+--
+Lọc đúng tên phòng và ngưỡng lương.
+Lọc từng phân công trên 10 giờ.
+Kết đúng các cột Did và Eid.
+Chiếu Eid, Ten và giải thích được việc loại trùng.
+
+##ra-all|join|Biến đổi phép chia thành hiệu|Đại số quan hệ|3B:53|b70:1|book:287
+--
+SV(Sid, Ten), CAN(Mid), HOC(Sid, Mid). Viết biểu thức chỉ dùng chiếu, tích Descartes và hiệu để lấy mã sinh viên học đủ mọi môn cần học. Phải xét cả sinh viên chưa có HOC khi CAN rỗng. So sánh với HOC ÷ CAN.
+--
+U ← π Sid (SV)
+Missing ← (U × CAN) − HOC
+Kết quả ← U − π Sid (Missing)
+Nếu CAN rỗng, tích rỗng và mọi sinh viên đều được chọn. HOC ÷ CAN có miền ứng viên π Sid(HOC), nên khi CAN rỗng sẽ bỏ sinh viên chưa từng học môn nào.
+--
+Lấy miền ứng viên từ SV.
+Tạo đủ cặp bắt buộc rồi trừ cặp đã có.
+Loại đúng các sinh viên có ít nhất một cặp còn thiếu.
+Giải thích trường hợp rỗng và sự khác biệt với phép chia trên HOC.

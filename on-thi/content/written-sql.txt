@@ -1,0 +1,163 @@
+##sql-rewrite|subquery|Truy vấn tương quan và lỗi NULL|SQL|4A:53|4A:63|a7:20
+--
+Cho Employee(ID, Name) với ID là khóa chính, Assignment(EID, PID) trong đó EID có thể NULL. Một bạn tìm nhân viên chưa có phân công bằng SELECT ID FROM Employee WHERE ID NOT IN (SELECT EID FROM Assignment). Hãy dựng phản ví dụ và viết lại bằng NOT EXISTS.
+--
+Cho Employee có hai ID là 1, 2. Assignment có EID là 1 và NULL. ID 2 cho (2 <> 1 AND 2 <> NULL) = UNKNOWN, nên bị loại sai.
+SELECT e.ID
+FROM Employee e
+WHERE NOT EXISTS (
+  SELECT 1 FROM Assignment a WHERE a.EID = e.ID
+);
+Lời giải trả ID 2. Cũng có thể loại NULL trong truy vấn con của NOT IN vì ID ngoài là khóa chính.
+--
+Có ví dụ chứa NULL bên trong và một ID ngoài chưa khớp.
+Giải thích được UNKNOWN bị loại trong WHERE.
+Dùng NOT EXISTS có tương quan khóa chính với EID.
+Kết quả vẫn đúng khi Assignment rỗng hoặc có nhiều dòng cho một nhân viên.
+
+##sql-group|group|Đếm đủ cả phòng không có dự án|SQL|4A:69|4A:80|b41:1
+--
+Dept(Did, Name), Emp(Eid, Did), Work(Eid, Pid, Hours). Viết truy vấn trả mã phòng và số nhân viên khác nhau có ít nhất một dự án trên 15 giờ. Hiện cả phòng có số lượng 0. Sắp giảm theo số lượng, phá hòa theo mã phòng tăng dần.
+--
+SELECT d.Did, COUNT(DISTINCT w.Eid) AS SoNV
+FROM Dept d
+LEFT JOIN Emp e ON e.Did = d.Did
+LEFT JOIN Work w ON w.Eid = e.Eid AND w.Hours > 15
+GROUP BY d.Did
+ORDER BY SoNV DESC, d.Did ASC;
+Hai kết ngoài giữ đủ các phòng. Điều kiện giờ nằm trong ON. Đếm mã từ Work để không tính người không có dòng thỏa và DISTINCT ngăn đếm trùng.
+--
+Giữ toàn bộ phòng kể cả khi không có nhân viên.
+Điều kiện Hours > 15 không làm mất dòng đệm.
+Đếm nhân viên khác nhau có dòng thỏa, không đếm số dự án.
+Nhóm và sắp đúng hai tiêu chí.
+
+##sql-division|subquery|Nhân viên làm mọi dự án của phòng|SQL|4A:64|3B:53|a7:14
+--
+Emp(Eid, Name), Project(Pid, Did), Work(Eid, Pid). Viết SQL trả Eid, Name của người làm tất cả dự án thuộc phòng 5. Nếu phòng 5 không có dự án thì phải trả về tập rỗng. Cho biết vì sao cần thêm điều kiện ngoài phép chia.
+--
+SELECT e.Eid, e.Name
+FROM Emp e
+WHERE EXISTS (SELECT 1 FROM Project WHERE Did = 5)
+AND NOT EXISTS (
+  SELECT 1 FROM Project p
+  WHERE p.Did = 5 AND NOT EXISTS (
+    SELECT 1 FROM Work w
+    WHERE w.Eid = e.Eid AND w.Pid = p.Pid
+  )
+);
+Hai lần phủ định tìm người không thiếu dự án nào. Nếu tập yêu cầu rỗng thì điều này đúng với mọi nhân viên. EXISTS đầu tiên loại trường hợp đó theo đề.
+--
+Chọn đúng tập dự án của phòng 5.
+Kiểm tra phân công theo cả Eid lẫn Pid.
+Biểu diễn đúng lượng từ mọi, cho phép có dự án ngoài phòng 5.
+Xử lý rõ trường hợp phòng không có dự án.
+
+##sql-table|ddl|Định nghĩa bảng đăng ký|SQL|4A:17|4A:24|a23:1
+--
+Đã có Student(Sid INT PK) và Section(Cid INT PK). Viết DDL tạo Enrollment có khóa ghép Sid, Cid. Mark là điểm một chữ số thập phân, được phép chưa có, nếu có thì thuộc [0,10]. Khi xóa lớp thì xóa đăng ký liên quan. Không cho phép xóa sinh viên còn đăng ký.
+--
+CREATE TABLE Enrollment (
+  Sid INT NOT NULL,
+  Cid INT NOT NULL,
+  Mark DECIMAL(3,1) NULL,
+  PRIMARY KEY (Sid, Cid),
+  FOREIGN KEY (Sid) REFERENCES Student(Sid) ON DELETE NO ACTION,
+  FOREIGN KEY (Cid) REFERENCES Section(Cid) ON DELETE CASCADE,
+  CHECK (Mark IS NULL OR Mark BETWEEN 0 AND 10)
+);
+NO ACTION thường là mặc định. Chỉ dùng CASCADE ở phía lớp. DECIMAL(3,1) biểu diễn được 10.0.
+--
+Cặp Sid, Cid là PK, không đặt UNIQUE riêng cho từng cột.
+Khóa ngoại đến Student không cho xóa khi còn tham chiếu.
+Khóa ngoại đến Section có ON DELETE CASCADE.
+Kiểu điểm có một số lẻ, cho phép NULL và kiểm tra cả hai cận.
+
+##ts-function|procedures|Hàm kiểm tra nhân viên làm dự án khác phòng|T-SQL|4B:20|a7:20|book:366
+--
+Trên SQL Server, cho Emp(Eid int, Did int), Project(Pid int, Did int), Work(Eid int, Pid int). Các mã phòng không NULL. Viết hàm vô hướng dbo.KhacPhong nhận @eid, trả bit 1 nếu người đó làm ít nhất một dự án do phòng khác quản lý, ngược lại trả 0. Viết câu gọi hàm với mã 12.
+--
+CREATE FUNCTION dbo.KhacPhong(@eid int)
+RETURNS bit
+AS
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM Emp e
+    JOIN Work w ON w.Eid = e.Eid
+    JOIN Project p ON p.Pid = w.Pid
+    WHERE e.Eid = @eid AND p.Did <> e.Did
+  ) RETURN 1;
+  RETURN 0;
+END;
+GO
+SELECT dbo.KhacPhong(12);
+EXISTS dừng ở ý nghĩa có ít nhất một dòng. Mã không tồn tại cũng trả 0.
+--
+Khai báo hàm scalar đúng tham số và RETURNS bit.
+Kết đủ ba bảng và tương quan đúng nhân viên.
+So sánh đúng hai mã phòng, trả 1 nếu tồn tại.
+Trả 0 trong các trường hợp còn lại và gọi đúng hàm.
+
+##ts-proc|procedures|Thủ tục trả kết quả bằng OUTPUT|T-SQL|4B:16|b76:1
+--
+Bảng Emp(Eid int PK, Dept int, Salary decimal(12,2)). Viết thủ tục dbo.DemNV nhận @dept và @min, trả số nhân viên của phòng có lương từ ngưỡng đó qua @n OUTPUT. Viết đoạn gọi với phòng 2 và ngưỡng 1000, cho biết kết quả khi không ai đạt.
+--
+CREATE PROCEDURE dbo.DemNV
+  @dept int, @min decimal(12,2), @n int OUTPUT
+AS
+BEGIN
+  SET NOCOUNT ON;
+  SELECT @n = COUNT(*) FROM Emp
+  WHERE Dept = @dept AND Salary >= @min;
+END;
+GO
+DECLARE @k int;
+EXEC dbo.DemNV 2, 1000, @k OUTPUT;
+SELECT @k;
+COUNT(*) không GROUP BY cho 0 khi không có dòng thỏa.
+--
+Định nghĩa thủ tục có hai tham số vào và một OUTPUT.
+Lọc theo phòng và dùng >= cho ngưỡng lương.
+Gán đúng COUNT vào biến, kết quả rỗng là 0.
+Viết lệnh EXEC có OUTPUT và đọc biến sau lời gọi.
+
+##ts-trigger|trigger|Ghi lịch sử lương cho nhiều dòng|T-SQL|4B:29|4B:30|b89:1
+--
+SQL Server có Emp(Eid int PK, Salary decimal(12,2) NOT NULL) và SalaryLog(Eid, OldSalary, NewSalary, ChangedAt). Eid bất biến. Viết AFTER UPDATE trigger ghi một dòng cho mỗi nhân viên thực sự đổi lương, kể cả khi câu UPDATE tác động nhiều người. Giải thích cách xử lý cập nhật cùng giá trị.
+--
+CREATE TRIGGER dbo.LogSalary ON dbo.Emp
+AFTER UPDATE
+AS
+BEGIN
+  SET NOCOUNT ON;
+  INSERT INTO dbo.SalaryLog(Eid, OldSalary, NewSalary, ChangedAt)
+  SELECT i.Eid, d.Salary, i.Salary, SYSDATETIME()
+  FROM inserted i JOIN deleted d ON d.Eid = i.Eid
+  WHERE i.Salary <> d.Salary;
+END;
+Giá trị cũ lấy từ deleted và mới từ inserted. Câu lệnh theo tập ghi mọi thay đổi. Bộ lọc bỏ các dòng được gán lại cùng lương.
+--
+Khai báo đúng sự kiện AFTER UPDATE trên Emp.
+Ghép inserted với deleted theo khóa bất biến.
+Phân biệt lương cũ và mới, lọc các dòng không đổi.
+INSERT SELECT theo tập và có thời điểm ghi.
+
+##ts-limit|trigger|Kiểm tra cả đợt thêm hoặc sửa|T-SQL|4B:27|4B:47|b89:1
+--
+SQL Server lưu DK(Sid,Cid,Mark) với Mark có thể NULL. Bài yêu cầu minh họa trigger từ chối toàn bộ câu INSERT hoặc UPDATE nếu có ít nhất một điểm nằm ngoài [0,10]. Viết trigger và nêu phương án đơn giản hơn khi chỉ kiểm tra điều kiện trên từng dòng.
+--
+CREATE TRIGGER dbo.CheckMark ON dbo.DK
+AFTER INSERT, UPDATE AS
+BEGIN
+  SET NOCOUNT ON;
+  IF EXISTS (SELECT 1 FROM inserted WHERE Mark < 0 OR Mark > 10)
+  BEGIN
+    THROW 50001, N'Điểm không hợp lệ', 1;
+  END;
+END;
+Trong trigger SQL Server, XACT_ABORT mặc định bật và THROW làm lỗi thao tác này. Điểm NULL không thỏa điều kiện vi phạm. Với điều kiện từng dòng, CHECK (Mark IS NULL OR Mark BETWEEN 0 AND 10) rõ và gọn hơn.
+--
+Bắt cả INSERT lẫn UPDATE.
+Kiểm tra inserted theo tập với OR giữa hai trường hợp vi phạm.
+Loại cả thao tác lỗi, không loại nhầm NULL và hai giá trị biên.
+Đề xuất đúng CHECK khi không có điều kiện liên bảng.

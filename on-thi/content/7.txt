@@ -1,0 +1,60 @@
+#cia|Mục tiêu bảo mật và trách nhiệm DBA|7:10|1153|a64:1
++Bộ ba CIA|Confidentiality bảo đảm chỉ bên có quyền đọc được dữ liệu. Integrity bảo vệ tính đúng đắn trước sửa đổi trái phép. Availability bảo đảm người được phép có thể sử dụng dịch vụ khi cần.
++Xác thực và phân quyền|Authentication xác minh danh tính. Authorization xác định tài khoản đã được phép làm gì trên đối tượng nào.
++Nhật ký kiểm toán|Audit trail hỗ trợ truy vết ai đã làm gì và khi nào. Cần phân biệt kiểm toán với sao lưu và phục hồi.
+=Hệ thống điểm gặp ba sự cố. Sinh viên thấy lương giảng viên, điểm bị sửa trái phép, cổng ngừng hoạt động.|Theo thứ tự là vi phạm tính bí mật, tính toàn vẹn và tính sẵn sàng. Một sự cố phức tạp có thể đồng thời liên quan nhiều mục tiêu.
+!Biết đúng danh tính người dùng không đồng nghĩa người đó được đọc mọi bảng.
+10|Một người được phép xem bảng điểm nhưng không thể mở do máy chủ ngừng hoạt động. Thuộc tính bị ảnh hưởng trực tiếp?|Availability|Confidentiality|Tính tối thiểu của khóa|Tính nguyên tử của cột|Tính sẵn sàng xét việc truy cập hợp lệ có được đáp ứng đúng lúc hay không.
+10|Một tài khoản không có quyền sửa điểm nhưng giá trị điểm bị đổi trái phép. Mục tiêu nào bị vi phạm trực tiếp?|Integrity|Availability|Scalability|Velocity|Tính toàn vẹn bảo vệ dữ liệu khỏi sửa đổi không được phép.
+18|Sau khi xác thực tài khoản, DBMS kiểm tra quyền đọc một view. Đây là bước nào?|Authorization|Authentication|Normalization|Aggregation|Phân quyền quyết định có được thực hiện hành động trên đối tượng đó hay không.
+20|Cần biết tài khoản nào đã thay đổi một hàng lúc 15 giờ hôm qua. Nguồn nào phù hợp nhất khi đã bật ghi nhận?|Nhật ký kiểm toán|Định nghĩa kiểu dữ liệu|Bộ chỉ mục trên họ tên|ERD ban đầu|Audit trail lưu hoạt động để đối chiếu theo thời gian và tài khoản.
+
+#dac|DAC, GRANT, REVOKE và vai trò|7:22|1160|a87:6
++Kiểm soát tùy quyền (DAC)|Quyền gắn với chủ thể, đối tượng và thao tác. GRANT cấp quyền, REVOKE thu hồi. Có thể cấp SELECT trên view chỉ chứa một số cột hoặc dòng.
++Lan truyền quyền|WITH GRANT OPTION cho phép cấp tiếp quyền đó. Khi thu hồi theo CASCADE, xét đường cấp còn hợp lệ từ chủ. Nhiều đường độc lập có thể duy trì quyền.
++RBAC|Quyền được nhóm vào vai trò và người dùng nhận vai trò phù hợp công việc. Điều này giúp quản lý đồng nhất khi nhiều người làm cùng nhiệm vụ.
+=Chủ O cấp SELECT kèm quyền cấp tiếp cho A. A cấp SELECT cho B. O cũng cấp độc lập SELECT cho B. Nếu O thu hồi nhánh qua A theo CASCADE thì sao?|B mất đường cấp từ A nhưng vẫn đọc được nhờ quyền trực tiếp từ O. Muốn kết luận mất quyền phải kiểm tra mọi đường cấp còn hiệu lực.
+!WITH GRANT OPTION áp dụng cho quyền được nêu, không biến người nhận thành chủ sở hữu hoặc quản trị viên.
+25|Quyền nào cho phép dùng cột được tham chiếu để khai báo khóa ngoại theo mô hình quyền trong slide?|REFERENCES|SELECT|UPDATE|DELETE|REFERENCES cho phép thiết lập ràng buộc tham chiếu tới quan hệ hoặc cột đã xác định.
+30|Nhân viên chỉ cần xem mã và tên, không cần biết lương. Thiết kế quyền nào sát nhu cầu nhất?|Tạo view hai cột, chỉ cấp SELECT trên view và không cấp quyền bảng gốc|Cấp mọi quyền trên bảng gốc|Cấp UPDATE lương|Cấp cả quyền ủy quyền từ đầu|View giới hạn phần dữ liệu hiển thị nếu người dùng không có đường truy cập rộng hơn.
+32|A muốn cho B đọc R và được cấp tiếp chính quyền đọc cho C. Mệnh đề bổ sung là gì?|WITH GRANT OPTION|WITH CHECK OPTION|ON DELETE CASCADE|GROUP BY|GRANT OPTION cho phép lan truyền quyền đã nhận.
+31* @grant|Theo hình, O thu hồi quyền SELECT từ A theo CASCADE. B còn đọc R không?|Có, nhờ đường trực tiếp từ O|Không, mọi đường đều mất|Chỉ còn quyền UPDATE|B trở thành chủ R|Đường O → B không phụ thuộc quyền của A nên vẫn còn. Nhánh A → B bị mất căn cứ.
+32* @grant|C chỉ nhận SELECT từ A. Nếu O thu hồi toàn bộ quyền của A trên R theo CASCADE thì C thế nào?|Mất SELECT trên R|Vẫn có quyền qua B|Tự nhận GRANT OPTION|Tự trở thành DBA|Theo sơ đồ không còn đường hợp lệ nào đưa SELECT từ chủ tới C.
+63|Có 300 trợ giảng cùng cần đọc danh sách lớp. Cơ chế nào giúp quản lý một bộ quyền chung?|Gán quyền cho vai trò trợ giảng rồi gán người vào vai trò|Tạo một bản sao CSDL cho từng người|Dùng chung một tài khoản cá nhân|Tạo 300 khóa chính|RBAC tách quyền của công việc khỏi từng người thực hiện.
+31|Từ khóa nào dùng để thu hồi một đặc quyền SQL đã cấp?|REVOKE|ROLLBACK|RESTRICT TABLE|DROP USER bắt buộc|REVOKE nhắm vào quyền đã cấp. ROLLBACK hoàn tác giao dịch.
+
+#mac|MAC và mô hình Bell–LaPadula|7:47|1165|a7:18
++Thứ tự nhãn|Với chuỗi mức trong slide, TS ≥ S ≥ C ≥ U. MAC dựa trên nhãn chủ thể và đối tượng chứ không chỉ sự cho phép tùy ý của người sở hữu.
++Không đọc lên|Simple security cho phép đọc nếu mức chủ thể ≥ mức đối tượng. Chủ thể mức C có thể đọc C và U.
++Không ghi xuống|Theo quy tắc sao trong slide, chủ thể chỉ được ghi nếu mức của mình ≤ mức đích. Mục tiêu là giữ bí mật, tránh luồng thông tin từ cao xuống thấp.
+=Chủ thể S có thể đọc và ghi các đối tượng U, C, S, TS thế nào theo hai luật này?|Đọc được U, C, S. Ghi được S, TS. Nếu yêu cầu vừa đọc vừa ghi trên cùng đối tượng, chỉ S thỏa cả hai. Còn phải kiểm tra các quyền khác nếu đề cho.
+!Đây là mô hình bảo mật bí mật với quy tắc trong môn. Đừng đảo dấu giữa đọc và ghi.
+48|Trong Bell–LaPadula, chủ thể C bị cấm đọc đối tượng nào?|S|U|C|Mọi mức thấp hơn C|Đọc yêu cầu mức chủ thể ít nhất bằng mức đối tượng. S cao hơn C.
+48|Với thứ tự TS > S > C > U, chủ thể S được phép ghi vào các mức nào theo quy tắc sao?|S và TS|S, C và U|Chỉ U|C và S|Không ghi xuống mức thấp hơn chủ thể. S và TS thỏa.
+48*|Chỉ xét hai quy tắc Bell–LaPadula, có bao nhiêu mức đối tượng mà chủ thể C có thể vừa đọc vừa ghi?|1|Hai điều kiện trái chiều đồng thời buộc mức chủ thể bằng mức đối tượng.
+49*|Một tài liệu mức S được đọc bởi chủ thể S. Vì sao mô hình cấm chủ thể đó ghi kết quả xuống U?|Ngăn truyền thông tin bí mật xuống mức thấp|Để giảm số khóa ngoại|Vì S không được đọc S|Vì U không chứa được chuỗi|Quy tắc sao ngăn luồng từ nguồn nhạy cảm qua chủ thể tới đích ít nhạy cảm hơn.
+42|Vì sao chỉ có DAC có thể chưa ngăn được dòng dữ liệu từ nơi nhạy cảm sang nơi công khai?|Người có quyền đọc nguồn và ghi đích có thể chuyển thông tin giữa chúng|DAC luôn cấm sao chép|Mọi bảng cùng một nhãn|DAC không có quyền SELECT|Quyền trên từng đối tượng không mặc nhiên kiểm soát luồng giữa các đối tượng.
+
+#multisec|Quan hệ đa mức và suy diễn thông tin|7:52|1167|a94:26
++Nhãn bộ (TC)|Trong chuỗi nhãn tuyến tính, nhãn của cả bộ là mức cao nhất trong các nhãn thuộc tính. Mỗi mức người dùng có thể quan sát dữ liệu khác nhau.
++Khóa biểu kiến|Các thành phần của apparent key không được NULL, có cùng nhãn trong một bộ. Thuộc tính khác không được có nhãn thấp hơn khóa. Polyinstantiation cho phép cùng khóa biểu kiến có nhiều thể hiện phân biệt theo mức.
++Suy diễn thống kê|Hai tổng chỉ khác một cá thể có thể làm lộ giá trị của cá thể ấy. Cần xét cả sự kết hợp các truy vấn hợp lệ khi thiết kế báo cáo.
+%7:53
+=Nhóm 10 người có tổng lương 170. Tổng của đúng 9 người còn lại là 150. Điều gì bị lộ?|Hiệu 170 − 150 = 20 tiết lộ lương người thứ mười. Chỉ cấm xem từng dòng chưa đủ nếu các báo cáo cho phép lấy hiệu như vậy.
+!Nhãn của cả bộ khác với khóa biểu kiến. Khi làm bài, đánh dấu nhãn ở từng cột trước khi kết luận điều gì được thấy.
+52|Nhãn các thuộc tính một bộ lần lượt là U, C, S, C. Với TS > S > C > U thì TC nào đúng?|S|C|U|TS|TC lấy mức cao nhất xuất hiện trong bộ, ở đây là S.
+57*|Khóa biểu kiến ghép có hai thành phần lần lượt gắn nhãn C và S trong cùng bộ. Quy tắc nào bị vi phạm?|Các thành phần khóa phải cùng nhãn|Mọi nhãn phải bằng TS|Thuộc tính thường phải thấp hơn khóa|Bộ phải có đúng hai cột|Khóa biểu kiến cần được thấy trọn vẹn. Các thành phần của nó phải có cùng mức phân loại.
+57*|Khóa biểu kiến gắn nhãn C. Nhãn nào của thuộc tính thường trong cùng bộ vi phạm điều kiện toàn vẹn đa mức?|U|C|S|TS|Mức thuộc tính thường phải ít nhất bằng mức của khóa. U thấp hơn C.
+58|Nhiều bộ có cùng apparent key nhưng khác phân loại bảo mật được gọi là gì?|Polyinstantiation|Normalization|Clustering|Aggregation|Mô hình đa mức có thể cho nhiều thể hiện của cùng khóa biểu kiến.
+book:1177*|Hai báo cáo tổng chỉ khác việc có một cá nhân. Tổng là 428 và 391. Giá trị cá nhân có thể suy ra là bao nhiêu?|37|428 − 391 = 37. Đây là rủi ro suy diễn từ các kết quả tổng hợp.
+
+#signature|Mã hóa, chữ ký số và chứng thư|7:67|1180|a64:1
++Đối xứng và bất đối xứng|Mã hóa đối xứng dựa vào bí mật chung. Hệ bất đối xứng dùng cặp khóa công khai và riêng có vai trò bổ sung.
++Chữ ký số|Người gửi ký bằng khóa riêng. Người nhận xác minh bằng khóa công khai tương ứng. Chữ ký hỗ trợ kiểm tra nguồn gốc và tính toàn vẹn của thông điệp.
++Chứng thư|Chứng thư gắn thông tin danh tính với khóa công khai, có chữ ký của bên cấp và thời hạn hiệu lực.
+=An gửi Bình một thông báo công khai đã ký. Bình dùng khóa nào để kiểm tra chữ ký của An?|Dùng khóa công khai đã được xác thực của An. Nếu còn yêu cầu giữ bí mật nội dung, cần thêm cơ chế mã hóa phù hợp.
+!Chữ ký trên thông điệp rõ không tự làm nội dung trở nên bí mật.
+73|Trong ví dụ mã hóa khóa công khai để chỉ Bình đọc được, khóa nào của Bình dùng ở phía gửi để mã hóa?|Khóa công khai của Bình|Khóa riêng của Bình do mọi người chia sẻ|Khóa công khai của người gửi|Khóa riêng của tổ chức cấp chứng thư|Người gửi dùng khóa công khai của người nhận trong mô hình mã hóa hai khóa của bài học.
+77|Muốn kiểm tra chữ ký do An tạo, Bình sử dụng gì?|Khóa công khai xác thực của An|Khóa riêng của Bình|Khóa riêng của An do An gửi kèm|Mã số sinh viên của An|Khóa xác minh tương ứng với khóa ký của An.
+79|Mục đích cốt lõi của chứng thư số là gì?|Gắn một danh tính với khóa công khai|Lưu toàn bộ khóa riêng của mọi người|Tạo chỉ mục thưa|Tự phân rã lược đồ|Bên cấp xác nhận liên kết giữa định danh và khóa công khai qua chữ ký trên chứng thư.
+77|Một tài liệu văn bản rõ chỉ được ký số, chưa mã hóa. Điều gì chưa được bảo đảm bởi riêng việc ký?|Bí mật nội dung|Có thể kiểm tra chữ ký|Có thể phát hiện sửa đổi thông điệp đã ký|Có thể kiểm tra nguồn gốc với khóa tin cậy|Người có bản rõ vẫn đọc được. Chữ ký giúp xác minh nguồn gốc và toàn vẹn.

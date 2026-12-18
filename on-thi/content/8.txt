@@ -1,0 +1,47 @@
+#big|Bốn đặc trưng của Big Data|8:4|945|a7:12
++Volume và Velocity|Volume nói về dung lượng. Velocity nói về tốc độ phát sinh, tiếp nhận và xử lý. Một hệ có thể cần phản ứng tức thời dù dung lượng lưu ngắn hạn không lớn.
++Variety và Veracity|Variety chỉ sự đa dạng loại dữ liệu và nguồn. Veracity xét độ tin cậy, chất lượng và mức phù hợp của dữ liệu với mục đích sử dụng.
++Đánh giá theo nhu cầu|Đọc hạn chế thực tế cần xử lý trước khi chọn công nghệ. Khối lượng, độ trễ, kiểu truy vấn và yêu cầu nhất quán có thể dẫn đến các quyết định khác nhau.
+=Hệ thống nhận video, văn bản và tọa độ với 50.000 sự kiện mỗi giây, nhiều cảm biến báo sai.|Nhiều định dạng là Variety. Tốc độ đến là Velocity. Dữ liệu sai làm giảm Veracity. Tổng số terabyte lưu tích lũy mới định lượng Volume.
+!Slide 8 trang 5 nêu bốn V. Khi đề dùng một bộ thuật ngữ khác, đọc đúng định nghĩa trong đề.
+5|Hệ thống phải lưu thêm 7 petabyte lịch sử mỗi năm. Đặc trưng về kích thước là gì?|Volume|Variety|Veracity|Velocity|Đơn vị dung lượng phản ánh lượng dữ liệu tích lũy.
+5 a7:12|Dữ liệu gồm bản ghi quan hệ, âm thanh và ảnh. Đặc trưng được nhấn mạnh là gì?|Variety|Volume|Velocity|Veracity|Có nhiều kiểu biểu diễn và nhiều nguồn khác nhau.
+5|Nguồn cảm biến thường gửi sai tọa độ. V nào liên quan trực tiếp?|Veracity|Velocity|Variety|Volume|Câu hỏi nhấn mạnh độ tin cậy của nguồn và chất lượng dữ liệu.
+5|Muốn tiếp nhận hàng trăm nghìn sự kiện mỗi giây và cảnh báo ngay. Yêu cầu chính thuộc đặc trưng nào?|Velocity|Volume|Veracity|Variety|Tốc độ phát sinh, nạp và xử lý là Velocity.
+
+#nosql|Phân tán, mở rộng và tính nhất quán|8:10|915|a7:12
++NoSQL|Not only SQL là tên chung cho nhiều mô hình và giao diện truy cập. Một số hệ cho phép schema linh hoạt. Dữ liệu vẫn cần cấu trúc và quy tắc kiểm tra phù hợp.
++Replication và partitioning|Sao chép cùng dữ liệu lên nhiều nút giúp tăng khả năng phục vụ khi có lỗi. Phân mảnh chia các phần dữ liệu và công việc giữa các nút. Có thể kết hợp cả hai.
++Đánh đổi|Khi đường truyền giữa các nhóm nút bị chia cắt, duy trì nhất quán mạnh và trả lời mọi yêu cầu tại các nút còn hoạt động không phải lúc nào cũng đồng thời đạt được. Phần CAP đọc thêm ở sách mục 24.2.
+=Trang giới thiệu sản phẩm chấp nhận trễ vài giây, nhưng thao tác đặt chiếc vé cuối cùng cần tránh bán trùng.|Danh mục có thể phục vụ từ bản sao hơi cũ. Giữ chỗ cần cơ chế nhất quán phù hợp cho đơn vị vé, chẳng hạn giao dịch có kiểm soát trên nguồn có thẩm quyền.
+!NoSQL không đồng nghĩa với “không có truy vấn” hoặc “luôn nhất quán cuối cùng”. Phải xét hệ và cấu hình cụ thể.
+10|Cụm Not only SQL trong bài giảng hàm ý gì?|Có nhiều cách lưu và truy cập ngoài mô hình SQL truyền thống|Mọi hệ đều cấm mọi cú pháp giống SQL|Chỉ lưu số nguyên|Không hỗ trợ truy vấn theo khóa|NoSQL là nhóm hệ đa dạng, gồm tài liệu, khóa–giá trị, họ cột và đồ thị.
+12|Giữ ba bản sao cùng một phân vùng trên ba nút minh họa kỹ thuật nào?|Replication|Projection|Normalization|Specialization|Ba nút giữ nội dung tương ứng nhằm tăng khả năng phục vụ và chịu lỗi.
+12* a7:12|Thêm máy để chia tải và lưu các phần khác nhau của một tập dữ liệu lớn được gọi là gì?|Mở rộng ngang|Mở rộng dọc một máy|Phép chiếu|Phủ tối thiểu|Scale out thêm nút. Scale up tăng năng lực của một nút hiện có.
+13|Schema linh hoạt trong hệ tài liệu cho phép điều gì?|Các tài liệu trong một tập có thể có trường tùy chọn khác nhau|Dữ liệu không bao giờ cần kiểm tra|Không thể có định danh|Không được thêm trường mới|Không buộc mọi tài liệu cùng một tập cột cố định. Ứng dụng vẫn cần hiểu cấu trúc và kiểm tra dữ liệu.
+book:919*|Theo CAP, khi phân hoạch mạng thực sự xảy ra, cặp mục tiêu nào không thể đồng thời bảo đảm trong mọi tình huống?|Nhất quán tuyến tính và tính sẵn sàng theo CAP|Toàn vẹn thực thể và miền giá trị|Mã hóa và chữ ký|Khả năng lưu chuỗi và số|Khi các nhóm nút không liên lạc, trả lời mọi yêu cầu có thể buộc một nhóm quan sát trạng thái chưa cập nhật. Đây là phần đọc thêm trong sách.
+
+#documents|Tài liệu, khóa–giá trị và họ cột|8:14|921|a7:12
++Document|MongoDB lưu tài liệu BSON có thể chứa đối tượng con và mảng. Nhúng phù hợp dữ liệu thường đọc cùng và có kích thước giới hạn. Tham chiếu giúp tránh lặp thực thể được chia sẻ và cập nhật riêng.
++Key–value|Lấy giá trị bằng khóa trực tiếp. Ví dụ tra nội dung của một phiên theo SessionID. Không nên mặc định hệ nào cũng thuận tiện cho mọi truy vấn liên kết.
++Wide column|Dữ liệu tổ chức theo khóa hàng và các họ cột. Các hàng có thể có tập cột hiện diện khác nhau. Phù hợp dữ liệu thưa và kiểu truy cập dự đoán được theo khóa.
+%8:18
+=Mỗi đơn hàng có một nhóm nhỏ dòng hàng. Giá bán được giữ như lúc mua, giao diện luôn lấy cả đơn.|Có thể nhúng các dòng trong tài liệu đơn hàng để đọc chung và giữ ảnh chụp giá bán. Thông tin sản phẩm hiện tại được quản lý riêng nếu dùng chung cho nhiều đơn.
+!Đừng sao chép một danh mục dùng chung và thay đổi liên tục vào hàng triệu tài liệu chỉ để tránh một lần đọc.
+16|Theo slide, MongoDB lưu tài liệu ở dạng nhị phân nào?|BSON|CSV|DDL|RAID|BSON biểu diễn dữ liệu kiểu tài liệu JSON dưới dạng nhị phân.
+18 @8:18|Khi các đối tượng con được lưu bên trong tài liệu cha như hình, kỹ thuật này gọi là gì?|Embedding|Phân rã BCNF|Băm tĩnh|Phân quyền theo vai trò|Embedded subdocument chứa trực tiếp dữ liệu con trong tài liệu cha.
+19*|Một hồ sơ tác giả dùng chung cho hàng nghìn sách và cần cập nhật tập trung. Cách nào giảm số bản sao hồ sơ?|Lưu tác giả riêng, tham chiếu bằng mã|Nhúng toàn bộ tiểu sử vào mọi sách|Dùng họ làm khóa duy nhất mặc định|Chỉ lưu số sách|Tham chiếu cho phép sửa một hồ sơ dùng chung. Đổi lại có thể cần thêm bước truy xuất.
+20|Truy vấn chủ yếu là lấy một phiên từ mã phiên duy nhất. Mô hình tự nhiên nhất trong các lựa chọn?|Khóa–giá trị|Đồ thị đường đi|Kho đa chiều OLAP|Tệp ảnh tuần tự|SessionID làm khóa truy xuất trực tiếp giá trị của phiên.
+22|BigTable và các mô hình tương tự trong slide thuộc nhóm nào?|Wide column|Graph|Chỉ là cơ sở dữ liệu quan hệ|Chỉ là hệ quản lý tệp|Khóa hàng và các họ cột tổ chức dữ liệu trong mô hình này.
+
+#graph|Đồ thị và Cypher|8:24|934|a7:12
++Mô hình đồ thị|Nút biểu diễn đối tượng, cạnh biểu diễn liên hệ. Cả hai có thể có thuộc tính. Nhãn giúp nhóm các nút, kiểu quan hệ làm rõ ý nghĩa cạnh.
++Đọc Cypher|Dấu ngoặc tròn mô tả nút, ngoặc vuông mô tả quan hệ và mũi tên cho chiều. MATCH tìm mẫu, WHERE lọc, RETURN chọn kết quả.
++Chọn mô hình|Truy vấn đường đi, bạn của bạn hay chuỗi phụ thuộc thường thuận tiện với đồ thị. Dữ liệu giao dịch cần nhiều ràng buộc và phép kết chuẩn vẫn có thể phù hợp mô hình quan hệ.
+=Đọc tên các môn mà CO2013 trực tiếp yêu cầu làm tiên quyết, biết cạnh hướng từ môn đến môn tiên quyết.|MATCH (:Course {id:'CO2013'})-[:REQUIRES]->(p:Course)~RETURN p.id~Một cạnh chỉ cho tiên quyết trực tiếp. Để duyệt nhiều mức cần đường đi có độ dài phù hợp.
+!Đảo hướng cạnh có thể biến câu hỏi “môn nào là tiên quyết của A” thành “môn nào cần A”.
+24|Truy vấn trọng tâm là đường đi qua nhiều quan hệ bạn bè. Mô hình nào biểu diễn trực tiếp nút và cạnh?|Đồ thị|Khóa–giá trị thuần túy|Tệp heap không cấu trúc|Chỉ mục thưa|Đồ thị biểu diễn quan hệ và phép duyệt đường đi một cách tự nhiên.
+25|Trong mô hình đồ thị thuộc tính, thông tin ngày bắt đầu của quan hệ FOLLOWS nên gắn ở đâu?|Trên cạnh FOLLOWS|Chỉ trên nút người theo dõi|Chỉ trên nút người được theo dõi|Trên mọi nút cùng nhãn|Ngày bắt đầu gắn với lần một người theo dõi một người cụ thể, nên là thuộc tính cạnh.
+27 @graph|Với hình minh họa, MATCH (a {id:'A'})-[:HOC]->(m) RETURN m.id trả những mã nào?|X và Y|A và B|Chỉ Y|X, Y và B|Từ A có hai cạnh HOC đi tới X và Y. B cũng học Y nhưng không là đích của cạnh đi từ A.
+28* @graph|Trên đồ thị này, có bao nhiêu đường khớp mẫu (s)-[:HOC]->(m)<-[:HOC]-(t) với s khác t, xét cặp có thứ tự?|2|Chỉ Y có hai người học. Hai cách gán vai là (A,Y,B) và (B,Y,A).
+26|Trong Cypher, thao tác nào biểu diễn tạo một nút mới theo mẫu?|CREATE (n:Course {id:'C1'})|RETURN n|WHERE n.id='C1'|MATCH (n:Course)|CREATE tạo mẫu mới. MATCH tìm mẫu đã có, RETURN trả dữ liệu.
