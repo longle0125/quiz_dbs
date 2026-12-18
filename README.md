@@ -7,7 +7,7 @@ Zstudy là website tự học cục bộ cho môn **Hệ cơ sở dữ liệu (C
 ## Kho mã
 
 - Thư mục dự án local: `D:\Hcmut\HK261\Zstudy` (tách riêng khỏi `HCSDL`; `HCSDL` hiện chỉ còn `blt2/`, `btl/`, `mr/`).
-- GitHub: [`git@github.com:longle0125/quiz_qtm.git`](https://github.com/longle0125/quiz_qtm) — nhánh `main` (tên repo giữ theo yêu cầu; nội dung là Zstudy CO2013).
+- GitHub: [`git@github.com:longle0125/quiz_dbs.git`](https://github.com/longle0125/quiz_dbs) — nhánh `main` (repo đổi tên từ `quiz_qtm`; nội dung là Zstudy CO2013).
 - Bản QTM/NetStudy cũ được lưu ở nhánh `archive/qtm-2026-12-16` để tra cứu; không còn là nội dung chính.
 - Repo dùng định dạng đối tượng SHA-256 của GitHub; nên dùng Git mới (bản đã kiểm tra: 2.56) khi clone/push.
 
