@@ -61,7 +61,7 @@ screens.home=()=>{
    <div class="dash-right">
    <a class="panel learnpack-card" href="#knowledge">
     <div class="lp-top"><span class="lp-mark">${icon('sparkles',21)}</span><span class="lp-copy"><small>LearnPack · Mặc định</small><strong>Tổng hợp kiến thức</strong><span>Đọc, luyện và ôn lại ${L.length} bài trong một giao diện.</span></span><span class="lp-go">${icon('arrow-up-right',17)}</span></div>
-    <div class="lp-today" aria-label="Học tập hôm nay"><span class="${lpDone?'done':''}"><b>${lpMin}</b>/${lp.goal} phút hôm nay</span><span class="${lp.reviewDue?'hot':''}"><b>${lp.reviewDue}</b> câu đến hạn</span><span><b>${lp.streak}</b> ngày liên tiếp</span></div>
+    <div class="lp-today" aria-label="Học tập hôm nay"><span class="${lpDone?'done':''}"><b>${lpMin}/${lp.goal}</b> phút hôm nay</span><span class="${lp.reviewDue?'hot':''}"><b>${lp.reviewDue}</b> câu đến hạn</span><span><b>${lp.streak}</b> ngày liên tiếp</span></div>
     <div class="lp-bottom">${progress(pct(readCount,L.length))}<small>${readCount}/${L.length} bài đã học</small></div>
    </a>
    ${dailyPanel()}${quickPanel()}

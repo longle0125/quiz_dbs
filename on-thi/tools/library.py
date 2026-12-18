@@ -32,7 +32,7 @@ def save(key, title, group, chapters, source, info, raw):
         (DEST/'text'/(key+'.json')).write_text(json.dumps(pages,ensure_ascii=False),encoding='utf8')
 
 def local(key,pattern,title,group,ch,info):
-    p=next(SLIDES.glob(pattern)) if key!='lab' else ROOT.parent/'Lab 2_New.pdf'
+    p=next(SLIDES.glob('Lab 2*.pdf')) if key=='lab' else next(SLIDES.glob(pattern))
     save(key,title,group,ch,p.name,info,p.read_bytes())
 
 local('sy','DCMH*.pdf','Đề cương học phần CO2013','official','12345678','HK261 · Hình thức thi ở trang 1 và 5. Chuẩn đầu ra ở trang 3–7, nội dung từng buổi ở trang 8–11.')

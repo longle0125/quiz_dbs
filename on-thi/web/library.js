@@ -15,33 +15,42 @@ async function pdf(id){
 }
 export async function renderPage(root,id,n,crop=null,width=1300,plain=false){
  const token=Symbol();root.job=token;
- try{
-   const d=await pdf(id);
-   if(!root.isConnected||root.job!==token)return;
-   if(d.numPages!==sources[id].pages)console.error('Độ dài PDF',id,d.numPages,sources[id].pages,d.fingerprints[0]);
-   const page=await d.getPage(+n);
-   const natural=page.getViewport({scale:1});
-   const [x,y,x2,y2]=crop||[0,0,1,1];
-   const scale=Math.min(5,Math.max(.6,width/(natural.width*(x2-x))));
-   const viewport=page.getViewport({scale});
-   const cv=document.createElement('canvas');
-   cv.width=Math.round(viewport.width*(x2-x));cv.height=Math.round(viewport.height*(y2-y));
-   cv.setAttribute('role','img');
-   cv.setAttribute('aria-label',sources[id].title+' · Trang '+n);
-   await page.render({canvasContext:cv.getContext('2d'),viewport,annotationMode:plain?0:1,transform:[1,0,0,1,-x*viewport.width,-y*viewport.height]}).promise;
-   if(root.job!==token||!root.isConnected)return;
-   if(plain&&id==='a7'){
-     // The archive uses pure red ink for the key. Its green channel preserves glyph antialiasing.
-     const ctx=cv.getContext('2d'),pixels=ctx.getImageData(0,0,cv.width,cv.height);
-     const data=pixels.data;
-     for(let j=0;j<data.length;j+=4)data[j]=data[j+2]=data[j+1];
-     ctx.putImageData(pixels,0,0);
-   }
-   root.replaceChildren(cv);
- }catch(err){
-   if(root.job!==token)return;
-   root.innerHTML=`<div class="fail">Không hiện được bản xem trước. <a target="_blank" rel="noopener" href="/pdf/${id}#page=${n}">Mở PDF gốc</a></div>`;
-   console.error('PDF '+id+' tr. '+n+' '+location.hash,err);
+ for(let attempt=0;attempt<2;attempt++){
+  try{
+    if(attempt)docs.delete(id); // retry once with a fresh document (PDF.js can fail transiently under fast navigation)
+    const d=await pdf(id);
+    if(!root.isConnected||root.job!==token)return;
+    if(d.numPages!==sources[id].pages)console.error('Độ dài PDF',id,d.numPages,sources[id].pages,d.fingerprints[0]);
+    const page=await d.getPage(+n);
+    const natural=page.getViewport({scale:1});
+    const [x,y,x2,y2]=crop||[0,0,1,1];
+    const scale=Math.min(5,Math.max(.6,width/(natural.width*(x2-x))));
+    const viewport=page.getViewport({scale});
+    const cv=document.createElement('canvas');
+    cv.width=Math.round(viewport.width*(x2-x));cv.height=Math.round(viewport.height*(y2-y));
+    cv.setAttribute('role','img');
+    cv.setAttribute('aria-label',sources[id].title+' · Trang '+n);
+    await page.render({canvasContext:cv.getContext('2d'),viewport,annotationMode:plain?0:1,transform:[1,0,0,1,-x*viewport.width,-y*viewport.height]}).promise;
+    if(root.job!==token||!root.isConnected)return;
+    if(plain&&id==='a7'){
+      // The archive uses pure red ink for the key. Its green channel preserves glyph antialiasing.
+      const ctx=cv.getContext('2d'),pixels=ctx.getImageData(0,0,cv.width,cv.height);
+      const data=pixels.data;
+      for(let j=0;j<data.length;j+=4)data[j]=data[j+2]=data[j+1];
+      ctx.putImageData(pixels,0,0);
+    }
+    root.replaceChildren(cv);
+    return;
+  }catch(err){
+    if(root.job!==token||!root.isConnected)return;
+    if(attempt===0){
+      await new Promise(resolve=>setTimeout(resolve,160));
+      if(root.job!==token||!root.isConnected)return;
+      continue;
+    }
+    root.innerHTML=`<div class="fail">Không hiện được bản xem trước. <a target="_blank" rel="noopener" href="/pdf/${id}#page=${n}">Mở PDF gốc</a></div>`;
+    console.error('PDF '+id+' tr. '+n+' '+location.hash,err);
+  }
  }
 }
 const crops={

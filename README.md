@@ -4,6 +4,12 @@ Zstudy là website tự học cục bộ cho môn **Hệ cơ sở dữ liệu (C
 
 Điểm mới của bản này: **Tổng hợp kiến thức** dùng **LearnPack** làm giao diện mặc định, đặt ngay sau Tổng quan trong thanh điều hướng. LearnPack là ứng dụng học mã nguồn mở (MIT) đã được Việt hóa, thương hiệu hóa cho Zstudy và nhúng trong trang Zstudy; tiến độ được đồng bộ về Zstudy, còn liên kết slide/giáo trình mở trực tiếp bằng trình đọc PDF của Zstudy.
 
+## Kho mã
+
+- GitHub: [`git@github.com:longle0125/quiz_qtm.git`](https://github.com/longle0125/quiz_qtm) — nhánh `main` (tên repo giữ theo yêu cầu; nội dung là Zstudy CO2013).
+- Bản QTM/NetStudy cũ được lưu ở nhánh `archive/qtm-2026-12-16` để tra cứu; không còn là nội dung chính.
+- Repo dùng định dạng đối tượng SHA-256 của GitHub; nên dùng Git mới (bản đã kiểm tra: 2.56) khi clone/push.
+
 ## Ảnh chụp nhanh
 
 | Tổng quan | Tổng hợp kiến thức (LearnPack) |
@@ -65,6 +71,8 @@ Tiến độ LearnPack được đồng bộ một chiều sang Zstudy (bài đ�
   - `build.py`: `content/` + `sources.json` → `web/course.json`.
   - `learnpack_pack.py`: `web/course.json` + `sources.json` + PDF → gói LearnPack, ảnh minh họa và gói ZIP.
   - `library.py`, `icons.py`: tiện ích dựng thư viện/biểu tượng.
+
+Quy ước thư mục: PDF nguồn (kể cả `Lab 2_New.pdf`) nằm trong `slides/`; bản PDF phục vụ website nằm trong `on-thi/library/`; thư mục gốc chỉ chứa launcher, README, `docs/`, website `on-thi/` và `slides/`. Các thư mục bài tập khác (nếu còn trên máy) không thuộc Zstudy và được `.gitignore` bỏ qua.
 
 ## Cấu trúc thư mục
 
@@ -147,6 +155,8 @@ py -3.12 -B tests/browser_learnpack.py
 ```
 
 Thư mục `.work/` chỉ dùng cho kiểm thử cục bộ và không nằm trong git. Trên máy mới, cài Playwright cho Python 3.12 (`pip install playwright` và `playwright install chrome`) trước khi chạy hai test trình duyệt.
+
+Kết quả kiểm thử bản bàn giao: **43 unit tests OK** (nội dung, SQL, HTTP, gói LearnPack), **20/20 kiểm tra trình duyệt Zstudy × LearnPack**, **100 responsive views** cho các luồng cũ, cùng validator LearnPack upstream (`48 lessons, 0 failing practice item(s)`).
 
 ## Giấy phép và ghi công
 

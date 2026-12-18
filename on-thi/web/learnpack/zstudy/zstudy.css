@@ -138,8 +138,11 @@ a[href*="/pdf/"] { cursor: pointer; }
   .topbar { gap: 6px; padding: 0 10px; }
   .topbar .brand-mark img { width: 24px; height: 24px; }
   .brand { font-size: 17px; }
-  .zs-home { padding: 0 8px; height: 30px; }
+  .zs-home { padding: 0 8px; height: 36px; min-width: 36px; justify-content: center; }
   .zs-home span { display: none; }
+  .topbar .icon-btn { min-height: 38px; }
+  .topbar .timer-btn { min-height: 36px; }
+  #notes-btn { min-height: 36px; }
   .side-link.zs-home-link { margin-top: 12px; }
 }
 

@@ -31,7 +31,7 @@ body[data-view=knowledge] #main{padding-top:24px;padding-bottom:32px;max-width:1
 .knowledge-progress-chip{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:12.5px;white-space:nowrap;flex:none}
 .knowledge-progress-chip .ic{color:var(--primary)}
 .knowledge-progress-chip b{color:var(--ink);font-weight:680;font-variant-numeric:tabular-nums}
-.knowledge-frame{position:relative;height:clamp(590px,calc(100dvh - 292px),980px);background:var(--lp-cream);border:1px solid var(--lp-line);border-radius:20px;overflow:hidden;box-shadow:0 15px 46px #2d21120f,0 2px 5px #2d211208}
+.knowledge-frame{position:relative;height:clamp(450px,calc(100dvh - 312px),980px);background:var(--lp-cream);border:1px solid var(--lp-line);border-radius:20px;overflow:hidden;box-shadow:0 15px 46px #2d21120f,0 2px 5px #2d211208}
 .knowledge-frame>iframe{display:block;width:100%;height:100%;border:0;background:var(--lp-cream)}
 .knowledge-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:2px;background:var(--lp-cream);color:var(--lp-muted);font-size:13.5px;font-weight:550;z-index:1}
 .knowledge-loading .spinner{width:17px;height:17px;margin-right:7px;border:2px solid #e7dbcb;border-top-color:var(--primary);border-radius:50%;animation:zspin .8s linear infinite}
@@ -104,13 +104,13 @@ body[data-view=knowledge] #main{padding-top:24px;padding-bottom:32px;max-width:1
 }
 @media(max-width:1000px){
   body[data-view=knowledge] #main{padding-top:20px}
-  .knowledge-frame{height:clamp(560px,calc(100dvh - 270px),900px)}
+  .knowledge-frame{height:clamp(450px,calc(100dvh - 312px),900px)}
 }
 @media(max-width:820px){
   .knowledge-head{align-items:flex-start}
   .knowledge-actions .btn span{display:none}
   .knowledge-actions .btn{width:38px;height:38px;min-height:38px;padding:0;justify-content:center}
-  .knowledge-frame{height:clamp(540px,calc(100dvh - 256px),820px)}
+  .knowledge-frame{height:clamp(450px,calc(100dvh - 280px),820px)}
 }
 @media(max-width:700px){
   body[data-view=knowledge] #main{padding-top:15px;padding-bottom:22px}
@@ -136,9 +136,25 @@ body[data-view=knowledge] #main{padding-top:24px;padding-bottom:32px;max-width:1
   .summary-banner small{font-size:11px}
   .learnpack-card{padding:16px 16px 13px}
 }
+@media(max-width:820px){
+  /* On small screens, lead with the LearnPack pulse and today's learning card, then the chapter list. */
+  .dashboard{display:flex;flex-direction:column;align-items:stretch;gap:16px}
+  .dash-left,.dash-right{display:contents}
+  .learnpack-card{order:0}
+  .resume{order:1;margin-bottom:0}
+  .chapters-head{order:2;margin:4px 0 2px}
+  .chapter-rows{order:3}
+  .progress-card{order:4}
+  .quick-panel{order:5}
+  .resource-link{order:6}
+}
 @media(max-width:420px){
   .knowledge-eyebrow-text{display:none}
   .knowledge-frame{height:calc(100dvh - 286px);min-height:480px}
+}
+@media(max-width:340px){
+  .knowledge-tabs>a{padding:7px 8px;font-size:11.5px;gap:0}
+  .knowledge-tabs .ic{display:none}
 }
 @media(prefers-reduced-motion:reduce){
   .knowledge-loading .spinner{animation:none}

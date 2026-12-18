@@ -25,8 +25,10 @@ def exercise(page,url):
     click=lambda selector:loc(selector).first.click()
     press=page.keyboard.press
     def route(hash,selector=None):
+        before=page.evaluate("Number(document.body.dataset.render||0)")
         page.evaluate("hash=>location.hash=hash",hash)
-        page.wait_for_function('v=>document.body.dataset.view===v',arg=hash.split('/')[0].split('?')[0])
+        page.wait_for_function('({h,v,n})=>location.hash.split("?")[0]===h && document.body.dataset.view===v && Number(document.body.dataset.render||0)>n',
+            arg={'h':'#'+hash.split('?')[0],'v':hash.split('/')[0].split('?')[0],'n':before})
         if selector:wait(selector)
     def state():
         return page.evaluate("JSON.parse(localStorage.getItem('zstudy.CO2013.v1'))")

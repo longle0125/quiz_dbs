@@ -39,6 +39,7 @@ function nav(){
     </div>`;
   document.title=(sub||names[active]||'Tổng quan')+' · Zstudy CO2013';
 }
+let renderSeq=0;
 function render(keep=false){
   const [key='home',...parts]=route();
   if(key==='main')return;
@@ -46,6 +47,7 @@ function render(keep=false){
   document.body.classList.remove('menu-open');
   document.body.classList.toggle('collapsed',!!state.prefs.collapsed);
   document.body.dataset.view=key;
+  document.body.dataset.render=String(++renderSeq);
   if(key==='knowledge')window.__zsKnowledgeTitle=parts[0]==='l'&&ls.has(parts[1])?ls.get(parts[1]).title:parts[0]==='review'?'Ôn lại':'LearnPack';
   nav();
   for(const fn of Object.values(hooks))fn();
@@ -57,12 +59,15 @@ window.addEventListener('db-nav',nav);
 let navSeq=0;
 window.addEventListener('hashchange',async()=>{
   const seq=++navSeq;
-  // LearnPack debounces its save by 300 ms; give the frame that long to finish before it is removed.
+  // LearnPack debounces its save by 300 ms; only when leaving #knowledge do we need to wait for it.
+  // Other routes render synchronously so fast clicks never see a stale body view.
   const leaving=document.body.dataset.view==='knowledge'&&!location.hash.startsWith('#knowledge');
-  if(leaving)await new Promise(r=>setTimeout(r,420));
-  if(seq!==navSeq)return;
-  await syncFromLearnPack().catch(()=>{});
-  if(seq!==navSeq)return;
+  if(leaving){
+    await new Promise(r=>setTimeout(r,420));
+    if(seq!==navSeq)return;
+    await syncFromLearnPack().catch(()=>{});
+    if(seq!==navSeq)return;
+  }
   render();
 });
 document.addEventListener('click',e=>{
