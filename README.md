@@ -1,13 +1,16 @@
 # Zstudy — Ôn thi Hệ cơ sở dữ liệu (CO2013)
 
+**Dự án:** `quiz_dbs` · **Ứng dụng:** Zstudy · **Môn:** CO2013 (HK261)
+
 Zstudy là website tự học cục bộ cho môn **Hệ cơ sở dữ liệu (CO2013, HK261)**. Toàn bộ học liệu nằm sẵn trên máy: đọc – luyện – thi thử – tra cứu slide/giáo trình, không cần tài khoản hay kết nối Internet.
 
 Điểm mới của bản này: **Tổng hợp kiến thức** dùng **LearnPack** làm giao diện mặc định, đặt ngay sau Tổng quan trong thanh điều hướng. LearnPack là ứng dụng học mã nguồn mở (MIT) đã được Việt hóa, thương hiệu hóa cho Zstudy và nhúng trong trang Zstudy; tiến độ được đồng bộ về Zstudy, còn liên kết slide/giáo trình mở trực tiếp bằng trình đọc PDF của Zstudy.
 
 ## Kho mã
 
+- Tên dự án/repo: **`quiz_dbs`** (trước đây là `quiz_qtm`); ứng dụng vẫn mang tên **Zstudy**.
+- GitHub: [`longle0125/quiz_dbs`](https://github.com/longle0125/quiz_dbs) — nhánh `main`, repo đang **public**.
 - Thư mục dự án local: `D:\Hcmut\HK261\Zstudy` (tách riêng khỏi `HCSDL`; `HCSDL` hiện chỉ còn `blt2/`, `btl/`, `mr/`).
-- GitHub: [`git@github.com:longle0125/quiz_dbs.git`](https://github.com/longle0125/quiz_dbs) — nhánh `main` (repo đổi tên từ `quiz_qtm`; nội dung là Zstudy CO2013).
 - Bản QTM/NetStudy cũ được lưu ở nhánh `archive/qtm-2026-12-16` để tra cứu; không còn là nội dung chính.
 - Repo dùng định dạng đối tượng SHA-256 của GitHub; nên dùng Git mới (bản đã kiểm tra: 2.56) khi clone/push.
 
@@ -173,7 +176,7 @@ Kết quả kiểm thử bản bàn giao: **49 unit tests OK** (nội dung, SQL,
 
 ## Giấy phép và ghi công
 
-- Nội dung học liệu CO2013 dùng cho mục đích tự học; slide, giáo trình, đề thi thuộc bản quyền của giảng viên/nhà xuất bản tương ứng.
+- Nội dung học liệu CO2013 dùng cho mục đích tự học; slide, giáo trình, đề thi thuộc bản quyền của giảng viên/nhà xuất bản tương ứng. Repo hiện để public: nếu muốn giữ học liệu riêng tư, hãy chuyển repo sang private hoặc gỡ `slides/` và `app/library/` khỏi bản public.
 - LearnPack: MIT License, Copyright (c) 2026 Promise Okafor — https://github.com/theolodocoder/learnpack. Bản Zstudy có chỉnh sửa giao diện, Việt hóa và tích hợp iframe; xem `app/web/learnpack/LICENSE.txt`.
 - Inter, Lucide, CodeMirror, PDF.js, SQLite và các thư viện khác: giấy phép đi kèm trong `app/web/assets/` và `app/web/learnpack/vendor/`.
 - Cách tích hợp LearnPack tham khảo từ dự án QTM (NetStudy) trong học kỳ này; phần nội dung CO2013, giao diện Zstudy và bridge iframe được viết riêng cho site này.
