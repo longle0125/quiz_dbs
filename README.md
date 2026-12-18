@@ -6,6 +6,7 @@ Zstudy là website tự học cục bộ cho môn **Hệ cơ sở dữ liệu (C
 
 ## Kho mã
 
+- Thư mục dự án local: `D:\Hcmut\HK261\Zstudy` (tách riêng khỏi `HCSDL`; `HCSDL` hiện chỉ còn `blt2/`, `btl/`, `mr/`).
 - GitHub: [`git@github.com:longle0125/quiz_qtm.git`](https://github.com/longle0125/quiz_qtm) — nhánh `main` (tên repo giữ theo yêu cầu; nội dung là Zstudy CO2013).
 - Bản QTM/NetStudy cũ được lưu ở nhánh `archive/qtm-2026-12-16` để tra cứu; không còn là nội dung chính.
 - Repo dùng định dạng đối tượng SHA-256 của GitHub; nên dùng Git mới (bản đã kiểm tra: 2.56) khi clone/push.
@@ -22,15 +23,15 @@ Zstudy là website tự học cục bộ cho môn **Hệ cơ sở dữ liệu (C
 
 ## Mở website
 
-Từ thư mục `HCSDL`:
+Từ thư mục `Zstudy`:
 
-- Nhấp đúp **`Mo-website-Zstudy.cmd`** — mở `http://127.0.0.1:2013/` trong trình duyệt.
-- Dừng: nhấp đúp **`Dung-website-Zstudy.cmd`**, hoặc đóng cửa sổ máy chủ.
+- Nhấp đúp **`Start-Zstudy.cmd`** — mở `http://127.0.0.1:2013/` trong trình duyệt.
+- Dừng: nhấp đúp **`Stop-Zstudy.cmd`**, hoặc đóng cửa sổ máy chủ.
 
 Hoặc chạy trực tiếp:
 
 ```powershell
-cd D:\Hcmut\HK261\HCSDL\on-thi
+cd D:\Hcmut\HK261\Zstudy\app
 py -3.12 -B -X utf8 server.py --open
 ```
 
@@ -63,26 +64,26 @@ Tiến độ LearnPack được đồng bộ một chiều sang Zstudy (bài đ�
 
 ## Học liệu và nguồn
 
-- `slides/` — các PDF slide chính thức HK261 (1–8, kèm 2A/2B, 3A/3B, 4A/4B), đề cương, Lab 2, giáo trình Elmasri & Navathe. Các tệp ZIP gốc dung lượng lớn không đưa lên git; bản PDF đầy đủ phục vụ website nằm trong `on-thi/library/`.
-- `on-thi/content/*.txt` — nội dung tự biên soạn: 48 bài tổng hợp, 198 câu trắc nghiệm, 67 câu trả lời ngắn, 24 câu tự luận (trong `written-*.txt`).
-- `on-thi/web/course.json`, `sources.json` — dữ liệu đã biên dịch cho Zstudy.
-- `on-thi/library/` — PDF và chỉ mục chữ phục vụ trình đọc/tìm kiếm.
-- `on-thi/tools/` — bộ biên dịch nội dung:
+- `slides/` — các PDF slide chính thức HK261 (1–8, kèm 2A/2B, 3A/3B, 4A/4B), đề cương, Lab 2, giáo trình Elmasri & Navathe. Các tệp ZIP gốc dung lượng lớn không đưa lên git; bản PDF đầy đủ phục vụ website nằm trong `app/library/`.
+- `app/content/*.txt` — nội dung tự biên soạn: 48 bài tổng hợp, 198 câu trắc nghiệm, 67 câu trả lời ngắn, 24 câu tự luận (trong `written-*.txt`).
+- `app/web/course.json`, `sources.json` — dữ liệu đã biên dịch cho Zstudy.
+- `app/library/` — PDF và chỉ mục chữ phục vụ trình đọc/tìm kiếm.
+- `app/tools/` — bộ biên dịch nội dung:
   - `build.py`: `content/` + `sources.json` → `web/course.json`.
   - `learnpack_pack.py`: `web/course.json` + `sources.json` + PDF → gói LearnPack, ảnh minh họa và gói ZIP.
   - `library.py`, `icons.py`: tiện ích dựng thư viện/biểu tượng.
 
-Quy ước thư mục: PDF nguồn (kể cả `Lab 2_New.pdf`) nằm trong `slides/`; bản PDF phục vụ website nằm trong `on-thi/library/`; thư mục gốc chỉ chứa launcher, README, `docs/`, website `on-thi/` và `slides/`. Các thư mục bài tập khác (nếu còn trên máy) không thuộc Zstudy và được `.gitignore` bỏ qua.
+Quy ước thư mục: PDF nguồn (kể cả `Lab 2_New.pdf`) nằm trong `slides/`; bản PDF phục vụ website nằm trong `app/library/`; thư mục gốc chỉ chứa launcher, README, `docs/`, website `app/` và `slides/`.
 
 ## Cấu trúc thư mục
 
 ```text
-HCSDL/
-├─ Mo-website-Zstudy.cmd / Dung-website-Zstudy.cmd
+Zstudy/
+├─ Start-Zstudy.cmd / Stop-Zstudy.cmd
 ├─ README.md
 ├─ docs/                           # ARCHITECTURE.md + ảnh chụp
 ├─ slides/                         # PDF gốc để tham khảo (ZIP gốc không đưa lên git)
-└─ on-thi/
+└─ app/
    ├─ server.py                    # máy chủ HTTP cục bộ + API SQL + /learnpack/
    ├─ sql_lab.py, sql_tasks.py, sql_data.py
    ├─ content/                     # nguồn nội dung tự biên soạn
@@ -98,7 +99,7 @@ HCSDL/
          └─ zstudy/                # thương hiệu, Việt hóa, bridge iframe
 ```
 
-`web/learnpack/` là bản LearnPack tĩnh chạy bằng IndexedDB (chế độ web của upstream), đã bỏ phần phụ thuộc StudyDesk/CO3151 của dự án QTM và thay bằng lớp `zstudy/`. Giấy phép upstream và các thư viện đi kèm nằm trong `web/learnpack/LICENSE.txt`, `web/learnpack/vendor/THIRD-PARTY.txt`, `web/learnpack/python/`.
+`app/web/learnpack/` là bản LearnPack tĩnh chạy bằng IndexedDB (chế độ web của upstream), đã bỏ phần phụ thuộc StudyDesk/CO3151 của dự án QTM và thay bằng lớp `zstudy/`. Giấy phép upstream và các thư viện đi kèm nằm trong `app/web/learnpack/LICENSE.txt`, `app/web/learnpack/vendor/THIRD-PARTY.txt`, `app/web/learnpack/python/`.
 
 ## Mở rộng sang môn học khác
 
@@ -106,7 +107,7 @@ HCSDL/
 
 Bản hiện tại tối ưu cho CO2013, nhưng đã tách được hai lớp để không khóa cứng môn học:
 
-- `web/learnpack/` là ứng dụng LearnPack độc lập, chỉ nhận một pack id; pack CO2013 nằm trong `web/learnpack/packs/`. LearnPack upstream hỗ trợ nhiều khóa học, `packs/index.json`, nhập `.learnpack.json`/ZIP và course switcher.
+- `app/web/learnpack/` là ứng dụng LearnPack độc lập, chỉ nhận một pack id; pack CO2013 nằm trong `app/web/learnpack/packs/`. LearnPack upstream hỗ trợ nhiều khóa học, `packs/index.json`, nhập `.learnpack.json`/ZIP và course switcher.
 - Shell Zstudy đọc dữ liệu môn từ `course.json`, `sources.json`, `lab.tasks`; các trang đặc thù CSDL (SQL lab, vẽ ERD, công cụ bao đóng/chuẩn hóa, đề thi) nằm trong `lab.*`, `quiz.js`, `tools.js`, `assessment.js`.
 
 Hướng mở rộng khuyến nghị (**Zstudy Core + Subject Pack**):
@@ -126,14 +127,14 @@ zstudy/
 
 ## Dựng lại dữ liệu và gói LearnPack
 
-Chạy trong `on-thi/`:
+Chạy trong `app/`:
 
 ```powershell
 # Dựng lại course.json từ content/
 py -3.12 -B -X utf8 tools/build.py
 
 # Dựng gói LearnPack + ảnh minh họa + ZIP
-$env:PYTHONPATH = "D:\Hcmut\HK261\HCSDL\on-thi\.work\lib"
+$env:PYTHONPATH = "D:\Hcmut\HK261\Zstudy\app\.work\lib"
 py -3.12 -B -X utf8 tools/learnpack_pack.py
 ```
 
@@ -144,12 +145,12 @@ py -3.12 -B -X utf8 tools/learnpack_pack.py
 ## Kiểm thử
 
 ```powershell
-cd D:\Hcmut\HK261\HCSDL\on-thi
+cd D:\Hcmut\HK261\Zstudy\app
 # Nội dung, SQL, HTTP, gói LearnPack
 py -3.12 -B -m unittest discover -s tests -v
 
 # Trình duyệt (Playwright + Chrome; thư viện đã có trong .work/lib)
-$env:PYTHONPATH = "D:\Hcmut\HK261\HCSDL\on-thi\.work\lib"
+$env:PYTHONPATH = "D:\Hcmut\HK261\Zstudy\app\.work\lib"
 py -3.12 -B tests/browser.py
 py -3.12 -B tests/browser_learnpack.py
 ```
@@ -161,6 +162,6 @@ Kết quả kiểm thử bản bàn giao: **43 unit tests OK** (nội dung, SQL,
 ## Giấy phép và ghi công
 
 - Nội dung học liệu CO2013 dùng cho mục đích tự học; slide, giáo trình, đề thi thuộc bản quyền của giảng viên/nhà xuất bản tương ứng.
-- LearnPack: MIT License, Copyright (c) 2026 Promise Okafor — https://github.com/theolodocoder/learnpack. Bản Zstudy có chỉnh sửa giao diện, Việt hóa và tích hợp iframe; xem `web/learnpack/LICENSE.txt`.
-- Inter, Lucide, CodeMirror, PDF.js, SQLite và các thư viện khác: giấy phép đi kèm trong `web/assets/` và `web/learnpack/vendor/`.
+- LearnPack: MIT License, Copyright (c) 2026 Promise Okafor — https://github.com/theolodocoder/learnpack. Bản Zstudy có chỉnh sửa giao diện, Việt hóa và tích hợp iframe; xem `app/web/learnpack/LICENSE.txt`.
+- Inter, Lucide, CodeMirror, PDF.js, SQLite và các thư viện khác: giấy phép đi kèm trong `app/web/assets/` và `app/web/learnpack/vendor/`.
 - Cách tích hợp LearnPack tham khảo từ dự án QTM (NetStudy) trong học kỳ này; phần nội dung CO2013, giao diện Zstudy và bridge iframe được viết riêng cho site này.

@@ -1,5 +1,5 @@
 # Local working / test caches (not part of the site)
-on-thi/.work/
+app/.work/
 **/__pycache__/
 *.py[cod]
 node_modules/
@@ -13,8 +13,5 @@ Thumbs.db
 *.pem
 *.key
 
-# Large raw archives and unrelated coursework (kept on the local machine)
+# Large raw archives (source PDFs stay in slides/)
 slides/*.zip
-blt2/
-btl/
-mr/

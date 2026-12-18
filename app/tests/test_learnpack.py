@@ -1,6 +1,6 @@
 """Validate the generated CO2013 LearnPack pack against Zstudy's course data.
 
-Run from the on-thi directory with:
+Run from the app directory with:
     py -3.12 -B -m unittest discover -s tests
 (or: py -3.12 -B -m unittest tests.test_learnpack)
 

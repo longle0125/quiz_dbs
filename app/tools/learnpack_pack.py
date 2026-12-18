@@ -21,7 +21,7 @@ Outputs (and nothing else):
   web/co2013.learnpack.json              the same bundle as one shareable file
   web/co2013-learnpack.zip               a co2013/ pack folder (course.json + media + README)
 
-Usage (from the on-thi directory):
+Usage (from the app directory):
   py -3.12 tools/learnpack_pack.py
   py -3.12 tools/learnpack_pack.py --refresh-media
   py -3.12 tools/learnpack_pack.py --no-media            # skip PDF rendering, reuse existing files

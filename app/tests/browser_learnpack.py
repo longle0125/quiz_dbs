@@ -1,8 +1,8 @@
 """Browser integration test for Zstudy x LearnPack (#knowledge).
 
-Run from on-thi/ (Playwright is installed in .work/lib):
+Run from app/ (Playwright is installed in .work/lib):
 
-    $env:PYTHONPATH='D:\\Hcmut\\HK261\\HCSDL\\on-thi\\.work\\lib'
+    $env:PYTHONPATH='D:\\Hcmut\\HK261\\Zstudy\\app\\.work\\lib'
     py -3.12 -B -X utf8 tests/browser_learnpack.py
 
 It starts its own ephemeral Zstudy server (like tests/browser.py), uses the real

@@ -1,4 +1,4 @@
-"""Run with python -B -m unittest discover -s tests in the on-thi directory."""
+"""Run with python -B -m unittest discover -s tests in the app directory."""
 from pathlib import Path
 import hashlib
 import json

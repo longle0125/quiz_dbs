@@ -33,7 +33,7 @@ Trình duyệt
 | Trang đặc thù | `study.js`, `quiz.js`, `lab.js`, `tools.js`, `papers.js`… nằm chung `web/`. |
 | Server | Một `SOURCES`, một bộ `TASKS` SQL, `/learnpack/` phục vụ một app. |
 | LearnPack | `app.js` đang khóa single-course (`#/co2013`), một pack; overlay hardcode `co2013`. |
-| Nội dung | `content/`, `library/`, `sources.json` đặt trực tiếp trong `on-thi/`. |
+| Nội dung | `content/`, `library/`, `sources.json` đặt trực tiếp trong `app/`. |
 
 Điều này **không sai** cho một môn: ít abstraction, nhanh, dễ kiểm thử. Nhưng để thêm môn thứ hai mà vẫn giữ SQL lab/ERD, cần tách biên giới.
 
