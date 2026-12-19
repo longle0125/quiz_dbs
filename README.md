@@ -39,7 +39,16 @@ cd D:\Hcmut\HK261\Zstudy\app
 py -3.12 -B -X utf8 server.py --open
 ```
 
-Máy chủ chỉ nghe tại `127.0.0.1`. Có thể đổi cổng bằng `--port 12013`; các liên kết tài liệu trong gói LearnPack mặc định trỏ cổng `2013` (lớp tích hợp sẽ chuyển về đúng cổng đang mở khi chạy trong Zstudy).
+Mặc định, `Start-Zstudy.cmd` chỉ mở máy chủ trên `127.0.0.1`. Có thể đổi cổng bằng `--port 12013`; các liên kết tài liệu trong gói LearnPack mặc định trỏ cổng `2013` (lớp tích hợp sẽ chuyển về đúng cổng đang mở khi chạy trong Zstudy).
+
+### Mở trên điện thoại qua Wi-Fi
+
+Trên Windows, chạy **Start-Zstudy-LAN.cmd** trong thư mục dự án. Điện thoại kết nối cùng Wi-Fi có thể mở [zstudy.local:2013](http://zstudy.local:2013/). Nếu máy mới chưa có thư viện mDNS, cài một lần từ thư mục dự án bằng `py -3.12 -m pip install --target app/.work/lan-lib -r app/requirements-lan.txt`.
+
+- Giữ laptop hoạt động. Khi IP Wi-Fi đổi, Zstudy mở lại địa chỉ mới và phát lại tên mDNS. Tải lại tab nếu vừa chuyển mạng.
+- Nếu điện thoại hoặc bộ phát chặn mDNS, thử địa chỉ IP được in trong cửa sổ. Mạng có chế độ cô lập thiết bị có thể chặn cả hai cách.
+- Tiến độ phụ thuộc vào trình duyệt và địa chỉ web. Để chuyển từ địa chỉ IP cũ sang tên mới, dùng **Cài đặt → Xuất bản sao** tại địa chỉ cũ rồi **Nhập bản sao** ở địa chỉ mới. Thao tác nhập thay thế tiến độ ở địa chỉ đích.
+- Chỉ bật chia sẻ trên Wi-Fi tin cậy. Zstudy dùng HTTP và các máy cùng mạng con có thể đọc học liệu mà không cần mật khẩu. Chạy **Stop-Zstudy-LAN.cmd** để dừng chia sẻ, kể cả khi mất Wi-Fi. Máy chủ riêng trên `127.0.0.1` vẫn hoạt động độc lập.
 
 ## Các khu vực chính
 
