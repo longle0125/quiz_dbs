@@ -1,6 +1,6 @@
 "use strict";
 // Zstudy's LearnPack front end: the whole single-page app (no build step, loaded by index.html).
-// It renders the CO2013 course pack and works in two modes:
+// It renders the registered course packs and works in two modes:
 //   - Local: served by server.py, which injects LEARN_TOKEN and answers /api/* requests.
 //   - Static (STATIC): local files only; local.js (LocalBackend) and the runner workers answer the
 //     same API inside the browser, and progress, notes and code live in IndexedDB on this device.
@@ -72,15 +72,23 @@ const allLessons = () => S.course.sections.flatMap((section) => section.lessons.
 const isDone = (id) => S.state.done.includes(id);
 
 const saveState = debounce(async () => {
-  try { await api(`/courses/${S.cid}/state`, { method: "PUT", body: S.state }); }
+  const { cid, state } = S;
+  if (!cid || !state) return;
+  try {
+    await api(`/courses/${cid}/state`, { method: "PUT", body: state });
+    if (window.parent !== window) window.parent.postMessage({ type: "zstudy-progress", cid }, location.origin);
+  }
   catch (e) { toastError("Không lưu được tiến độ. Hãy thử lại."); }
 }, 300);
 // Flush a pending progress save when the tab or inner frame is hidden/closed (reload, "Về Zstudy",
 // parent dropping the iframe), so a just-marked-done lesson or answered quiz is not lost in the
 // 300 ms debounce window. flush() is a no-op when nothing is pending.
-window.addEventListener("pagehide", () => saveState.flush());
-window.addEventListener("beforeunload", () => saveState.flush());
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveState.flush(); });
+const exerciseSaves = new Set();
+function flushChanges() {
+  return Promise.all([saveState.flush(), Notes.save.flush(), ...Array.from(exerciseSaves, save => save.flush())]);
+}
+window.addEventListener("pagehide", flushChanges);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushChanges(); });
 
 function toastError(msg) {
   let box = $("#toast");
@@ -331,8 +339,11 @@ document.body.classList.toggle("side-collapsed", !!store.get("sideCollapsed"));
 paintMenuBtn();
 
 // ---------- routing ----------
+let conceptScope;
 let routeSeq = 0;  // declared before the first route() call below
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", event => {
+  if (!document.querySelector("#lesson-glossary")?.syncHash?.(event)) route();
+});
 route();
 
 // ---------- web version: offline cache and preloading ----------
@@ -353,22 +364,26 @@ if (STATIC) {
 // ---------- router and course loading ----------
 // Renders the page for the current hash: #/ (home), #/course, #/course/l/lesson, #/course/p/section, #/course/review.
 async function route() {
+  conceptScope?.abort();
   const decode = (part) => { try { return decodeURIComponent(part); } catch (e) { return part; } };
   const parts = location.hash.split("?")[0].replace(/^#\/?/, "").split("/").filter(Boolean).map(decode);
   const seq = ++routeSeq, stale = () => seq !== routeSeq;  // a newer click wins; older loads don't render
   $("#sidebar").classList.remove("open");
-  Notes.save.flush();
+  flushChanges();
+  exerciseSaves.clear();
   S.studyPage = false;
   try {
     if (!S.courses) S.courses = await api("/courses");
+    const picker = $(".zs-subject-list");
+    if (picker) picker.hidden = S.courses.length < 2;
     if (stale()) return;
     if (!parts.length) {
-      // Zstudy has one built-in course: no all-courses grid, go straight to its dashboard.
+      // Keep the shortcut for installations with a single pack.
       if (S.courses.length === 1) return void location.replace(`#/${S.courses[0].id}`);
       return renderHome();
     }
     if (S.cid !== parts[0]) showOpening(parts[0]);
-    await loadCourse(parts[0]);
+    await loadCourse(parts[0],stale);
     if (stale()) return;
     const [, kind, id] = parts;
     S.studyPage = ["l", "p", "review"].includes(kind);  // time on these pages counts as study
@@ -383,6 +398,10 @@ async function route() {
     $("#retry-btn")?.addEventListener("click", () => location.reload());
   } finally {
     if (!stale() && window.ZstudyBridge) window.ZstudyBridge.announce();
+    const exercise = new URLSearchParams(location.hash.split('?')[1]).get('exercise');
+    if (!stale() && exercise) requestAnimationFrame(() => {
+      if (!stale()) document.querySelector('[data-practice-id="'+CSS.escape(exercise)+'"]')?.scrollIntoView({block:'start'});
+    });
   }
 }
 
@@ -402,9 +421,12 @@ function showOpening(cid) {
 }
 
 // Loads a course and the learner's state for it (once), filling in defaults for older saved state.
-async function loadCourse(cid) {
+async function loadCourse(cid, stale=()=>false) {
   if (S.cid === cid) return;
-  [S.course, S.state] = await Promise.all([api(`/courses/${cid}`), api(`/courses/${cid}/state`)]);
+  const [course, state] = await Promise.all([api(`/courses/${cid}`), api(`/courses/${cid}/state`)]);
+  if(stale())return;
+  S.course=course;
+  S.state=state;
   S.cid = cid;
   S.state.passed ||= [];
   S.state.watched ||= {};    // "lesson:video:clip" -> 1 once played
@@ -418,6 +440,7 @@ async function loadCourse(cid) {
   // The brand stays "Zstudy"; the open course is shown beside it (e.g. CO2013 · Hệ cơ sở dữ liệu).
   $("#brand").textContent = "Zstudy";
   $("#brand").href = `#/${cid}`;
+  $(".brand-mark").href = `#/${cid}`;
   let label = $("#zs-course-name");
   if (!label && $("#brand")) { label = document.createElement("span"); label.id = "zs-course-name"; label.className = "zs-course-name"; $("#brand").after(label); }
   if (label) label.textContent = S.course.title || "";
@@ -500,7 +523,7 @@ $("#sidebar").addEventListener("click", (e) => {
 function renderHome() {
   S.course = null; S.cid = null; S.studyPage = false;
   applyLook();
-  $("#brand").textContent = "Zstudy"; $("#brand").href = "#/co2013";
+  $("#brand").textContent = "Zstudy"; $("#brand").href = "#/"; $(".brand-mark").href="#/";
   const label = $("#zs-course-name"); if (label) label.textContent = "";
   setPageTitle("");
   setChrome({ sidebar: false });
@@ -536,6 +559,7 @@ function renderDashboard() {
   const target = (last && !isDone(last.id)) ? last : next;
   $("#main").innerHTML = `<div class="page wide">
     <div class="hero"><h1 class="page-title">${esc(S.course.title)}</h1><p>${esc(S.course.description)}</p>
+      <button type="button" class="cd-tab" id="lp-concepts" hidden>Khái niệm</button>
       <div class="big-progress"><strong>${overall.pct}%</strong><div class="lava-track"><div class="lava-fill" style="width:0"></div></div></div>
       ${target ? `<a class="btn" href="#/${S.cid}/l/${target.id}">${S.state.done.length || target === last ? "Học tiếp" : "Bắt đầu"}: ${esc(target.title)}</a>`
                : `<p><strong>Bạn đã hoàn thành tất cả bài học hiện có.</strong></p>`}
@@ -549,7 +573,10 @@ function renderDashboard() {
         <div><div class="stat">${soon ? "Sắp ra mắt" : `${counts.done} / ${counts.total} bài`}</div>
           <div class="lava-track"><div class="lava-fill" style="width:${counts.pct}%"></div></div></div></div>`;
     }).join("")}</div>${STATIC ? backupRow() : ""}</div>`;
-  if (STATIC) wireBackup();
+  if (STATIC) {
+    wireBackup();
+    openLessonGlossary(null);
+  }
   requestAnimationFrame(() => { const f = $(".big-progress .lava-fill"); if (f) f.style.width = overall.pct + "%"; });
 }
 
@@ -671,11 +698,19 @@ function wireLessonSteps() {
   buttons.forEach((b) => { const el = document.getElementById(b.dataset.step); if (el) io.observe(el); });
 }
 
+function openLessonGlossary(id) {
+  conceptScope?.abort();
+  conceptScope = new AbortController();
+  const { signal } = conceptScope;
+  const cid = S.cid;
+  import("/concepts.js").then(mod => mod.attachLesson(cid, id, signal));
+}
+
 function renderLesson(id) {
   const list = allLessons(), i = list.findIndex((x) => x.id === id);
   if (i < 0) { setChrome(); setPageTitle("Không tìm thấy bài học"); $("#main").innerHTML = `<div class="page"><p class="empty">Không tìm thấy bài học này. <a href="#/${S.cid}">Quay lại khóa học</a></p></div>`; return; }
   const lesson = list[i], prev = list[i - 1], next = list[i + 1];
-  S.state.last = lesson.id; saveState();
+  S.state.last = lesson.id; S.state.lastVisit = Date.now(); saveState();
   setChrome({ notesKey: lesson.id });
   setPageTitle(lesson.title);
   const videos = lesson.videos || [];
@@ -686,7 +721,7 @@ function renderLesson(id) {
     <div class="crumbs">${esc(lesson.section.title)}</div>
     <h1 class="page-title">${esc(lesson.title)}</h1>
     <p class="meta">${[duration, videos.length ? `${videos.length} video` : "", (lesson.practice || []).length ? `${lesson.practice.length} câu luyện tập` : ""].filter(Boolean).join(" · ")}</p>
-    ${lessonSteps(lesson)}
+    <div class="zs-lesson-nav">${lessonSteps(lesson)}<button type="button" class="cd-tab" id="lp-concepts" hidden>Khái niệm</button></div>
     ${videos.length ? `<section class="block video-block" id="step-watch" aria-label="Xem"></section>` : ""}
     <section class="block" id="step-read"><div class="step-label">Bước ${videos.length ? 2 : 1} · Đọc</div><div class="prose">${md(body)}</div></section>
     ${(lesson.practice || []).length ? `<section class="block" id="step-practice"><div class="step-label">Bước ${videos.length ? 3 : 2} · Luyện tập</div><h2>Luyện tập</h2><div id="practice"></div></section>` : ""}
@@ -719,6 +754,7 @@ function renderLesson(id) {
 
   const host = $("#practice");
   (lesson.practice || []).forEach((practice, index) => host.append(practice.type === "quiz" ? quizCard(practice, { heading: practice.title || `Câu ${index + 1}` }) : codeCard(practice)));
+  if (STATIC) openLessonGlossary(lesson.id);
   if (STATIC && next) idle(() => window.LocalBackend.warmLesson(S.cid, next.id));  // the likely next click
 }
 
@@ -743,7 +779,15 @@ function quizCard(quiz, { onResult = lessonQuizResult(quiz), heading = "Kiểm t
     if (!right) picked.closest(".option").classList.add("wrong");
     ex.hidden = false;
     ex.innerHTML = `<strong>${right ? "Chính xác." : "Chưa đúng."}</strong> ${md(quiz.explanation || "")}`;
+    // Rechecking the same selection is a single attempt. In a scheduled
+    // review the first submitted answer is final for that review card.
+    if (el.dataset.answered || el.dataset.checked === picked.value) return;
+    el.dataset.checked = picked.value;
+    const attempts = S.state.quizAttempts ||= {};
+    const prev = attempts[quiz.id] || { n: 0, right: 0 };
+    attempts[quiz.id] = { n: prev.n + 1, right: prev.right + Number(right), last: Number(right), time: Date.now() };
     onResult(right, el);
+    saveState();
   };
   return el;
 }
@@ -761,11 +805,12 @@ function lessonQuizResult(quiz) {
 
 // A code exercise: editor, Check (runs the tests), Run, solution and reset. Saves as you type.
 function codeCard(exercise) {
+  const { cid, state } = S;
   const lang = exercise.language || S.course.language || "python";
   const el = document.createElement("div");
   el.className = "card practice";
   el.dataset.practiceId = exercise.id;
-  const passed = () => S.state.passed.includes(exercise.id);
+  const passed = () => state.passed.includes(exercise.id);
   el.innerHTML = `<div class="practice-head"><h3>${esc(exercise.title)}</h3>
       <span><span class="badge">${{ python: "Python", javascript: "JavaScript", typescript: "TypeScript" }[lang]}</span> ${exercise.needs_api_key ? `<span class="badge key" title="Chạy sẽ dùng khóa API thật trong .env; Kiểm tra thì miễn phí và ngoại tuyến">Dùng khóa API khi chạy</span> ` : ""}<span class="badge status"></span></span></div>
     <div class="prose">${md(exercise.prompt.replace(/^\s*# [^\n]*\n/, ""))}</div>
@@ -789,19 +834,20 @@ function codeCard(exercise) {
     extraKeys: { Tab: (editor) => editor.replaceSelection(lang === "python" ? "    " : "  "), "Cmd-Enter": () => go("run"), "Ctrl-Enter": () => go("run"), "Shift-Enter": () => go("check") },
   });
   let loaded = false;  // never save over the learner's file before it has loaded
-  api(`/courses/${S.cid}/code/${exercise.id}`).then((code) => { cm.setValue(code); cm.clearHistory(); loaded = true; cm.on("change", () => save()); setTimeout(() => cm.refresh(), 0); })
+  api(`/courses/${cid}/code/${exercise.id}`).then((code) => { cm.setValue(code); cm.clearHistory(); loaded = true; cm.on("change", () => save()); setTimeout(() => cm.refresh(), 0); })
     .catch(() => { codeStatus.className = "save-status code-status bad"; codeStatus.textContent = "Không tải được mã đã lưu"; });
 
   const codeStatus = $(".code-status", el);
   const save = debounce(async () => {
     if (!loaded) return;
-    try { await api(`/courses/${S.cid}/code/${exercise.id}`, { method: "PUT", body: cm.getValue(), text: true }); codeStatus.className = "save-status code-status"; codeStatus.textContent = "Đã lưu"; }
+    try { await api(`/courses/${cid}/code/${exercise.id}`, { method: "PUT", body: cm.getValue(), text: true }); codeStatus.className = "save-status code-status"; codeStatus.textContent = "Đã lưu"; }
     catch (e) { codeStatus.className = "save-status code-status bad"; codeStatus.textContent = "Lưu thất bại"; }
   }, 800);
 
+  exerciseSaves.add(save);
   const out = $(".output", el);
   if (STATIC) {  // web version: get the runtime ready once the exercise is on screen
-    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); window.LocalBackend.warm(S.cid, exercise.id); } });
+    const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); window.LocalBackend.warm(cid, exercise.id); } });
     io.observe(el);
   }
   // Runs the learner's code (mode "run") or its tests (mode "check") and shows the output.
@@ -820,13 +866,13 @@ function codeCard(exercise) {
     window.addEventListener("learnpack-runner", onStatus);
     if (STATIC && window.WebRunner.status()) busy(window.WebRunner.status());  // still loading from the warm-up
     try {
-      const result = await api(`/courses/${S.cid}/run`, { method: "POST", body: { practice: exercise.id, code: cm.getValue(), mode } });
+      const result = await api(`/courses/${cid}/run`, { method: "POST", body: { practice: exercise.id, code: cm.getValue(), mode } });
       let html = "";
       if (mode === "check") {
         const ok = result.results.every((t) => t.passed), passedCount = result.results.filter((t) => t.passed).length;
         html += `<p class="${ok ? "summary-ok" : "summary-bad"}">${ok ? "Đạt tất cả kiểm thử." : `Đạt ${passedCount}/${result.results.length} kiểm thử.`}</p>`;
         html += `<ul class="results">${result.results.map((t) => `<li class="${t.passed ? "pass" : "fail"}"><span class="mark">${t.passed ? "✓" : "✗"}</span><span>${esc(t.name.replace(/^test_/, "").replaceAll("_", " "))}${t.passed ? "" : `<span class="err">${esc(t.error.trim())}</span>`}</span></li>`).join("")}</ul>`;
-        if (ok && !passed()) { S.state.passed.push(exercise.id); saveState(); }
+        if (ok && !passed() && state === S.state) { state.passed.push(exercise.id); saveState(); }
         paintStatus();
       }
       const stdout = esc(result.stdout || "");
@@ -1148,8 +1194,7 @@ function applyLook() {
   }
 }
 
-// The header brand always links to the course dashboard: Zstudy has one built-in course and no
-// all-courses menu. (The old LearnPack course switcher is intentionally gone.)
+// The brand returns to the current dashboard. The course chooser is handled by the bridge.
 
 // ---------- in-app browser: links open in a panel, not in new tabs ----------
 // Sites that allow framing load live. Sites that refuse are fetched by the server and shown as a

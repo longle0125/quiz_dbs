@@ -94,7 +94,7 @@
     const parts = raw.split("?")[0].replace(/^#\/?/, "").split("/").filter(Boolean).map(decode);
     const cid = parts[0], kind = parts[1], id = parts[2];
     const course = (typeof S !== "undefined" && S && S.course) || null;
-    const known = (typeof S !== "undefined" && S && S.cid) || (course && course.id) || "co2013";
+    const known = (typeof S !== "undefined" && S && S.cid) || (course && course.id) || cid;
     const base = { type: "zstudy-route", hash: raw };
 
     if (!cid || cid !== known) return Object.assign(base, { view: "other", lessonId: null, title: document.title || "" });
@@ -115,6 +115,10 @@
 
   let readySent = false, lastRouteKey = "";
   function announce() {
+    const state = typeof S !== "undefined" && S;
+    const cid = state && state.cid;
+    const home = cid && state.courses?.[0]?.id!==cid ? '/s/'+encodeURIComponent(cid)+'/#home' : '/#home';
+    for (const link of document.querySelectorAll('[data-zs-home]')) link.href=home;
     if (!EMBEDDED) return;
     if (!readySent) {
       readySent = true;
@@ -167,6 +171,12 @@
     if (!target) return;
 
     // "Về Zstudy": ask the parent to go home; in a standalone tab the link navigates to /#home.
+    if (EMBEDDED && target.closest(".zs-subject-list")) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      post({type:"zstudy-select"});
+      return;
+    }
     if (EMBEDDED && target.closest("[data-zs-home]")) {
       event.preventDefault();
       event.stopImmediatePropagation();

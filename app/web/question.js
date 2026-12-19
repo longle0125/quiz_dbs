@@ -1,8 +1,10 @@
 import {$,$$,qs,ls,state,save,esc,txt,icon,action,bookMark,noteBtn,chapter,smallBtn,category,labels,refs,prompt,toast,refreshNav} from './core.js';
-import {fragment,attachPaper} from './papers.js';
+import {linkTerms} from './glossary.js';
+import {paperViews} from './assessment.js';
+import {has} from './core.js';
 import {figure} from './library.js';
 import {letters,acceptable,answered,pending,weight,fraction,points,recordOnce} from './assessment.js';
-import {board,enableBoard} from './sketch.js';
+const sketch=has('erdDraw')?await import('./sketch.js'):null;
 
 const flagIcon=(s,id)=>`<button class="icon-btn flag-btn ${s.marks[id]?'on':''}" title="Đánh dấu xem lại" aria-label="Đánh dấu xem lại" aria-pressed="${!!s.marks[id]}" id="mark">${icon('flag',18)}</button>`;
 function choices(s,q,locked){
@@ -27,7 +29,7 @@ function fields(s,q,locked){
  return `<div class="essay"><label for="answer">Bài làm của bạn</label>
  ${locked?`<div class="written-answer ${code?'mono':''}">${txt(v)||`<span class="muted">${answered(s,q.id)?'Xem hình bên dưới.':'Chưa trả lời.'}</span>`}</div>`:
  `<textarea id="answer" rows="${code?9:6}" maxlength="18000" ${code?'class="mono"':''} spellcheck="false" placeholder="${code?'Viết câu lệnh và giải thích nếu cần…':'Trình bày từng ý hoặc sử dụng bảng vẽ bên dưới…'}">${esc(v)}</textarea><span class="caption">${code?'Bài viết tự chấm theo tiêu chí. Chạy truy vấn SQLite trong Phòng SQL.':'Sau khi làm xong, đối chiếu lời giải để tự chấm từng ý.'}</span>`}
- ${board(s,q,locked)}</div>`;
+ ${sketch?.board(s,q,locked)||''}</div>`;
 }
 function rubric(s,q){
  const status=s.rubrics[q.id]||{ticks:[]},w=weight(s,q);
@@ -49,7 +51,7 @@ function explanation(s,q){
  ${essay?'':`<strong>Đáp án ${esc(acceptable(q))}${q.paper?'':q.kind==='choice'?' · '+esc(q.options[q.answer]):''}</strong>`}
  <div class="why">${q.why.split('\n').map(line=>`<div class="${/^(?:SELECT|INSERT|WITH|FROM|DELETE|ALTER|(?:CREATE|RETURN|DECLARE|SET|UPDATE|JOIN|WHERE|GROUP|ORDER|AND|HAVING|BEGIN|END)\b|  )/i.test(line)?'mono':''}">${esc(line)||'<br>'}</div>`).join('')}</div></section>
  ${essay&&yes?rubric(s,q):''}
- <div class="answer-refs"><a href="#lesson/${q.lesson}" class="inline">${icon('book-open',17)} ${esc(lesson.title)} ${icon('arrow-right',16)}</a>
+ <div class="answer-refs"><button type="button" class="cd-tab" hidden>Khái niệm</button><a href="#lesson/${q.lesson}" class="inline">${icon('book-open',17)} ${esc(lesson.title)} ${icon('arrow-right',16)}</a>
  ${refs(source)}</div>`;
 }
 export function question(s,q,index,locked,review=false){
@@ -59,14 +61,14 @@ export function question(s,q,index,locked,review=false){
  <div class="q-head"><div class="q-tags"><b>Câu ${index+1}</b><span class="badge">${labels[q.kind]}</span>${test?`<small>${points(weight(s,q))} điểm</small>`:''}
  ${showMeta?`<small>Chương ${q.ch}${q.paper?' · '+esc(q.title):q.tag?' · '+esc(q.tag):''}</small>`:''}</div>
  <div class="group">${review||s.kind==='single'?'':flagIcon(s,q.id)}${bookMark(q.id)}${showMeta?noteBtn(q.id):''}</div></div>
- ${q.paper?fragment(q):`<div class="question-prompt">${prompt(q.prompt)}</div>${q.fig?figure(q.fig):''}`}
+ ${q.paper?paperViews.fragment(q):`<div class="question-prompt">${prompt(q.prompt)}</div>${q.fig?figure(q.fig):''}`}
  ${fields(s,q,locked)}
  ${locked?explanation(s,q):''}
  </article>`;
 }
 export function mountQuestion(root,s,q,locked,changed,graded){
  const id=q.id;
- if(q.paper)attachPaper(root,q);
+ if(q.paper)paperViews.attachPaper(root,q);
  const mark=$('#mark',root);
  if(mark)mark.onclick=()=>{
    if(s.marks[id])delete s.marks[id];else s.marks[id]=true;
@@ -83,8 +85,9 @@ export function mountQuestion(root,s,q,locked,changed,graded){
      }
      changed();
    };
-   enableBoard(root,s,q,changed);
+   if(q.kind==='write')sketch?.enableBoard(root,s,q,changed);
  }
+ if(locked)linkTerms(q.lesson,$('.explain .why',root),$('.answer-refs .cd-tab',root));
  const criteria=$$('[data-crit]',root);
  if(!criteria.length)return;
  const score=()=>{

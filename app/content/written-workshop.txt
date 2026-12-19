@@ -1,0 +1,106 @@
+##eer-rental|special|Đội xe cho thuê và lịch bảo dưỡng|Vẽ EERD|2B:27|2B:29|2A:47|2A:64|book:141
+--
+Công ty có XE với mã xe và biển số duy nhất. Mỗi xe là đúng một trong hai loại XE_MAY (dung tích) hoặc O_TO (số chỗ). Mỗi xe có thể có nhiều lần bảo dưỡng. Số lần chỉ duy nhất trong phạm vi từng xe. Mỗi lần ghi ngày, chi phí và có ít nhất một kỹ thuật viên tham gia. Kỹ thuật viên có mã riêng, có thể chưa làm lần nào. Ghi tổng số giờ của từng người cho từng lần. Vẽ EERD, ghi khóa, ràng buộc và vị trí của số giờ.
+--
+Chọn MaXe làm khóa XE và đặt BienSo là khóa ứng viên còn lại. XE_MAY và O_TO kế thừa định danh XE, mang thuộc tính riêng DungTich và SoCho.
+Dùng chuyên biệt hóa toàn phần và rời nhau (đường đôi, ký hiệu d). Mỗi XE thuộc đúng một lớp con.
+BAO_DUONG là thực thể yếu, có khóa bộ phận SoLan, cùng Ngay và ChiPhi. Liên kết định danh XE (0,N) — CÓ — (1,1) BAO_DUONG. Khóa đầy đủ là (MaXe, SoLan).
+KTV(MaKTV) (0,N) — THAM_GIA — (1,N) BAO_DUONG. SoGio thuộc THAM_GIA vì giá trị phụ thuộc đồng thời người và lần.
+--
+Xác định hai khóa của XE và thuộc tính riêng của từng kiểu con.
+Biểu diễn toàn phần và rời nhau, nêu rõ ý nghĩa của cả hai.
+Định danh lần bảo dưỡng theo xe và thể hiện đúng hai cận tham gia.
+Ghi đúng khóa kỹ thuật viên, hai cận của THAM_GIA và thuộc tính số giờ.
+
+##ra-prerequisite|join|Sinh viên đủ điều kiện học môn|Đại số quan hệ|3B:15|3B:29|3B:32|3B:53|lab:1|@lab1
+--
+Dựa vào hai vai của COURSE trong hình, dùng các quan hệ SV(SId), DAT(SId, CourseNo), PREREQ(CourseNo, RequiredNo). DAT lưu môn đã đạt. Chỉ xét điều kiện tiên quyết trực tiếp. Viết đại số quan hệ để lấy mã mọi sinh viên đã đạt tất cả môn tiên quyết của môn M, kể cả người chưa có dòng DAT nếu M không đòi môn nào. Giải thích vì sao chỉ chia DAT cho tập môn yêu cầu có thể thiếu người.
+--
+T = ρ CourseNo←RequiredNo (π RequiredNo (σ CourseNo='M' (PREREQ))). Đổi tên sau phép chiếu để cùng lược đồ với cột môn trong DAT.
+THIEU = (SV × T) − DAT. Mỗi cặp trong THIEU diễn tả một sinh viên và một môn bắt buộc mà người đó chưa đạt.
+KQ = SV − π SId (THIEU). Nếu T rỗng thì THIEU rỗng nên trả toàn bộ SV.
+DAT ÷ T chỉ xét ứng viên trong π SId(DAT). Khi T rỗng, một sinh viên chưa có kết quả học tập không nằm trong miền ứng viên này.
+--
+Lọc PREREQ theo đúng vai, chiếu và đổi tên đúng thuộc tính.
+Dựng đủ cặp yêu cầu trên toàn bộ SV và trừ DAT.
+Loại các sinh viên còn thiếu môn bằng phép chiếu và hiệu.
+Giải thích chính xác trường hợp tập yêu cầu rỗng.
+
+##sql-latest|subquery|Lần thi mới nhất, kể cả sinh viên chưa thi|SQL|4A:57|4A:62|4A:69|book:247
+--
+SV(MaSV, Ten) và THI(MaSV, MaMH, Lan, Diem). Khóa của THI là (MaSV, MaMH, Lan). Lan là số nguyên dương, Diem có thể NULL. Viết một truy vấn trả mỗi sinh viên đúng một lần, kèm Lan và Diem của lần thi có Lan lớn nhất cho CO2013. Sinh viên chưa thi môn này vẫn xuất hiện. Giải thích tại sao MAX(Diem) không đáp ứng yêu cầu.
+--
+SELECT s.MaSV, s.Ten, t.Lan, t.Diem
+FROM SV AS s
+LEFT JOIN THI AS t
+  ON t.MaSV = s.MaSV AND t.MaMH = 'CO2013'
+  AND NOT EXISTS (
+    SELECT 1 FROM THI AS u
+    WHERE u.MaSV = t.MaSV AND u.MaMH = t.MaMH
+      AND u.Lan > t.Lan
+  )
+Điều kiện đặt trong ON giữ lại cả sinh viên chưa có lần thi. Khóa ghép bảo đảm chỉ một dòng có số lần cao nhất cho mỗi người và môn. Cũng có thể dùng ROW_NUMBER sau khi lọc đúng môn hoặc nối lại với kết quả MAX(Lan).
+Ví dụ điểm lần 1 là 9, lần 2 là 6. Đáp án cần 6, trong khi MAX(Diem) trả 9. Nếu lần mới nhất chưa nhập điểm thì vẫn phải lấy lần đó.
+--
+Giữ mọi sinh viên, kể cả người chỉ thi môn khác.
+Xét đúng môn CO2013 trong từng nhóm của một sinh viên.
+Chọn dòng mới nhất duy nhất và trả đúng điểm trên dòng ấy, kể cả NULL.
+Nêu phản ví dụ cho MAX(Diem).
+
+##fd-depot|decompose|Lịch trực và hai cách phân rã|Chuẩn hóa|5:35|5:62|5:64|5:68|book:544
+--
+Xét R(A,B,C,D) nguyên tử với F = {A → B, B → C, C → B, AC → D}. Tìm tất cả khóa ứng viên và dạng chuẩn cao nhất đến BCNF. Rút gọn F rồi đề xuất một phân rã BCNF vừa không mất mát vừa bảo toàn F. Kiểm tra thêm phương án tách thành AB và BCD có nối không mất mát không.
+--
+A không có ở vế phải nên mọi khóa chứa A. Từ A suy ra B rồi C, đủ AC để suy ra D. Khóa duy nhất là A.
+Vì chỉ có khóa đơn A và không có FD từ tập rỗng nên đạt 2NF. B → C vi phạm 3NF vì B không là siêu khóa và C không prime.
+Thay AC → D bằng A → D, do A → C. Ngược lại A → D suy ra AC → D. Phủ có thể lấy {A → B, B → C, C → B, A → D}.
+Tách BC và ABD. Giao B xác định BC nên nối không mất mát. B và C đều là khóa trong BC. Trong ABD, mọi FD không tầm thường đều có vế trái chứa khóa A. Cả hai đạt BCNF và giữ được toàn bộ phủ.
+Với AB và BCD, giao B có B⁺ = BC, không xác định A hoặc D. Phép tách này không bảo đảm nối không mất mát.
+--
+Chứng minh A vừa là khóa vừa là khóa duy nhất.
+Xác định đúng 2NF và chỉ ra vi phạm 3NF.
+Lập luận tương đương khi thay AC → D bằng A → D.
+Đưa ra hai lược đồ BCNF và chứng minh tính không mất mát cùng bảo toàn FD.
+Bác bỏ phương án AB và BCD bằng bao đóng của giao.
+
+##index-range|btree|Đếm I/O cho một truy vấn khoảng|Tính toán|6:74|6:76|book:648|@bt
+--
+Dùng cây B+ trong hình. Mỗi nút chiếm đúng một khối, các lá nối sang phải theo thứ tự và mỗi khóa dữ liệu ở lá trỏ tới một bản ghi. Các khóa bằng mốc phân cách đi sang phải. Hãy liệt kê các khóa thỏa 20 ≤ k < 65. Tìm lá đầu tiên từ gốc rồi lần theo con trỏ lá cho đến khi đọc thấy khóa đầu tiên không thỏa cận trên. Lúc đầu chỉ gốc ở bộ nhớ. Tính I/O chỉ mục và tổng I/O khi mỗi bản ghi cần lấy nằm ở một khối dữ liệu khác nhau, chưa có trong bộ nhớ.
+--
+Theo mốc 40 đi sang trái, gặp 20 thì sang phải đến L2. Từ L2 chuyển sang L3 rồi sang L4 để gặp 65 và dừng.
+L2 cho 20, 25, 31. L3 cho 40, 42. Không lấy 65, không tính lại các khóa phân cách ở nút trong.
+Chỉ mục cần 1 lần đọc nút trong bên trái và 3 lần đọc lá L2, L3, L4. Gốc đã có sẵn, không cần đọc nút trong bên phải. Tổng I/O chỉ mục là 4.
+Lấy năm bản ghi cần 5 lần đọc dữ liệu. Tổng cộng 4 + 5 = 9 I/O theo đúng quy tắc dừng của đề.
+--
+Tìm đúng L2 và giải thích nhánh khi khóa bằng mốc.
+Liệt kê đúng năm khóa theo thứ tự, xử lý đúng cận mở.
+Tính đúng 4 lần đọc chỉ mục và giải thích việc đọc L4.
+Cộng đúng chi phí dữ liệu thành 9 lần đọc.
+
+##dac-paths|dac|Thu hồi quyền qua nhiều đường|Bảo mật|7:31|7:32|4A:111|@grant
+--
+Mỗi mũi tên trong hình cấp quyền SELECT trên R. Chỉ cạnh ghi GO có quyền cấp tiếp. Ban đầu không có quyền nào khác. O lần lượt (1) thu hồi SELECT trực tiếp từ B, (2) thu hồi riêng quyền cấp tiếp của A theo CASCADE, (3) cấp lại SELECT cho B nhưng không cấp GO. Sau mỗi bước, liệt kê những ai trong A, B, C còn đọc được và ai còn có thể cấp tiếp. Giải thích sự khác biệt giữa bước 1 và bước 2.
+--
+Sau bước 1, A, B, C đều đọc được. Chỉ A có thể cấp tiếp. Cạnh O → B mất nhưng đường O → A → B vẫn còn.
+Sau bước 2, chỉ A đọc được và không ai trong ba người còn được cấp tiếp. A giữ SELECT của chính mình. Hai quyền phụ thuộc vào GO của A bị thu hồi dây chuyền, không có đường thay thế cho B hoặc C.
+Sau bước 3, A và B đọc được, C chưa có quyền. Không ai trong ba người có GO. Việc cấp trực tiếp lại cho B không phục hồi các cạnh đã bị thu hồi.
+--
+Ghi đủ người đọc và người có GO sau bước 1, giải thích đường thay thế.
+Phân biệt quyền SELECT và GO của A khi thu hồi.
+Suy ra chính xác hai quyền phụ thuộc bị mất ở bước 2.
+Ghi đúng trạng thái cuối và giải thích vì sao C chưa được cấp lại.
+
+##graph-peers|graph|Tìm bạn học chung bằng Cypher|Đọc hình|8:24|8:27|8:28|book:934|@graph
+--
+Theo đồ thị trong hình, mỗi cạnh HOC đi từ người học tới môn. Viết Cypher trả danh sách mã những người khác học chung ít nhất một môn với A. Mỗi mã chỉ được xuất hiện một lần. Cho biết kết quả trên hình và giải thích kết quả trung gian nếu thêm cạnh B → X cùng nhãn HOC.
+--
+MATCH (a {id:'A'})-[:HOC]->(m)<-[:HOC]-(b)
+WHERE b <> a
+RETURN DISTINCT b.id
+Hai mũi tên cùng trỏ tới một đỉnh môn. Điều kiện b <> a loại chính người đang xét, còn DISTINCT gộp các kết quả có cùng mã.
+Ban đầu chỉ B học chung Y với A. Sau khi thêm B → X, có hai đường khớp qua X và Y. Hai dòng trung gian đều có b.id bằng B nên đầu ra vẫn chỉ có B.
+--
+Cố định A và nối hai cạnh cùng hướng vào một môn.
+Loại chính A và dùng DISTINCT trên mã người học.
+Nêu đúng kết quả ban đầu qua Y.
+Giải thích hai đường khớp sau thay đổi và vì sao đầu ra không đổi.

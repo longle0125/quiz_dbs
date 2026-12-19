@@ -1,4 +1,6 @@
-# Zstudy: kiến trúc hiện tại và lộ trình đa môn học
+# Zstudy và lộ trình đa môn học
+
+> **Cập nhật triển khai.** Bản CO2013 hiện đọc manifest trong `app/subjects/co2013/` qua `app/catalog.py`. Máy chủ cung cấp `/api/subjects` và các đường dẫn `/api/subjects/co2013/{course,exams,concepts,lab,sources}`. Các liên kết cũ vẫn hoạt động, bao gồm `/#knowledge` và `/#exam`. LearnPack và Zstudy dùng chung `web/concepts.js`. Phần bên dưới ghi lại thiết kế gốc và các đề xuất dài hạn.
 
 Tài liệu này trả lời hai câu hỏi:
 
@@ -15,7 +17,7 @@ Trình duyệt
 │  ├─ localStorage: zstudy.CO2013.v1 (tiến độ, ghi chú, lịch sử, bài SQL…)
 │  ├─ /api/sql  → sql_lab.py + SQLite
 │  └─ #knowledge ──iframe──► LearnPack (web/learnpack, IndexedDB "learnpack")
-│                              └─ #/co2013 ← packs/co2013.json (48 bài, 198 quiz)
+│                              └─ #/co2013 ← packs/co2013.json (48 bài, 246 quiz)
 └─ PDF/đề cương/slide: library/*.pdf + library/text/*.json
 ```
 

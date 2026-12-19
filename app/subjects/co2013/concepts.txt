@@ -1,0 +1,443 @@
+#data
+Dữ liệu|Data|Sự kiện có thể được ghi lại. Giá trị 8,5 là dữ liệu, cần biết đối tượng và thang đo để diễn giải.
+Thông tin|Information|Ý nghĩa rút ra khi đặt dữ liệu trong ngữ cảnh. Chẳng hạn từ điểm và ngưỡng đạt có thể kết luận sinh viên đã qua môn.
+Siêu dữ liệu|Metadata|Dữ liệu mô tả dữ liệu khác, như tên cột, kiểu, giới hạn và ràng buộc của bảng.
+Cơ sở dữ liệu|Database|Tập dữ liệu có quan hệ logic, phản ánh một miền thực tế và phục vụ những mục đích xác định.|CSDL
+Miniworld|Miền thực tế|Phần thế giới mà hệ thống chọn để mô hình hóa, ví dụ các môn học, lớp và lượt đăng ký ở một trường.
++Catalog|Danh mục hệ thống|Nơi DBMS lưu mô tả đối tượng và ràng buộc của cơ sở dữ liệu.|System catalog
++DBMS
+
+#dbms
+DBMS|Database Management System|Phần mềm cho phép định nghĩa, tạo lập, truy vấn, cập nhật và kiểm soát truy cập cơ sở dữ liệu.|Hệ quản trị cơ sở dữ liệu~Hệ quản trị CSDL
+Dư thừa dữ liệu|Data redundancy|Cùng một sự kiện được lưu ở nhiều nơi. Nếu các bản sao cập nhật lệch nhau, cơ sở dữ liệu có thể mất nhất quán.
+Giao dịch|Transaction|Một đơn vị xử lý gồm một hay nhiều thao tác dữ liệu cần được áp dụng trọn vẹn hoặc hoàn tác.
+Độc lập chương trình và dữ liệu|Program–data independence|Mô tả dữ liệu tách khỏi chương trình ứng dụng, giúp thay đổi một số chi tiết lưu trữ mà ít ảnh hưởng mã sử dụng dữ liệu.
++Catalog
++Siêu dữ liệu
++Độc lập dữ liệu
+
+#roles
+DBA|Database Administrator|Người quản trị cơ sở dữ liệu, chịu trách nhiệm phân quyền, theo dõi hiệu năng, sao lưu và phục hồi.
+Bộ xử lý truy vấn|Query processor|Phân tích, kiểm tra và chuyển truy vấn thành các phép toán có thể thực thi.
+Bộ tối ưu truy vấn|Query optimizer|So sánh các kế hoạch thực thi tương đương dựa trên chi phí ước tính rồi chọn một kế hoạch.
+Bộ quản lý lưu trữ|Storage manager|Điều phối việc lưu và truy xuất dữ liệu vật lý cho những thao tác do DBMS yêu cầu.
+Bộ đệm|Buffer|Vùng bộ nhớ lưu tạm các trang dữ liệu. Nếu trang cần tìm đã có ở đây thì có thể tránh một lần đọc đĩa.|Vùng đệm
++DBMS
++Catalog
+
+#schema
+Lược đồ|Schema|Mô tả cấu trúc và quy tắc hợp lệ của cơ sở dữ liệu, thường ổn định hơn nội dung tại một thời điểm.|Database schema
+Trạng thái|Database state|Các giá trị thực sự đang có trong cơ sở dữ liệu tại một thời điểm. Hai trạng thái khác nhau có thể cùng tuân theo một lược đồ.|Instance~Snapshot~State
+Ba mức|Three-schema architecture|Mức ngoài mô tả góc nhìn ứng dụng, mức khái niệm mô tả toàn hệ thống và mức trong mô tả cách lưu vật lý.|ANSI/SPARC
+Độc lập dữ liệu|Data independence|Khả năng thay đổi lược đồ ở một mức mà vẫn giữ giao diện dành cho mức ngay phía trên.
+Độc lập logic|Logical data independence|Đổi lược đồ khái niệm trong khi giữ nguyên các góc nhìn ngoài cần thiết cho chương trình.|Độc lập dữ liệu logic
+Độc lập vật lý|Physical data independence|Đổi tổ chức tệp hay đường truy cập mà vẫn giữ nguyên lược đồ khái niệm.|Độc lập dữ liệu vật lý
++View
+
+#language
+DDL|Data Definition Language|Nhóm lệnh tạo và thay đổi cấu trúc như CREATE TABLE, ALTER TABLE và DROP TABLE.
+DML|Data Manipulation Language|Nhóm thao tác truy vấn, thêm, sửa hoặc xóa dữ liệu. Một số cách phân loại tách riêng SELECT thành DQL.
+DCL|Data Control Language|Các lệnh điều khiển quyền như GRANT và REVOKE.
+OLTP|Online Transaction Processing|Xử lý nhiều giao dịch nghiệp vụ ngắn trên dữ liệu hiện hành, chẳng hạn ghi nhận từng lượt đăng ký.
+OLAP|Online Analytical Processing|Phân tích số liệu tổng hợp theo nhiều chiều như thời gian, khoa và khóa tuyển sinh.
+Kho dữ liệu|Data warehouse|Kho tích hợp dữ liệu từ nhiều nguồn, thường chứa lịch sử phục vụ phân tích và báo cáo.
+Data mart|Kho dữ liệu chuyên đề|Phần dữ liệu tập trung vào một nhóm người dùng hoặc chủ đề, chẳng hạn báo cáo riêng cho phòng đào tạo.
++SQL
++Giao dịch
+
+#entity
+Thực thể|Entity|Một đối tượng có thể nhận diện riêng trong miền thực tế, ví dụ sinh viên có mã 241001.
+Kiểu thực thể|Entity type|Mô tả chung cho các thực thể có cùng tập thuộc tính. SINHVIEN là một kiểu, từng sinh viên là một thể hiện.
+Thuộc tính|Attribute|Đặc trưng có giá trị dùng để mô tả một thực thể hoặc một lần tham gia liên kết.
+Thuộc tính phức hợp|Composite attribute|Thuộc tính tách được thành thành phần có ý nghĩa riêng, chẳng hạn địa chỉ gồm đường, phường và thành phố.|Thuộc tính kết hợp
+Đa trị|Multivalued attribute|Có thể nhận nhiều giá trị cho cùng một thực thể, như tập số điện thoại. Trong Chen dùng oval đôi.|Thuộc tính đa trị
+Thuộc tính dẫn xuất|Derived attribute|Giá trị tính từ dữ liệu khác, chẳng hạn tuổi được xác định từ ngày sinh và ngày hiện tại.|Suy dẫn
+Khóa|Key|Một tập thuộc tính đủ để phân biệt các đối tượng và tối thiểu theo phép bao hàm. Có thể có nhiều khóa cùng thỏa.
+ERD|Entity–Relationship Diagram|Sơ đồ thực thể và liên kết diễn tả đối tượng, đặc trưng và ràng buộc trong thiết kế khái niệm.|Mô hình ER
+
+#cardinality
+Tỷ số lực lượng|Cardinality ratio|Cận trên của số lần tham gia liên kết nhị phân, thường ghi 1:1, 1:N hoặc M:N.|Tỉ số lực lượng
+Tham gia toàn phần|Total participation|Mọi thực thể phía đang xét phải tham gia ít nhất một lần. Ký pháp Chen dùng đường đôi.
+Tham gia bộ phận|Partial participation|Có thể tồn tại thực thể không tham gia lần liên kết nào. Cận dưới bằng 0.
+(min,max)|Min–max notation|Cặp số cạnh một kiểu thực thể chỉ số lần tối thiểu và tối đa một thực thể phía đó tham gia liên kết.|(min, max)
++Thực thể
++ERD
++Liên kết 1:N
+
+#weak
+Thực thể yếu|Weak entity|Đối tượng cần khóa của chủ sở hữu cùng khóa bộ phận để được định danh. Trong Chen, kiểu yếu có khung chữ nhật đôi.
+Khóa bộ phận|Partial key|Thuộc tính phân biệt những thực thể yếu có cùng chủ. Giá trị được phép trùng khi chủ khác nhau.|Discriminator
+Phụ thuộc định danh|Identifying relationship|Liên kết qua đó thực thể yếu nhận một phần định danh từ chủ. Phía yếu tham gia toàn phần.|Liên kết định danh
+Thực thể mạnh|Strong entity|Đối tượng có khóa riêng đủ để nhận diện mà không cần khóa của thực thể chủ.
++Tham gia toàn phần
++Khóa chính
+
+#degree
+Bậc liên kết|Relationship degree|Số vai tham gia một kiểu liên kết. Một kiểu thực thể có thể xuất hiện ở nhiều vai.
+Vai trò|Role name|Tên cho biết một thực thể tham gia liên kết theo tư cách nào, như người quản lý và người được quản lý.
+Đệ quy|Recursive relationship|Cùng một kiểu thực thể đóng các vai khác nhau trong một liên kết, ví dụ COURSE có môn tiên quyết cũng là COURSE.|Liên kết đệ quy
+Liên kết bậc ba|Ternary relationship|Một sự kiện gắn ba vai cùng lúc. Các cặp riêng rẽ có thể không đủ để khôi phục chính xác các bộ ba.|Bậc ba
+Thuộc tính của liên kết|Relationship attribute|Đặc trưng của một lần liên kết cụ thể. Điểm học phần thuộc cặp sinh viên và lớp mở.
++Tỷ số lực lượng
+
+#traps
+Fan trap|Bẫy phân nhánh|Hai nhánh từ cùng thực thể tạo ra nhiều cách ghép đối tượng ở hai đầu, làm cho một câu hỏi nghiệp vụ thiếu câu trả lời duy nhất.
+Chasm trap|Bẫy đứt đường liên kết|Đường liên kết cần để trả lời câu hỏi có thể bị đứt vì một bước tham gia tùy chọn. Cần biểu diễn quan hệ nghiệp vụ còn thiếu.
++Tham gia bộ phận
++Liên kết 1:N
++ERD
+
+#special
+EERD|Enhanced Entity–Relationship Diagram|Sơ đồ ER mở rộng mô tả thêm lớp cha, lớp con, kế thừa, chuyên biệt hóa và kiểu hợp.|Mô hình EER
+Chuyên biệt hóa|Specialization|Chia lớp cha thành các lớp con theo đặc trưng phân biệt, chẳng hạn XE thành O_TO và XE_MAY.
+Tổng quát hóa|Generalization|Rút ra lớp cha chung từ các kiểu có nhiều đặc điểm giống nhau.
+Kế thừa|Inheritance|Lớp con nhận định danh, thuộc tính và khả năng tham gia liên kết của lớp cha.
+Rời nhau|Disjoint|Một thực thể của lớp cha có thể thuộc tối đa một lớp con trong nhóm. Ký hiệu d.
+Chồng lấp|Overlapping|Một thực thể của lớp cha được phép thuộc nhiều lớp con trong cùng nhóm. Ký hiệu o.|Overlap
+Toàn phần|Total specialization|Mọi phần tử lớp cha phải thuộc ít nhất một lớp con. Độc lập với ràng buộc rời nhau.
+Bộ phận|Partial specialization|Cho phép một phần tử lớp cha đứng ngoài tất cả các lớp con của nhóm.|Không toàn phần
+
+#category
+Lớp con chung|Shared subclass|Thành viên phải thuộc đồng thời mọi lớp cha trực tiếp. Tập lớp con nằm trong giao của các lớp cha.
+Kiểu hợp|Category|Lớp con được chọn từ hợp nhiều lớp cha có thể khác loại khóa. Một thành viên chỉ cần thuộc ít nhất một nguồn.|Union type
+Lưới|Lattice|Cấu trúc kế thừa trong đó một lớp con có thể có nhiều lớp cha. Trong cây phân cấp mỗi lớp con có nhiều nhất một cha trực tiếp.
++EERD
++Kế thừa
++Khóa thay thế
+
+#relation
+Quan hệ|Relation|Tập các bộ có cùng lược đồ thuộc tính. Mô hình quan hệ thuần túy loại bộ trùng và không quy định thứ tự bộ.
+Bộ|Tuple|Một phần tử của quan hệ, thường biểu diễn bằng một hàng gồm các giá trị tương ứng từng thuộc tính.
+Miền|Domain|Tập giá trị hợp lệ của một thuộc tính. Miền có thể hẹp hơn kiểu lưu trữ, ví dụ điểm từ 0 đến 10.
+Khóa ứng viên|Candidate key|Siêu khóa tối thiểu theo phép bao hàm. Bỏ bất kỳ một thuộc tính nào đều làm mất khả năng định danh duy nhất.
+Siêu khóa|Superkey|Tập thuộc tính xác định tất cả thuộc tính của quan hệ. Siêu khóa có thể chứa thành phần dư.
+Khóa chính|Primary key|Khóa ứng viên được chọn làm định danh chính thức. Các thành phần phải có giá trị và cả tổ hợp là duy nhất.|PK
++Thuộc tính
++Lược đồ
+
+#integrity
+Khóa ngoại|Foreign key|Cột hoặc nhóm cột tham chiếu khóa được khai báo duy nhất ở bảng đích, có thể cùng bảng.|FK
+Toàn vẹn thực thể|Entity integrity|Mọi thành phần của khóa chính đều phải khác NULL.
+Toàn vẹn tham chiếu|Referential integrity|Khi một tham chiếu có hiệu lực, giá trị của nó phải khớp với một khóa đích hiện hữu.
+CASCADE|Lan truyền|Thao tác trên đối tượng được tham chiếu kéo theo thay đổi phụ thuộc. Ví dụ xóa dòng cha có thể xóa các dòng con với ON DELETE CASCADE.
+RESTRICT|Hạn chế|Từ chối một thao tác nếu còn đối tượng phụ thuộc khiến thao tác vi phạm tham chiếu.
++Miền
++NULL
++Khóa chính
+
+#mapping
+Liên kết 1:1|One-to-one|Mỗi bên ghép với tối đa một đối tượng bên kia. Ánh xạ bằng FK kèm UNIQUE, thường đặt ở bên bắt buộc tham gia.|1:1
+Liên kết 1:N|One-to-many|Một đối tượng phía 1 có thể gắn nhiều đối tượng phía N. Khi ánh xạ thông thường, đưa khóa phía 1 vào bảng phía N làm FK.|1:N
+Khóa ghép|Composite key|Khóa gồm ít nhất hai thuộc tính. Một thành phần riêng lẻ có thể lặp, nhưng cả tổ hợp phải duy nhất.
++Thực thể yếu
++Khóa bộ phận
++Khóa ngoại
++UNIQUE
++NOT NULL
+
+#bridge
+Nhiều–nhiều|Many-to-many|Mỗi phía có thể liên kết nhiều lần với phía còn lại. Thường cần một bảng nối riêng để lưu từng cặp.|M:N~N:N~Nhiều-nhiều
+Bảng nối|Junction table|Bảng lưu các khóa tham chiếu đến những bên tham gia và thuộc tính của liên kết. Khóa phải phản ánh đúng tính duy nhất cần thiết.
++Đa trị
++Đệ quy
++Liên kết bậc ba
++Khóa ghép
++Khóa ngoại
+
+#map-eer
+Phương án 8A|Superclass and subclass tables|Giữ bảng cha và mỗi lớp con một bảng có PK cũng là FK về cha. Áp dụng được với lớp con chồng lấp, bộ phận hoặc toàn phần.|8A
+Phương án 8B|Subclass tables only|Chỉ lưu bảng các lớp con, bao gồm thuộc tính kế thừa. Cần chuyên biệt hóa toàn phần để không bỏ sót phần tử chỉ thuộc lớp cha.|8B
+Phương án 8C|Single type attribute|Một bảng cho cả nhóm với một cột phân loại. Phù hợp khi một phần tử chỉ có thể thuộc tối đa một lớp con trong nhóm.|8C
+Phương án 8D|Multiple type attributes|Một bảng cho cả nhóm với các cờ phân loại riêng nên có thể thể hiện cả chồng lấp.|8D
+Khóa thay thế|Surrogate key|Định danh do hệ thống tạo, không phụ thuộc khóa tự nhiên. Hữu ích khi các lớp cha của một kiểu hợp dùng định danh khác nhau.
++Kiểu hợp
++Chồng lấp
++Toàn phần
++EERD
+
+#algebra
+Đại số quan hệ|Relational algebra|Hệ phép toán nhận quan hệ làm đầu vào và tạo quan hệ làm đầu ra, cho phép ghép thành biểu thức truy vấn.
+Phép chọn|Selection|σ giữ các bộ thỏa điều kiện và giữ nguyên các cột.|Chọn σ
+Phép chiếu|Projection|π giữ các cột được chỉ định và loại bộ trùng trong đại số quan hệ cổ điển.|Chiếu π
+Đổi tên|Rename|ρ thay tên quan hệ hoặc thuộc tính để tránh nhập nhằng hoặc chuẩn bị các phép tập hợp.
+Tương thích hợp|Union compatible|Hai quan hệ cùng bậc và các thuộc tính ở vị trí tương ứng có miền tương thích. Đây là tiền đề cho hợp, giao và hiệu.
+Tích Descartes|Cartesian product|R × S ghép mỗi bộ của R với mỗi bộ của S. Nếu số bộ lần lượt là m và n thì kết quả có m × n bộ.|Tích Đề-các
++Quan hệ
++Miền
+
+#join
+Kết θ|Theta join|Chọn các cặp bộ trong tích Descartes thỏa điều kiện θ. Điều kiện có thể gồm cả so sánh bất đẳng thức.|Kết theta
+Kết tự nhiên|Natural join|So sánh bằng trên mọi thuộc tính trùng tên rồi chỉ giữ một bản của mỗi cột chung. Cần kiểm tra ý nghĩa của các tên trùng.
+Kết ngoài|Outer join|Giữ thêm các bộ không khớp ở một hoặc cả hai phía và bù NULL ở phần thiếu.
+Phép chia|Division|R(X,Y) ÷ S(Y) gồm các X có mặt trong R và đi cùng mọi Y của S. Khi S rỗng, tất cả X trong hình chiếu của R đều thỏa.
++Tích Descartes
++Phép chiếu
++Đổi tên
++LEFT JOIN
+
+#ddl
+SQL|Structured Query Language|Ngôn ngữ dùng để khai báo cấu trúc, thao tác và truy vấn dữ liệu quan hệ.
+CREATE TABLE|Tạo bảng|Lệnh DDL khai báo bảng mới với cột, kiểu và các ràng buộc.
+ALTER TABLE|Đổi cấu trúc bảng|Sửa định nghĩa bảng hiện có như thêm cột hay thêm ràng buộc.
+CHECK|Ràng buộc kiểm tra|Điều kiện đánh giá từng dòng. Dòng bị từ chối nếu biểu thức là FALSE, còn UNKNOWN có thể qua kiểm tra.
+UNIQUE|Ràng buộc duy nhất|Yêu cầu giá trị hoặc tổ hợp cột được khai báo không trùng. Cách xử lý NULL có thể khác giữa các hệ quản trị.
+NOT NULL|Bắt buộc có giá trị|Ngăn cột nhận dấu NULL. Không tự động ngăn chuỗi rỗng hoặc số 0.
+DEFAULT|Giá trị mặc định|Giá trị được dùng khi INSERT bỏ qua cột có mặc định hoặc chỉ định từ khóa DEFAULT.
++Khóa chính
++Khóa ngoại
++DDL
++CASCADE
+
+#select
+SELECT|Truy vấn dữ liệu|Mệnh đề chọn các biểu thức cần trả về. Thứ tự viết không phải thứ tự xử lý logic của truy vấn.
+NULL|Giá trị thiếu|Dấu cho biết giá trị chưa biết hoặc không áp dụng. Dùng IS NULL để kiểm tra thay vì so sánh bằng.
+Logic ba giá trị|Three-valued logic|Vị từ SQL có thể cho TRUE, FALSE hoặc UNKNOWN. WHERE và HAVING chỉ giữ kết quả TRUE.
+DISTINCT|Khử trùng|Giữ một dòng cho mỗi tổ hợp giá trị phân biệt trên danh sách biểu thức được chọn.
+UNION|Hợp kết quả|Ghép các dòng của hai truy vấn tương thích rồi loại dòng trùng.
+UNION ALL|Hợp giữ trùng|Nối các dòng của hai truy vấn tương thích, giữ nguyên số lần xuất hiện của từng dòng.
+WHERE|Lọc dòng|Chọn dòng dựa trên điều kiện trước khi nhóm. Với kết ngoài, đặt điều kiện sai chỗ có thể làm mất dòng chưa khớp.
++Phép chiếu
++SQL
+
+#sqljoin
+INNER JOIN|Kết trong|Trả về các cặp dòng có điều kiện kết đúng. Dòng không có đối tác bị loại.
+LEFT JOIN|Kết ngoài trái|Giữ mọi dòng bên trái. Nếu không có đối tác phù hợp, các cột bên phải được điền NULL.|LEFT OUTER JOIN
+Tự kết|Self join|Dùng nhiều bí danh cho cùng một bảng để so sánh các vai khác nhau như nhân viên và quản lý.
+ON|Điều kiện ghép|Quyết định hai dòng có ghép được không. LEFT JOIN giữ dòng trái không tìm thấy đối tác sau khi xét ON.
++WHERE
++NULL
++Kết tự nhiên
++Kết ngoài
+
+#subquery
+Truy vấn con|Subquery|Truy vấn nằm bên trong một câu SQL khác và cung cấp giá trị, tập giá trị hoặc điều kiện tồn tại.
+Tương quan|Correlated subquery|Truy vấn con tham chiếu một hay nhiều cột từ khối truy vấn ngoài. Kết quả phụ thuộc dòng đang xét.|Truy vấn con tương quan
+EXISTS|Kiểm tra tồn tại|Đúng khi truy vấn con trả ít nhất một dòng. Nội dung biểu thức SELECT trong dòng đó không quyết định kết quả.
+NOT EXISTS|Không tồn tại|Đúng khi truy vấn con rỗng. Hai lớp NOT EXISTS thường diễn tả không tồn tại yêu cầu nào chưa được đáp ứng.
+ANY|So sánh với ít nhất một|Đúng nếu phép so sánh đúng với ít nhất một phần tử của kết quả con. Với tập rỗng kết quả là FALSE.|SOME
+ALL|So sánh với mọi phần tử|Đúng nếu mọi phép so sánh đều đúng. Với tập rỗng kết quả là TRUE. Cần xét riêng UNKNOWN khi có NULL.
++Phép chia
++NULL
++Logic ba giá trị
+
+#group
+Hàm tổng hợp|Aggregate function|Tính một kết quả trên tập dòng, như SUM, MIN, MAX, AVG hoặc COUNT.|Hàm gom nhóm
+COUNT|Đếm|COUNT(*) đếm mọi dòng. COUNT(x) đếm dòng có x khác NULL và COUNT(DISTINCT x) đếm các giá trị x khác nhau, không tính NULL.
+GROUP BY|Gom nhóm|Chia các dòng còn lại sau WHERE thành nhóm có cùng giá trị theo danh sách biểu thức.
+HAVING|Lọc nhóm|Lọc sau khi gom nhóm, cho phép dùng điều kiện trên kết quả tổng hợp của từng nhóm.
++WHERE
++LEFT JOIN
++NULL
++DISTINCT
+
+#view
+View|Khung nhìn|Quan hệ được định nghĩa bằng truy vấn. Khả năng cập nhật phụ thuộc vào cách ánh xạ dòng của view về bảng gốc.|Khung nhìn
+INSERT|Thêm dòng|Tạo dòng mới từ giá trị cho trước hoặc kết quả truy vấn, chịu ràng buộc của bảng đích.
+UPDATE|Cập nhật|Thay đổi giá trị các dòng phù hợp. Nếu bỏ WHERE thì tất cả dòng trong phạm vi cập nhật có thể bị thay đổi.
+DELETE|Xóa dòng|Xóa các dòng được chọn khỏi bảng mà vẫn giữ định nghĩa bảng.
++Khóa ngoại
++DDL
++DML
+
+#procedures
+T-SQL|Transact-SQL|Phần mở rộng SQL trong SQL Server với biến, điều khiển luồng, thủ tục và xử lý lỗi.|Transact SQL
+Biến cục bộ|Local variable|Vùng chứa giá trị trong một phạm vi xử lý. T-SQL dùng DECLARE với tên bắt đầu bằng @.
+Stored procedure|Thủ tục lưu trữ|Đoạn chương trình có tên được gọi bằng EXEC. Có thể trả tập kết quả, tham số OUTPUT và mã trạng thái.|Thủ tục
+Function|Hàm do người dùng định nghĩa|Đơn vị nhận tham số và trả về giá trị vô hướng hoặc bảng, có thể xuất hiện trong biểu thức hoặc mệnh đề FROM phù hợp.|UDF
+OUTPUT|Tham số đầu ra|Trong lời gọi thủ tục, dùng OUTPUT ở cả khai báo và lúc truyền biến để bên gọi nhận giá trị đã gán.
++SQL
+
+#trigger
+Trigger|Bộ kích hoạt|Đoạn xử lý chạy tự động khi xảy ra sự kiện đã chỉ định. Trong SQL Server, một trigger DML có thể nhận nhiều dòng mỗi lần chạy.|Trigger DML
+inserted|Bảng ảo giá trị mới|Trong trigger DML của SQL Server, chứa các dòng sau INSERT hoặc phiên bản mới của các dòng sau UPDATE.
+deleted|Bảng ảo giá trị cũ|Trong trigger DML, chứa các dòng bị DELETE hoặc phiên bản trước UPDATE.
+Cursor|Con trỏ|Cơ chế duyệt kết quả từng dòng. Thường gồm khai báo, mở, lấy dòng, đóng và giải phóng.
+TRY…CATCH|Xử lý lỗi T-SQL|Khối TRY chứa lệnh cần thực hiện và CATCH tiếp nhận lỗi có thể bắt để xử lý hoặc chuyển tiếp.|TRY CATCH~TRY...CATCH
++T-SQL
++DML
++UPDATE
+
+#fd
+Phụ thuộc hàm|Functional dependency|X → Y có nghĩa là trên mọi trạng thái hợp lệ, hai bộ trùng giá trị X cũng phải trùng giá trị Y.|FD
+Phản ví dụ|Counterexample|Để bác bỏ X → Y trên dữ liệu đang xét, tìm hai bộ cùng X nhưng khác Y. Không thấy phản ví dụ chưa đủ để xác lập quy tắc nghiệp vụ.
+Bất thường cập nhật|Update anomaly|Một sự kiện lặp ở nhiều dòng có thể bị sửa không đồng bộ. Bất thường chèn và xóa cũng xuất hiện khi lưu nhiều loại sự kiện trong cùng bảng.
+Phụ thuộc tầm thường|Trivial dependency|X → Y với Y là tập con của X. Phụ thuộc này luôn đúng do tính phản xạ.|FD tầm thường
++Quan hệ
++Khóa ứng viên
+
+#closure
+Bao đóng|Attribute closure|X⁺ theo F gồm mọi thuộc tính có thể suy ra từ X bằng các phụ thuộc hàm trong F. Bắt đầu từ X rồi thêm vế phải khi đã có đủ vế trái, đến khi ổn định.|Bao đóng thuộc tính~X⁺
+Luật Armstrong|Armstrong's axioms|Hệ luật suy diễn gồm phản xạ, tăng trưởng và bắc cầu. Có thể dùng để suy ra các hệ quả như hợp và phân rã.|Tiên đề Armstrong
+Phản xạ|Reflexivity|Nếu Y nằm trong X thì X → Y.
+Tăng trưởng|Augmentation|Nếu X → Y thì XZ → YZ cho mọi tập Z. Không được tùy ý bỏ thuộc tính bên trái.|Gia tăng
+Bắc cầu|Transitivity|Nếu X → Y và Y → Z thì X → Z.
++Phụ thuộc hàm
++Siêu khóa
+
+#keys
+Thuộc tính bắt buộc|Mandatory key attribute|Thuộc tính của quan hệ không xuất hiện ở bất kỳ vế phải nào của F phải thuộc mọi khóa vì không thể sinh ra từ tập khác.
+Tối thiểu|Minimality|Không có tập con thực sự nào còn thỏa tính chất. Khóa tối thiểu theo bao hàm không nhất thiết là khóa có ít thuộc tính nhất.
++Khóa ứng viên
++Khóa ghép
++Bao đóng
++Siêu khóa
++Phụ thuộc hàm
+
+#minimal
+Phủ tương đương|Equivalent cover|F và G tương đương khi mọi FD của F suy được từ G và ngược lại, nghĩa là F⁺ = G⁺.
+Phủ tối thiểu|Minimal cover|Tập FD tương đương với tập ban đầu, mỗi vế phải chỉ một thuộc tính, không có thuộc tính dư bên trái hay FD dư. Kết quả có thể không duy nhất.|Phủ tối giản
+Thuộc tính dư|Extraneous attribute|Với XA → B, A dư bên trái nếu B vẫn thuộc X⁺ theo F. Khi đó thay XA → B bằng X → B không đổi bao đóng của F.
+FD dư|Redundant dependency|Một phụ thuộc dư khi có thể suy nó từ các FD còn lại. Kiểm tra bao đóng với chính phụ thuộc đang xét đã bị loại.
++Phụ thuộc hàm
++Bao đóng
+
+#normal
+Chuẩn hóa|Normalization|Tổ chức lại lược đồ dựa trên khóa và phụ thuộc để giảm lặp và hạn chế bất thường, đồng thời chú ý tính không mất mát.
+1NF|First normal form|Mỗi thuộc tính trong từng bộ có một giá trị nguyên tử theo miền đang xét. Không lưu nhóm lặp trong một ô.|Dạng chuẩn 1
+2NF|Second normal form|Đạt 1NF và mỗi thuộc tính không nguyên tố phụ thuộc đầy đủ vào mọi khóa ứng viên.|Dạng chuẩn 2
+3NF|Third normal form|Với mọi FD không tầm thường X → A trong F⁺ có vế phải đơn, X là siêu khóa hoặc A là thuộc tính nguyên tố.|Dạng chuẩn 3
+BCNF|Boyce–Codd normal form|Với mọi phụ thuộc hàm không tầm thường, vế trái phải là siêu khóa. Không có ngoại lệ cho vế phải nguyên tố.|Boyce-Codd
+Thuộc tính nguyên tố|Prime attribute|Thuộc tính có mặt trong ít nhất một khóa ứng viên. Có thể nằm ngoài khóa chính được chọn.|Prime
+Phụ thuộc bộ phận|Partial dependency|Thuộc tính phụ thuộc vào khóa nhưng cũng được xác định bởi một tập con thực sự của khóa đó.
++Khóa ứng viên
++Phụ thuộc hàm
++Siêu khóa
+
+#decompose
+Phân rã|Decomposition|Thay một lược đồ bằng các lược đồ con sao cho hợp thuộc tính của chúng phủ lược đồ gốc.
+Nối không mất mát|Lossless join|Kết tự nhiên các hình chiếu khôi phục đúng quan hệ ban đầu cho mọi trạng thái hợp lệ. Với phân rã nhị phân chỉ xét FD, giao hai lược đồ phải xác định ít nhất một bên.|Không mất mát~Lossless
+Bảo toàn phụ thuộc|Dependency preservation|Hợp các tập FD chiếu lên từng lược đồ con suy ra toàn bộ FD gốc. Nhờ đó có thể kiểm tra các ràng buộc bằng từng bảng.|Bảo toàn FD
+Bộ giả|Spurious tuple|Bộ xuất hiện sau khi nối các hình chiếu nhưng không có trong quan hệ ban đầu.
++Phủ tối thiểu
++BCNF
++3NF
++Bao đóng
+
+#blocks
+Khối|Block|Đơn vị trao đổi dữ liệu giữa thiết bị lưu trữ và bộ nhớ theo mô hình tính chi phí của bài học. B là dung lượng một khối tính theo byte.
+Bản ghi|Record|Nhóm trường lưu thông tin của một đối tượng hoặc một bộ. Khi tính độ dài cần cộng cả phần phụ mà đề bài quy định.
+Hệ số phân khối|Blocking factor|Số bản ghi trên mỗi khối. Với bản ghi cố định không vắt khối, bfr = ⌊dung lượng dùng được / độ dài bản ghi⌋.|bfr
+Unspanned|Không vắt khối|Mỗi bản ghi nằm trọn trong một khối. Chỗ thừa cuối khối có thể không đủ cho bản ghi kế tiếp.
+Spanned|Vắt khối|Cho phép chia bản ghi qua nhiều khối. Khi tính dung lượng phải xét chi phí liên kết nếu đề có cho.
+
+#files
+Heap file|Tệp không thứ tự|Bản ghi không được duy trì theo thứ tự khóa. Thêm thường đơn giản, tìm theo điều kiện có thể phải quét toàn tệp.|Tệp heap
+Ordered file|Tệp có thứ tự|Bản ghi được sắp theo trường xác định. Có thể dùng tìm kiếm nhị phân trên các khối rồi quét tuần tự cho truy vấn khoảng.|Tệp sắp xếp
+Hash file|Tệp băm|Dùng hàm băm ánh xạ giá trị tìm kiếm vào bucket, thích hợp với truy vấn bằng trên trường băm.|Tệp băm
+Bucket|Vùng chứa|Đơn vị nhận bản ghi theo giá trị băm. Nếu hết chỗ có thể phải dùng vùng tràn.
++Khối
++Bản ghi
+
+#raid
+RAID|Redundant Array of Independent Disks|Kỹ thuật tổ chức nhiều đĩa theo các mức khác nhau nhằm tăng thông lượng và có thể thêm khả năng chịu lỗi. RAID 0 không có dự phòng.
+Striping|Phân dải|Chia dữ liệu thành các dải đặt trên nhiều đĩa để tăng khả năng truy xuất song song.
+Mirroring|Phản chiếu|Lưu các bản sao giống nhau trên đĩa khác nhau. RAID 1 thường ghép đĩa theo cặp.
+Parity|Thông tin chẵn lẻ|Dữ liệu dự phòng tính từ một dải để khôi phục khi mất đĩa. RAID 5 có một mức dự phòng, RAID 6 có hai.
++Khối
+
+#index
+Chỉ mục|Index|Cấu trúc bổ sung gồm khóa tìm kiếm và thông tin định vị, giúp giảm số khối phải đọc cho một số truy vấn.
+Primary index|Chỉ mục chính|Theo thuật ngữ môn học, tệp sắp theo trường khóa duy nhất. Chỉ mục thường lưu một mục cho mỗi khối dữ liệu.|Chỉ mục chính
+Clustering index|Chỉ mục gom cụm|Tệp sắp theo trường không duy nhất, thường có một mục trỏ tới đầu nhóm cho mỗi giá trị phân biệt.|Chỉ mục cụm
+Secondary index|Chỉ mục phụ|Đường truy cập trên trường không quyết định thứ tự vật lý của tệp. Một giá trị có thể dẫn tới danh sách con trỏ bản ghi.|Chỉ mục thứ cấp
+Chỉ mục thưa|Sparse index|Chỉ lưu mục cho một số vị trí đại diện, chẳng hạn khóa đầu mỗi khối của tệp đã sắp.
+Chỉ mục dày|Dense index|Biểu diễn đầy đủ các giá trị khóa tìm kiếm. Khi giá trị lặp, có thể dùng danh sách tham chiếu tới nhiều bản ghi.
++Khối
++Hệ số phân khối
+
+#multilevel
+Chỉ mục đa mức|Multilevel index|Xây thêm chỉ mục trên tập khối chỉ mục ở tầng dưới, lặp đến khi tầng trên cùng vừa một khối.|Đa mức tĩnh
+Fan-out|Hệ số phân nhánh|Số nhánh con một nút trong có thể trỏ tới. Độ lớn của nó ảnh hưởng số tầng cần duyệt.|Fanout
+I/O|Input/output|Một thao tác vào ra. Trong bài tính đường tìm, mỗi khối chưa ở bộ nhớ cần đọc được tính một I/O.|Lần đọc đĩa
++Chỉ mục thưa
++Khối
++Hệ số phân khối
++Bộ đệm
+
+#btree
+Cây B+|B+ tree|Cây tìm kiếm nhiều nhánh cân bằng. Các lá chứa mục dữ liệu hoặc con trỏ tới bản ghi và thường liên kết ngang để quét khoảng.|B+-tree~B+ tree~B+
+Cây B|B-tree|Cây tìm kiếm cân bằng trong đó nút trong cũng có thể chứa con trỏ đến bản ghi. Việc tìm có thể kết thúc trước khi đến lá.|B-tree
+Nút trong|Internal node|Nút chứa khóa phân cách và các liên kết xuống con. Với p nhánh con thường có p − 1 khóa phân cách.
+Nút lá|Leaf node|Nút cuối không có con. Trong B+, các bản ghi hoặc tham chiếu dữ liệu được tìm ở tầng lá.|Lá
++Fan-out
++Chỉ mục
++I/O
+
+#cia
+CIA|Confidentiality, Integrity, Availability|Ba mục tiêu bảo mật dữ liệu gồm bí mật, toàn vẹn và sẵn sàng. Mỗi sự cố có thể tác động một hay nhiều mục tiêu.
+Tính bí mật|Confidentiality|Dữ liệu chỉ được tiết lộ cho các chủ thể được phép.
+Tính toàn vẹn|Integrity|Dữ liệu giữ được tính chính xác và không bị thay đổi trái phép.
+Tính sẵn sàng|Availability|Người được phép có thể truy cập dữ liệu hoặc dịch vụ khi cần.
+Xác thực|Authentication|Kiểm tra chủ thể có đúng danh tính đã khai báo hay không.
+Phân quyền|Authorization|Xác định chủ thể được phép thực hiện những thao tác nào trên tài nguyên.
+Nhật ký kiểm toán|Audit log|Ghi các sự kiện, chủ thể, thời gian và thao tác để kiểm tra trách nhiệm và truy vết sự cố.
++DBA
+
+#dac
+DAC|Discretionary Access Control|Mô hình kiểm soát truy cập tùy quyền. Chủ sở hữu hoặc người được phép có thể trao quyền trên đối tượng cho chủ thể khác.|Kiểm soát tùy quyền
+GRANT|Cấp quyền|Trao một hoặc nhiều đặc quyền cho tài khoản hay vai trò trên tài nguyên cụ thể.
+REVOKE|Thu hồi quyền|Rút lại quyền đã cấp. Khi xét hiệu lực cuối cùng cần kiểm tra các đường cấp khác vẫn còn tồn tại.
+WITH GRANT OPTION|Quyền cấp tiếp|Cho phép người nhận cấp tiếp đặc quyền được trao. Có thể thu hồi phần cấp tiếp riêng với quyền sử dụng.|Grant option~GO
+RBAC|Role-Based Access Control|Gom quyền theo vai trò công việc, sau đó gán vai trò cho người dùng. Thuận lợi khi thay đổi trách nhiệm.
++CASCADE
++Phân quyền
++View
+
+#mac
+MAC|Mandatory Access Control|Kiểm soát truy cập bắt buộc dựa trên chính sách nhãn bảo mật. Chủ thể không tự ý vượt quy tắc của hệ thống.|Kiểm soát bắt buộc
+Bell–LaPadula|Mô hình bảo mật nhiều mức|Mô hình bảo vệ tính bí mật dựa trên quan hệ trội giữa nhãn của chủ thể và đối tượng, với nguyên tắc không đọc lên và không ghi xuống.|Bell-LaPadula~BLP
+Không đọc lên|Simple security property|Chủ thể chỉ được đọc khi nhãn của nó trội hơn hoặc bằng nhãn đối tượng.|No read up
+Không ghi xuống|Star property|Theo quy tắc * đơn giản, chủ thể chỉ được ghi khi nhãn đích trội hơn hoặc bằng nhãn chủ thể.|No write down
++Tính bí mật
++DAC
+
+#multisec
+Nhãn bộ|Tuple classification|Trong mô hình đa mức của bài học, nhãn của bộ là cận trên nhỏ nhất của các nhãn giá trị trong bộ đó.|TC
+Khóa biểu kiến|Apparent key|Những thuộc tính đóng vai trò khóa khi tạm bỏ qua phân loại. Trong quan hệ đa mức, có thể phải kết hợp thêm nhãn để phân biệt các bộ.
+Polyinstantiation|Đa thể hiện|Cho phép nhiều thể hiện có cùng khóa biểu kiến nhưng khác nhãn hoặc giá trị trong mô hình đa mức phù hợp.|Đa thể hiện
+Suy diễn thống kê|Statistical inference|Thông tin nhạy cảm ở cấp cá nhân có thể bị suy ra từ kết quả tổng hợp. Cần chính sách giới hạn và kiểm soát các kết quả công bố.
++MAC
++Bell–LaPadula
+
+#signature
+Mã hóa đối xứng|Symmetric encryption|Bên gửi và bên nhận dùng chung khóa bí mật để bảo vệ nội dung.|Đối xứng
+Mã hóa bất đối xứng|Asymmetric encryption|Sử dụng cặp khóa công khai và khóa riêng với vai trò khác nhau trong các phép toán mật mã.|Bất đối xứng
+Chữ ký số|Digital signature|Dữ liệu xác nhận được tạo bằng khóa ký và kiểm tra bằng khóa xác minh, hỗ trợ xác thực nguồn gốc và toàn vẹn thông điệp.
+Chứng thư|Digital certificate|Tài liệu điện tử gắn một khóa công khai với danh tính chủ thể, được tổ chức cấp chứng thư ký xác nhận.|Chứng thư số
++Xác thực
++Tính toàn vẹn
+
+#big
+Big Data|Dữ liệu lớn|Dữ liệu với những yêu cầu về quy mô, tốc độ hoặc tính đa dạng khiến việc xử lý theo cách thông thường gặp khó khăn.|Dữ liệu lớn
+Volume|Khối lượng|Quy mô dữ liệu cần lưu trữ và xử lý, như số bản ghi hoặc tổng dung lượng.
+Velocity|Tốc độ|Tốc độ dữ liệu phát sinh, được tiếp nhận và xử lý, chẳng hạn số sự kiện mỗi giây.
+Variety|Đa dạng|Sự phong phú về nguồn, định dạng và cấu trúc dữ liệu, như bảng, hình ảnh và nhật ký.
+Veracity|Độ tin cậy|Mức đáng tin của nguồn dữ liệu và mức phù hợp của dữ liệu với mục tiêu sử dụng.
+
+#nosql
+NoSQL|Not Only SQL|Nhóm hệ cơ sở dữ liệu dùng nhiều mô hình như tài liệu, khóa–giá trị, họ cột và đồ thị với những đánh đổi khác nhau.
+Replication|Nhân bản|Giữ nhiều bản sao của cùng dữ liệu trên các nút, hỗ trợ tính sẵn sàng và có thể tăng khả năng đọc.|Nhân bản
+Partitioning|Phân hoạch|Chia dữ liệu thành các phần để phân bố lên các nút. Phân hoạch ngang theo khóa còn được gọi là sharding.|Sharding~Phân mảnh ngang
+Nhất quán cuối cùng|Eventual consistency|Khi không có cập nhật mới và các bản sao tiếp tục trao đổi, chúng cuối cùng sẽ hội tụ về cùng giá trị.|Nhất quán sau cùng
+Mở rộng ngang|Horizontal scaling|Tăng khả năng xử lý bằng cách bổ sung máy hoặc nút thay vì chỉ nâng cấp cấu hình một máy.|Scale out
++Tính sẵn sàng
++Big Data
+
+#documents
+Document|Tài liệu|Một bản ghi có cấu trúc linh hoạt gồm các cặp thuộc tính và giá trị, có thể chứa mảng hoặc tài liệu lồng nhau.|Mô hình tài liệu
+Embedding|Nhúng tài liệu|Đưa dữ liệu con vào bên trong tài liệu cha. Phù hợp khi các phần thường được truy vấn cùng nhau và kích thước được kiểm soát.
+Key–value|Khóa–giá trị|Mỗi khóa định vị một giá trị. Phù hợp với mẫu truy cập lấy và ghi cả giá trị theo khóa đã biết.|Key-value~Khóa-giá trị
+Wide column|Họ cột|Mô hình tổ chức dữ liệu theo khóa hàng và họ cột. Các hàng có thể có tập cột khác nhau.|Wide-column~Họ cột
+JSON|JavaScript Object Notation|Định dạng trao đổi dữ liệu dạng văn bản, có đối tượng, mảng và giá trị cơ bản.
++NoSQL
++Replication
+
+#graph
+Đồ thị|Graph|Mô hình gồm đỉnh và cạnh, phù hợp truy vấn theo đường liên kết như bạn chung hay môn học chung.|Mô hình đồ thị
+Đỉnh|Node|Đối tượng trong đồ thị, có thể có nhãn và nhiều thuộc tính.|Nút
+Cạnh|Relationship|Liên kết có kiểu giữa hai đỉnh, có thể kèm hướng và thuộc tính.
+Cypher|Ngôn ngữ truy vấn đồ thị|Mô tả mẫu đỉnh và cạnh cần khớp. Dấu ngoặc tròn chỉ đỉnh, phần trong ngoặc vuông chỉ liên kết.
+MATCH|Khớp mẫu|Mệnh đề Cypher tìm các cách gán đỉnh và cạnh thỏa mẫu cần xét. Nhiều đường có thể trả cùng mã đỉnh.
+RETURN|Trả kết quả|Mệnh đề chọn giá trị trả về từ các mẫu khớp của Cypher. Có thể kết hợp DISTINCT để loại dòng trùng.
++DISTINCT
++NoSQL

@@ -2,26 +2,44 @@ import {$,$$,esc,txt,icon,norm,sources,C,groups,bookMark,smallBtn,action,state,s
 
 const docs=new Map();
 let engine;
-async function pdf(id){
- if(!engine)engine=import('./assets/pdf.min.mjs').then(api=>{api.GlobalWorkerOptions.workerSrc='/assets/pdf.worker.min.mjs';return api});
- const api=await engine;
- if(!docs.has(id)){
-   const pending=api.getDocument({url:'/pdf/'+id,isEvalSupported:false,standardFontDataUrl:'/assets/standard_fonts/',wasmUrl:'/assets/wasm/',useSystemFonts:true,verbosity:0}).promise;
-   docs.set(id,pending);
-   pending.catch(()=>docs.delete(id));
-   if(docs.size>6){const first=docs.keys().next().value;docs.delete(first)}
+function acquire(api,id){
+ let entry=docs.get(id);
+ if(!entry){
+   const task=api.getDocument({url:'/pdf/'+id,isEvalSupported:false,standardFontDataUrl:'/assets/standard_fonts/',wasmUrl:'/assets/wasm/',useSystemFonts:true,verbosity:0});
+   entry={id,task,users:0};
  }
- return docs.get(id);
+ docs.delete(id);
+ docs.set(id,entry);
+ entry.users++;
+ return entry;
+}
+function release(entry,failed){
+ if(!entry)return;
+ entry.users--;
+ if(failed)entry.stale=true;
+ for(const [id,cached] of docs){
+   if(cached.users||(!cached.stale&&docs.size<=4))continue;
+   docs.delete(id);
+   cached.task.destroy().catch(()=>{});
+ }
 }
 export async function renderPage(root,id,n,crop=null,width=1300,plain=false){
  const token=Symbol();root.job=token;
  for(let attempt=0;attempt<2;attempt++){
+  let entry,failed=false;
   try{
-    if(attempt)docs.delete(id); // retry once with a fresh document (PDF.js can fail transiently under fast navigation)
-    const d=await pdf(id);
+    if(!engine)engine=import('./assets/pdf.min.mjs').then(api=>{api.GlobalWorkerOptions.workerSrc='/assets/pdf.worker.min.mjs';return api});
+    const api=await engine;
+    if(!root.isConnected||root.job!==token)return;
+    entry=acquire(api,id);
+    const d=await entry.task.promise;
     if(!root.isConnected||root.job!==token)return;
     if(d.numPages!==sources[id].pages)console.error('Độ dài PDF',id,d.numPages,sources[id].pages,d.fingerprints[0]);
+    // PDF.js 5.4 shares the page-count guard between documents. Switch it
+    // synchronously with getPage when reusing a cached longer document.
+    if(api.PagesMapper?.instance)api.PagesMapper.instance.pagesNumber=d.numPages;
     const page=await d.getPage(+n);
+    if(!root.isConnected||root.job!==token)return;
     const natural=page.getViewport({scale:1});
     const [x,y,x2,y2]=crop||[0,0,1,1];
     const scale=Math.min(5,Math.max(.6,width/(natural.width*(x2-x))));
@@ -42,6 +60,7 @@ export async function renderPage(root,id,n,crop=null,width=1300,plain=false){
     root.replaceChildren(cv);
     return;
   }catch(err){
+    failed=true;
     if(root.job!==token||!root.isConnected)return;
     if(attempt===0){
       await new Promise(resolve=>setTimeout(resolve,160));
@@ -50,7 +69,7 @@ export async function renderPage(root,id,n,crop=null,width=1300,plain=false){
     }
     root.innerHTML=`<div class="fail">Không hiện được bản xem trước. <a target="_blank" rel="noopener" href="/pdf/${id}#page=${n}">Mở PDF gốc</a></div>`;
     console.error('PDF '+id+' tr. '+n+' '+location.hash,err);
-  }
+  }finally{release(entry,failed)}
  }
 }
 const crops={
@@ -93,13 +112,20 @@ function figLoad(el){
  renderPage(el,doc,p,c?.slice(1),el.closest('dialog')?2100:1250);
 }
 const lazy=new IntersectionObserver(list=>{
- for(const item of list)if(item.isIntersecting){lazy.unobserve(item.target);figLoad(item.target)}
+ for(const item of list)if(item.isIntersecting){lazy.unobserve(item.target);if(item.target.isConnected)figLoad(item.target)}
 },{rootMargin:'260px'});
 new MutationObserver(list=>{
- for(const item of list)for(const node of item.addedNodes){
-   if(node.nodeType!==1)continue;
-   if(node.matches('[data-fig]'))lazy.observe(node);
-   $$('[data-fig]',node).forEach(el=>lazy.observe(el));
+ for(const item of list){
+   for(const node of item.removedNodes){
+     if(node.nodeType!==1)continue;
+     lazy.unobserve(node);
+     $$('[data-fig]',node).forEach(el=>lazy.unobserve(el));
+   }
+   for(const node of item.addedNodes){
+     if(node.nodeType!==1||!node.isConnected)continue;
+     if(node.matches('[data-fig]'))lazy.observe(node);
+     $$('[data-fig]',node).forEach(el=>lazy.observe(el));
+   }
  }
 }).observe(document.body,{childList:true,subtree:true});
 act.enlarge=(el,id)=>{

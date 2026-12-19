@@ -4,7 +4,7 @@
 
 Zstudy là website tự học cục bộ cho môn **Hệ cơ sở dữ liệu (CO2013, HK261)**. Toàn bộ học liệu nằm sẵn trên máy: đọc – luyện – thi thử – tra cứu slide/giáo trình, không cần tài khoản hay kết nối Internet.
 
-Điểm mới của bản này: **Tổng hợp kiến thức** dùng **LearnPack** làm giao diện mặc định, đặt ngay sau Tổng quan trong thanh điều hướng. LearnPack là ứng dụng học mã nguồn mở (MIT) đã được Việt hóa, thương hiệu hóa cho Zstudy và nhúng trong trang Zstudy; tiến độ được đồng bộ về Zstudy, còn liên kết slide/giáo trình mở trực tiếp bằng trình đọc PDF của Zstudy.
+**Tra khái niệm ngay khi học.** Trong LearnPack hoặc Tóm tắt Zstudy, bấm từ có gạch chân chấm để xem định nghĩa. Chọn **Xem trong bài** để trở về chỗ có từ đó, hoặc bấm **Esc** để đóng. Nút **Khái niệm** cho phép tìm trong bài và trên toàn khóa. Bạn có thể thử [bài về bao đóng](http://127.0.0.1:2013/#knowledge/l/closure?term=Bao+%C4%91%C3%B3ng) sau khi mở Zstudy.
 
 ## Kho mã
 
@@ -29,6 +29,7 @@ Zstudy là website tự học cục bộ cho môn **Hệ cơ sở dữ liệu (C
 Từ thư mục `Zstudy`:
 
 - Nhấp đúp **`Start-Zstudy.cmd`** — mở `http://127.0.0.1:2013/` trong trình duyệt.
+- Nếu máy chủ cũ vẫn chạy khi cập nhật, mở lại **Start-Zstudy.cmd** để nạp phiên bản mới. Dùng **Ctrl + F5** cho tab đã mở trước đó.
 - Dừng: nhấp đúp **`Stop-Zstudy.cmd`**, hoặc đóng cửa sổ máy chủ.
 
 Hoặc chạy trực tiếp:
@@ -45,11 +46,12 @@ Máy chủ chỉ nghe tại `127.0.0.1`. Có thể đổi cổng bằng `--port 
 | Mục | Nội dung |
 | --- | --- |
 | **Tổng quan** | Tiến độ, lối học mặc định, ôn theo chương, luyện theo dạng. |
-| **Tổng hợp kiến thức** | **LearnPack (mặc định)**: 48 bài đọc – luyện – ôn lại, 198 câu trắc nghiệm, lịch ôn câu sai, ghi chú, đồng hồ tập trung, chế độ tập trung; đồng bộ tiến độ về Zstudy; mở PDF ngay trong Zstudy. |
+| **Tổng hợp kiến thức** | **LearnPack (mặc định)**: 48 bài đọc – luyện – ôn lại, 246 câu trắc nghiệm, lịch ôn câu sai, ghi chú, đồng hồ tập trung, chế độ tập trung; đồng bộ tiến độ về Zstudy; mở PDF ngay trong Zstudy. |
 | **Tóm tắt Zstudy** | Bản tóm tắt nhanh 48 bài, kèm hình minh họa, liên kết trang slide/giáo trình và nút mở bài tương ứng trong LearnPack. |
-| **Luyện tập** | 289 câu (trắc nghiệm, trả lời ngắn, đọc hình/mã, tự luận) có lọc theo chương, dạng, mức độ. |
+| **Luyện tập** | 360 câu (trắc nghiệm, trả lời ngắn, đọc hình/mã, tự luận) có lọc theo chương, dạng, mức độ. |
 | **Phòng SQL** | 24 bài SQL trên SQLite, chạy thử và chấm tự động; có chế độ SQL tự do. |
-| **Thi thử** | Đề mô phỏng 90 phút và đề các kỳ trước; lưu bài, tự chấm phần tự luận. |
+| **Thi thử** | 4 đề mô phỏng, 3 đề trả lời ngắn và 2 đề cũ F2.2, HK191. Phần viết có tiêu chí tự chấm. |
+| **Khái niệm** | 232 định nghĩa theo 8 chương. Tra bằng chữ viết tắt, tiếng Anh hoặc tiếng Việt không dấu. |
 | **Công cụ** | Tính bao đóng, khóa, dạng chuẩn, phân rã, chỉ mục/B+ và các công cụ tính nhanh khác. |
 | **Thư viện** | 76 tài liệu: slide HK261, Lab 2, giáo trình, đề/quiz cũ; tìm kiếm toàn văn trong PDF. |
 | **Sổ ôn tập / Lịch sử thi** | Câu sai, mục đã lưu, ghi chú Zstudy và lịch sử làm đề. |
@@ -63,12 +65,12 @@ Máy chủ chỉ nghe tại `127.0.0.1`. Có thể đổi cổng bằng `--port 
 - Nút **Mở tab mới** và **Toàn màn hình** ở đầu trang Tổng hợp kiến thức.
 - Giao diện sáng/tối của LearnPack đi theo Zstudy.
 
-Tiến độ LearnPack được đồng bộ một chiều sang Zstudy (bài đã học, bài đang học gần nhất). Ghi chú, lịch ôn và đồng hồ tập trung lưu trong LearnPack; **Xuất bản sao** của Zstudy gom cả dữ liệu LearnPack (`co2013:*`) để chuyển máy.
+Tiến độ LearnPack được đồng bộ một chiều sang Zstudy (bài đã học, bài đang học gần nhất và kết quả trắc nghiệm). Ghi chú, lịch ôn và đồng hồ tập trung lưu trong LearnPack; **Xuất bản sao** của Zstudy gom cả dữ liệu LearnPack (`co2013:*`) để chuyển máy.
 
 ## Học liệu và nguồn
 
 - `slides/` — các PDF slide chính thức HK261 (1–8, kèm 2A/2B, 3A/3B, 4A/4B), đề cương, Lab 2, giáo trình Elmasri & Navathe; thêm `slides/exams/` và `slides/quizzes/` cho đề/quiz cũ (xem bên dưới). Các tệp ZIP gốc dung lượng lớn không đưa lên git; bản PDF đầy đủ phục vụ website nằm trong `app/library/`.
-- `app/content/*.txt` — nội dung tự biên soạn: 48 bài tổng hợp, 198 câu trắc nghiệm, 67 câu trả lời ngắn, 24 câu tự luận (trong `written-*.txt`).
+- `app/content/*.txt` — nội dung tự biên soạn: 48 bài tổng hợp, 246 câu trắc nghiệm, 83 câu trả lời ngắn, 31 câu tự luận (trong `written-*.txt`).
 - `app/web/course.json`, `sources.json` — dữ liệu đã biên dịch cho Zstudy.
 - `app/library/` — PDF và chỉ mục chữ phục vụ trình đọc/tìm kiếm.
 - `app/tools/` — bộ biên dịch nội dung:
@@ -116,29 +118,13 @@ Zstudy/
 
 `app/web/learnpack/` là bản LearnPack tĩnh chạy bằng IndexedDB (chế độ web của upstream), đã bỏ phần phụ thuộc StudyDesk/CO3151 của dự án QTM và thay bằng lớp `zstudy/`. Giấy phép upstream và các thư viện đi kèm nằm trong `app/web/learnpack/LICENSE.txt`, `app/web/learnpack/vendor/THIRD-PARTY.txt`, `app/web/learnpack/python/`.
 
-## Mở rộng sang môn học khác
+## Cấu hình môn học
 
-> Phân tích chi tiết hơn (lộ trình, schema manifest, plugin, repo tham khảo) nằm trong [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Bản này đi kèm CO2013. `app/catalog.py` đọc `app/subjects/co2013/subject.json` để chọn học liệu, tính năng và vùng lưu tiến độ. `exams.json` giữ danh sách mã câu của từng đề để khi thêm câu mới, các đề đang làm vẫn giữ nguyên.
 
-Bản hiện tại tối ưu cho CO2013, nhưng đã tách được hai lớp để không khóa cứng môn học:
+Từ điển dùng chung cho LearnPack, trang tóm tắt, phần chữa bài và tìm kiếm nằm trong `app/subjects/co2013/concepts.txt`. Mỗi dòng `#ma-bai` mở một nhóm. Viết `Tên|Tên tiếng Anh|Định nghĩa` để khai báo hoặc `+Tên` để dùng lại thuật ngữ của bài khác. Trường thứ tư tùy chọn chứa các tên gọi khác, phân cách bằng `~`. Khởi động lại Zstudy sau khi sửa dữ liệu.
 
-- `app/web/learnpack/` là ứng dụng LearnPack độc lập, chỉ nhận một pack id; pack CO2013 nằm trong `app/web/learnpack/packs/`. LearnPack upstream hỗ trợ nhiều khóa học, `packs/index.json`, nhập `.learnpack.json`/ZIP và course switcher.
-- Shell Zstudy đọc dữ liệu môn từ `course.json`, `sources.json`, `lab.tasks`; các trang đặc thù CSDL (SQL lab, vẽ ERD, công cụ bao đóng/chuẩn hóa, đề thi) nằm trong `lab.*`, `quiz.js`, `tools.js`, `assessment.js`.
-
-Hướng mở rộng khuyến nghị (**Zstudy Core + Subject Pack**):
-
-```text
-zstudy/
-├─ core/                    # shell, design system, router, storage, PDF/search, LearnPack host
-└─ subjects/
-   ├─ co2013/              # subject.json + content + LearnPack pack + plugins (sql-lab, erd, fd…)
-   └─ <mon-khac>/          # manifest + nội dung + pack; bật/tắt feature trong manifest
-```
-
-- `subject.json` khai báo: id, tên môn, icon/màu, cờ tính năng (`sqlLab`, `erd`, `codingLab`, `exam`…), storage namespace (`zstudy:<id>:v1`), LearnPack pack id, danh sách công cụ/plugin.
-- Core dựng menu và route từ manifest; plugin đặc thù được nạp theo cờ. CO2013 giữ nguyên SQL lab/ERD/chuẩn hóa; môn khác có thể dùng chung bài học – luyện tập – LearnPack hoặc cắm công cụ riêng.
-- QTM (NetStudy) đã có LearnPack pack 65 bài, mô phỏng CCNA và Python lab — là ứng viên tốt để thử subject thứ hai.
-- Repo/tech tham khảo: [LearnPack](https://github.com/theolodocoder/learnpack), [Quizdown](https://github.com/bonartm/quizdown-js), [one-file-quiz](https://github.com/lokthok/one-file-quiz), [quiz-app](https://github.com/ThSonDev/quiz-app), [CCNA simulator](https://github.com/Onesayi/ccna-simulator); cho CSDL: [sql.js](https://github.com/sql-js/sql.js), [PGlite](https://github.com/electric-sql/pglite), [Mermaid](https://github.com/mermaid-js/mermaid), [drawDB](https://github.com/drawdb-io/drawdb), [Excalidraw](https://github.com/excalidraw/excalidraw), [Pyodide](https://github.com/pyodide/pyodide); cho hub tài liệu: [Astro Starlight](https://github.com/withastro/starlight), [Docusaurus](https://github.com/facebook/docusaurus), [VitePress](https://github.com/vuejs/vitepress); tìm kiếm/storage: [Pagefind](https://github.com/Pagefind/pagefind), [Dexie](https://github.com/dexie/Dexie.js).
+[Xem kiến trúc và lộ trình mở rộng](docs/ARCHITECTURE.md).
 
 ## Dựng lại dữ liệu và gói LearnPack
 
@@ -166,13 +152,15 @@ py -3.12 -B -m unittest discover -s tests -v
 
 # Trình duyệt (Playwright + Chrome; thư viện đã có trong .work/lib)
 $env:PYTHONPATH = "D:\Hcmut\HK261\Zstudy\app\.work\lib"
+$env:ZSTUDY_ALL = "1"
 py -3.12 -B tests/browser.py
 py -3.12 -B tests/browser_learnpack.py
+py -3.12 -B tests/browser_concepts.py
 ```
 
-Thư mục `.work/` chỉ dùng cho kiểm thử cục bộ và không nằm trong git. Trên máy mới, cài Playwright cho Python 3.12 (`pip install playwright` và `playwright install chrome`) trước khi chạy hai test trình duyệt.
+Thư mục `.work/` chỉ dùng cho kiểm thử cục bộ và không nằm trong git. Trên máy mới, cài Playwright cho Python 3.12 (`pip install playwright` và `playwright install chrome`) trước khi chạy các bài kiểm thử trình duyệt.
 
-Kết quả kiểm thử bản bàn giao: **49 unit tests OK** (nội dung, SQL, HTTP, gói LearnPack, học liệu), **20/20 kiểm tra trình duyệt Zstudy × LearnPack**, **100 responsive views** cho các luồng cũ, cùng validator LearnPack upstream (`48 lessons, 0 failing practice item(s)`).
+Khi bật `ZSTUDY_ALL`, kiểm thử trình duyệt mở cả 59 câu có hình và 77 câu trích từ hai đề cũ. Kiểm thử từ điển dùng hồ sơ Chrome tạm, không ghi vào tiến độ thật của người học.
 
 ## Giấy phép và ghi công
 

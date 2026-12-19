@@ -10,17 +10,29 @@ export const pct = (a,b)=>b?Math.round(100*a/b):0;
 export const datestr = t=>new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
 export const pad = n=>String(n).padStart(2,'0');
 export const getJSON = async(url,opts)=>{const r=await fetch(url,opts);if(!r.ok)throw new Error(url);return r.json()};
-export const [course, sources, lab] = await Promise.all(['/course.json','/sources.json','/api/lab'].map(url=>getJSON(url)));
+export const catalog=await getJSON('/api/subjects');
+export const subject=catalog.subjects.find(s=>s.id===location.pathname.split('/')[2])
+  ||catalog.subjects.find(s=>s.id===catalog.default);
+export const has=name=>subject.features.includes(name);
+export const subjectLink=(id,where='home')=>(id===catalog.default?'/':'/s/'+id+'/')+'#'+where;
+export const subjectAPI='/api/subjects/'+subject.id;
+export const [course,sources,lab,blueprints]=await Promise.all([
+  getJSON(subjectAPI+'/course'),has('library')?getJSON(subjectAPI+'/sources'):{},
+  has('sqlLab')?getJSON(subjectAPI+'/lab'):{tasks:[],sets:{}},getJSON(subjectAPI+'/exams')
+]);
+document.documentElement.dataset.subject=subject.id;
+document.documentElement.style.setProperty('--course-accent',subject.accent);
+document.querySelector('meta[name="theme-color"]').content=subject.accent;
 export const {chapters:C,lessons:L,questions:Q}=course;
 export const qs=new Map(Q.map(q=>[q.id,q])),ls=new Map(L.map(l=>[l.id,l])),ts=new Map(lab.tasks.map(t=>[t.id,t]));
 export const chapter = id => C[Number(id)-1];
 export const chLessons = id=>L.filter(l=>l.ch===Number(id));
 export const chQuestions = id=>Q.filter(q=>q.ch===Number(id));
-export const color = n => 'color'+n;
+export const color = n => 'color'+((n-1)%8+1);
 export const groups = {official:'HK261',book:'Giáo trình',exam:'Đề các kỳ',quiz:'Quiz cũ',past:'Slide cũ',extra:'Bài tập bổ sung'};
 export const labels = {choice:'Trắc nghiệm',short:'Trả lời ngắn',write:'Tự luận',diagram:'Đọc hình',code:'Đọc mã',all:'Mọi dạng'};
 export const difficulty = ['','Cơ bản','Vận dụng','Nâng cao'];
-export const key='zstudy.CO2013.v1';
+export const key=subject.storage;
 export const legacyKey='dbstudy.CO2013.v1';
 export const themeKey='zstudy.theme';
 export const legacyThemeKey='dbstudy.theme';
@@ -33,7 +45,7 @@ function initial(){
   try {
     // Keep progress made under the old DBStudy name instead of starting from zero.
     const old=JSON.parse(localStorage.getItem(legacyKey));
-    if(old?.schema===1){
+    if(subject.id===catalog.default&&old?.schema===1){
       const data={...initState(),...old};
       try{localStorage.setItem(key,JSON.stringify(data))}catch{}
       return data;
@@ -80,7 +92,10 @@ export function refBtn(ref,label=''){
   const [id,p]=ref.split(':');
   return `<button class="ref" data-do="doc" data-id="${ref}" title="${esc(sources[id].title)} · Trang PDF ${p}">${icon(id==='book'?'book-open':'file-text',15)}${esc(label||srcName(id))} · tr. ${p}${icon('arrow-up-right',13)}</button>`;
 }
-export const refs=list=>`<div class="refs">${list.map(r=>refBtn(r)).join('')}</div>`;
+export const refs=list=>{
+ const valid=list.filter(r=>r&&sources[r.split(':')[0]]);
+ return valid.length?`<div class="refs">${valid.map(r=>refBtn(r)).join('')}</div>`:'';
+};
 export const head=(title,desc='',end='')=>`<div class="page-head"><div><h1>${title}</h1>${desc?`<p>${desc}</p>`:''}</div>${end}</div>`;
 export const empty=(ic,title,desc='',other='')=>`<div class="empty"><span class="tile">${icon(ic,25)}</span><h3>${title}</h3><p>${desc}</p>${other}</div>`;
 export const isCode = q=>/\b(SELECT|INSERT|DELETE|UPDATE|WHILE|GRANT|CREATE|WITH|MATCH|CHECK)\b/.test(q.prompt)||q.tag?.includes('SQL');

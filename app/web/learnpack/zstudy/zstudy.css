@@ -160,3 +160,19 @@ a[href*="/pdf/"] { cursor: pointer; }
   .section-row { padding: 16px; }
   .backup-row { gap: 8px; }
 }
+
+.zs-subject-list {display:inline-flex;flex:none;align-items:center;gap:5px;min-height:32px;padding:0 8px;color:var(--muted);font-size:13px;font-weight:600;text-decoration:none;border-radius:8px}
+.zs-subject-list[hidden] {display:none}
+.zs-subject-list:hover {color:var(--accent);background:var(--accent-soft)}
+[data-practice-id] {scroll-margin-top:90px}
+@media(max-width:1120px){.zs-subject-list span{display:none}}
+@media(max-width:600px){.zs-subject-list{padding:0 3px}}
+@media(max-width:380px){.zs-subject-list{display:none}}
+/* Long identifiers and expressions in options must fit a narrow iframe. */
+.page .practice, .practice .options, .practice .option, .practice .option span,
+.page .prose, .page .block, .page .explain, .page .page-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.page .practice, .practice .option, .page .block { max-width: 100% }
+.page .prose pre { white-space: pre; overflow-x: auto; max-width: 100% }

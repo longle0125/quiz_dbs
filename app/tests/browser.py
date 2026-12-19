@@ -303,6 +303,7 @@ def exercise(page,url):
         assert exported['notes']['weak']==state()['notes']['weak']
         click('[data-do=reset]')
         click('#ok')
+        page.wait_for_function("()=>JSON.parse(localStorage['zstudy.CO2013.v1']).history.length===0")
         assert not state()['history']
         loc('#restore').set_input_files(path)
         with page.expect_navigation():
@@ -325,7 +326,8 @@ def exercise(page,url):
         for id in ids:
             route('single/'+id,'[data-q="'+id+'"]')
             wait('.question canvas,.question svg.diagram')
-            page.wait_for_function("!document.querySelector('.question .loading, .question .fail')")
+            expect(page.locator('.question .loading, .question .fail')).to_have_count(0,timeout=10000)
+            expect(page.locator('.question canvas,.question svg.diagram').first).to_be_visible()
         step(str(len(ids))+' diagram and paper questions')
     assert_no_errors()
 

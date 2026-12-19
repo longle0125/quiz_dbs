@@ -1,18 +1,20 @@
-import {$,$$,esc,txt,icon,norm,course,sources,lab,C,L,Q,ls,qs,ts,state,initState,save,toast,wrong,savedCount,countRead,themeKey,
+import {glossary,conceptHits} from './glossary.js';
+import {activeCourse} from './subjects.js';
+import {subject,catalog,has,$,$$,esc,txt,icon,norm,course,sources,lab,C,L,Q,ls,qs,ts,state,initState,save,toast,wrong,savedCount,countRead,themeKey,
   action,smallBtn,empty,head,dialog,confirmBox,route,go,act,screens,hooks,redraw,refreshNav,main,resultTitle,datestr,key} from './core.js';
 import './library.js';
-import {syncFromLearnPack,exportLearnPackData,restoreLearnPackData,clearLearnPackData} from './knowledge.js';
+import {syncFromLearnPack,leaveLearnPack,exportLearnPackData,restoreLearnPackData,clearLearnPackData} from './knowledge.js';
 import './study.js';
 import './quiz.js';
-import './lab.js';
-import './tools.js';
+if(has('sqlLab'))await import('./lab.js');
+if(has('databaseTools'))await import('./tools.js');
 
 const menu=[
-  ['Học tập',['home','Tổng quan','layout-dashboard'],['knowledge','Tổng hợp kiến thức','sparkles'],['chapters','Tóm tắt Zstudy','book-marked'],['practice','Luyện tập','pencil-line'],['sql','Phòng SQL','square-terminal'],['exam','Thi thử','clipboard-list']],
-  ['Tài nguyên',['tools','Công cụ','calculator'],['library','Thư viện','library-big'],['notes','Sổ ôn tập','notebook-text'],['history','Lịch sử thi','history']]
+  ['Học tập',['home','Tổng quan','layout-dashboard'],['knowledge','Tổng hợp kiến thức','sparkles'],['chapters','Tóm tắt Zstudy','book-marked'],['practice','Luyện tập','pencil-line'],...(has('sqlLab')?[['sql','Phòng SQL','square-terminal']]:[]),...(has('pythonLab')?[['coding','Phòng Python','square-terminal']]:[]),['exam','Thi thử','clipboard-list']],
+  ['Tài nguyên',...(glossary?[['concepts','Khái niệm','book-open']]:[]),...(screens.tools?[['tools','Công cụ','calculator']]:[]),...(has('library')?[['library','Thư viện','library-big']]:[]),['notes','Sổ ôn tập','notebook-text'],['history','Lịch sử thi','history']]
 ];
 const names=Object.fromEntries(menu.flatMap(([, ...items])=>items.map(([id,title])=>[id,title])));
-names.settings='Cài đặt';
+names.settings='Cài đặt';names.subjects='Chọn môn học';
 const parent={single:'practice',chapter:'chapters',lesson:'chapters',run:'practice',test:'exam',result:'history',cards:'chapters'};
 function nav(){
   const [key='home',part]=route();
@@ -22,7 +24,8 @@ function nav(){
     <nav>${menu.map(([group,...links])=>`<section><div class="nav-label">${group}</div>${links.map(([id,title,ic])=>`<a class="nav-link ${active===id?'active':''}" ${active===id?'aria-current="page"':''} href="#${id}">${icon(ic,20)}<span>${title}</span>${id==='notes'&&wrong().length?`<small>${wrong().length}</small>`:''}${id==='exam'&&state.sessions.exam?'<i class="pulse"></i>':''}</a>`).join('')}</section>`).join('')}</nav>
     <div class="side-foot">
       <a class="nav-link ${active==='settings'?'active':''}" href="#settings">${icon('settings',20)}<span>Cài đặt</span></a>
-      <div class="side-course"><span class="school-icon">${icon('graduation-cap',22)}</span><div><strong>CO2013</strong><span>Học kỳ 261</span></div><button data-do="doc" data-id="sy:1" title="Đề cương môn học" aria-label="Đề cương môn học" class="icon-btn">${icon('arrow-up-right',17)}</button></div>
+      <div class="side-course"><span class="school-icon">${icon(subject.icon,22)}</span><div><strong>${esc(subject.code)}</strong><span>${esc(subject.term.replace('HK','Học kỳ '))}</span></div>
+      ${has('library')?smallBtn('doc','Đề cương môn học','arrow-up-right','sy:1'):smallBtn('choose-subject','Đổi môn học','chevrons-up-down')}</div>
     </div>`;
   const sub={single:'Câu hỏi',chapter:'Chương '+Number(part),lesson:ls.get(part)?.title,run:'Làm bài',result:'Kết quả',cards:'Thẻ ghi nhớ',knowledge:window.__zsKnowledgeTitle||'LearnPack'}[key];
   const dark=document.documentElement.dataset.theme==='dark';
@@ -33,16 +36,20 @@ function nav(){
     <a href="#${esc(active)}">${names[active]||'Tổng quan'}</a>
     ${sub?`<span class="subcrumb">${icon('chevron-right',15)}<span>${esc(sub)}</span></span>`:''}
     </div><div class="top-actions">
+    ${activeCourse()}
     <button class="finder" data-do="search" aria-label="Tìm kiếm">${icon('search',17)}<span>Tìm bài học, câu hỏi…</span><kbd>Ctrl K</kbd></button>
     ${smallBtn('theme',dark?'Chế độ sáng':'Chế độ tối',dark?'sun':'moon')}
     ${smallBtn('help','Hướng dẫn sử dụng','circle-help')}
     </div>`;
-  document.title=(sub||names[active]||'Tổng quan')+' · Zstudy CO2013';
+  document.title=(sub||names[active]||'Tổng quan')+' · Zstudy '+subject.code;
 }
 let renderSeq=0;
 function render(keep=false){
   const [key='home',...parts]=route();
-  if(key==='main')return;
+  if(key==='main'||key==='s'&&/^#s\/[a-z]/.test(location.hash))return;
+  if(!Object.hasOwn(screens,key)||key==='library'&&!has('library')){
+    history.replaceState(null,'','#home');return render();
+  }
   if(!keep)for(const d of $$('dialog'))d.close();
   document.body.classList.remove('menu-open');
   document.body.classList.toggle('collapsed',!!state.prefs.collapsed);
@@ -57,15 +64,11 @@ function render(keep=false){
 window.addEventListener('db-render',e=>render(e.detail));
 window.addEventListener('db-nav',nav);
 let navSeq=0;
-window.addEventListener('hashchange',async()=>{
+window.addEventListener('hashchange',async event=>{
+  if($('#lesson-glossary')?.syncHash?.(event))return;
   const seq=++navSeq;
-  // LearnPack debounces its save by 300 ms; only when leaving #knowledge do we need to wait for it.
-  // Other routes render synchronously so fast clicks never see a stale body view.
-  const leaving=document.body.dataset.view==='knowledge'&&!location.hash.startsWith('#knowledge');
-  if(leaving){
-    await new Promise(r=>setTimeout(r,420));
-    if(seq!==navSeq)return;
-    await syncFromLearnPack().catch(()=>{});
+  if(document.body.dataset.view==='knowledge'){
+    await leaveLearnPack().catch(()=>{});
     if(seq!==navSeq)return;
   }
   render();
@@ -123,18 +126,22 @@ act['erase-note']=(el,id)=>confirmBox('Xóa ghi chú?','Nội dung ghi chú này
 },true);
 act.help=()=>dialog(`<div class="modal-top"><h2>Học với Zstudy</h2>${smallBtn('close','Đóng','x')}</div>
 <div class="modal-body flow"><p><b>Bắt đầu với <a href="#knowledge">Tổng hợp kiến thức</a>.</b> Zstudy mở LearnPack làm giao diện mặc định: đọc bài, luyện trắc nghiệm và ôn lại câu sai. Tiến độ LearnPack tự đồng bộ về Zstudy, giao diện sáng/tối cũng theo Zstudy. Nút “Mở tab mới” đưa LearnPack ra toàn màn hình.</p>
-<p><b><a href="#chapters">Tóm tắt Zstudy</a></b> là bản tóm tắt nhanh từng bài, kèm liên kết slide, giáo trình và hình minh họa. Dùng khi cần tra nhanh hoặc đối chiếu trang PDF.</p>
+<p>Dùng nút <b>${esc(subject.code)}</b> ở thanh trên để đổi môn. Mỗi môn có tiến độ, lịch sử thi và ghi chú riêng.</p>
+<p><b><a href="#chapters">Tóm tắt Zstudy</a></b> giúp tra nhanh từng bài và luyện thẻ ghi nhớ.</p>
 <p><b><a href="#practice">Luyện tập</a></b> cho phép lọc dạng bài. Bấm Kiểm tra để xem lời giải. Câu chưa đúng vào <a href="#notes">Sổ ôn tập</a>. Bấm biểu tượng dấu trang để giữ một câu kể cả khi đã làm đúng.</p>
-<p><b><a href="#sql">Phòng SQL</a></b> dùng SQLite. Chạy thử với <kbd>Ctrl Enter</kbd>, chấm bài với <kbd>Shift Enter</kbd>. Các bài viết T-SQL có lời giải riêng trong phần luyện tập.</p>
-<p><b><a href="#exam">Thi thử</a></b> lưu bài sau mỗi thay đổi. Đồng hồ tiếp tục chạy khi đóng tab. Nộp bài để xem đáp án và tự chấm từng ý tự luận.</p>
+${has('sqlLab')?'<p><b><a href="#sql">Phòng SQL</a></b> dùng SQLite. Chạy thử với <kbd>Ctrl Enter</kbd>, chấm bài với <kbd>Shift Enter</kbd>. Các bài viết T-SQL có lời giải riêng trong phần luyện tập.</p>':''}
+${has('pythonLab')?'<p><a href="#coding">Phòng Python</a> mở từng bài trong LearnPack. Viết mã, chạy thử và dùng kiểm thử của bài để chấm.</p>':''}
+<p><b><a href="#exam">Thi thử</a></b> lưu bài sau mỗi thay đổi. Đồng hồ tiếp tục chạy khi đóng tab. Nộp bài để xem đáp án và lời giải.</p>
 <p><kbd>Ctrl K</kbd> tìm kiếm không dấu. Khi xem PDF, dùng <kbd>←</kbd> <kbd>→</kbd> để lật trang, <kbd>Ctrl F</kbd> để tìm chữ và <kbd>Esc</kbd> để đóng.</p>
 <p>Tiến độ Zstudy và LearnPack lưu trong trình duyệt tại địa chỉ hiện tại. <a href="#settings">Xuất bản sao</a> trước khi đổi trình duyệt hoặc xóa dữ liệu web.</p></div>`);
 act.search=()=>{
- const d=dialog(`<div class="searchbar">${icon('search',21)}<input id="lookup" type="search" placeholder="Tìm bài, khái niệm, câu hỏi, SQL, tài liệu…" aria-label="Nhập nội dung tìm kiếm" autofocus>${smallBtn('close','Đóng','x')}</div><div id="hits"></div>`,'lookup');
+ const d=dialog(`<div class="searchbar">${icon('search',21)}<input id="lookup" type="search" placeholder="Tìm bài, khái niệm, câu hỏi, bài thực hành…" aria-label="Nhập nội dung tìm kiếm" autofocus>${smallBtn('close','Đóng','x')}</div><div id="hits"></div>`,'lookup');
  const items=[
    ...Object.entries(names).map(([id,n])=>[n,'Điều hướng',id,'','compass']),
+   ...conceptHits(),
    ...L.map(l=>[l.title,'LearnPack · Chương '+l.ch,'knowledge/l/'+l.id,l.points.flat().join(' ')+' '+l.case,'sparkles']),
    ...L.map(l=>[l.title,'Tóm tắt Zstudy · Chương '+l.ch,'lesson/'+l.id,l.points.flat().join(' ')+' '+l.case,'book-marked']),
+   ...(course.code||[]).map(t=>[t.title,'Python · Chương '+t.ch,'knowledge/l/'+t.lesson+'?exercise='+t.id,t.prompt,'square-terminal']),
    ...lab.tasks.map(t=>[t.title,'SQL · '+t.id.toUpperCase(),'sql/'+t.id,t.prompt,'square-terminal']),
    ...[...qs.values()].map(q=>[q.title||q.prompt,'Câu hỏi · Chương '+q.ch,'single/'+q.id,q.prompt+' '+q.why,'pencil-line']),
    ...Object.entries(sources).map(([id,s])=>[s.title,'Tài liệu','@'+id+':1',s.info,'file-text'])
@@ -144,11 +151,11 @@ act.search=()=>{
    const v=norm(input.value), terms=v.split(' ');
    const ranked=items.map((item,i)=>{
      const title=norm(item[0]),full=title+' '+norm(item[1]+' '+item[3]);
-     const score=!v?(i<8?1:0):title===v?10:title.includes(v)?6:terms.every(x=>title.includes(x))?4:terms.every(x=>full.includes(x))?1:0;
+     const score=!v?(i<8?1:0):title===v?10:item[5]?.some(alias=>norm(alias)===v)?9:title.includes(v)?6:terms.every(x=>title.includes(x))?4:terms.every(x=>full.includes(x))?1:0;
      return {item,score};
    }).filter(x=>x.score).sort((a,b)=>b.score-a.score);
    hits.innerHTML=`<div class="tiny-label">${v?ranked.length+' kết quả':'Truy cập nhanh'}</div>`+ranked.slice(0,65).map(({item:[label,kind,link,_,ic]})=>{
-     let inner=`${icon(ic,18)}<span><b>${esc(label.slice(0,145))}</b><small>${kind}</small></span>${icon('chevron-right',16)}`;
+     let inner=`${icon(ic,18)}<span><b>${esc(label.slice(0,145))}</b><small>${esc(kind)}</small></span>${icon('chevron-right',16)}`;
      return link[0]==='@'?`<button class="hit" data-do="doc" data-id="${link.slice(1)}">${inner}</button>`:`<a class="hit" href="#${link}">${inner}</a>`;
    }).join('')+(ranked.length?'':'<p class="muted">Thử tìm “bao đóng”, “JOIN” hoặc “HK191”.</p>');
  }
@@ -158,44 +165,72 @@ act.search=()=>{
 };
 
 screens.settings=()=>{
-  main(head('Cài đặt','Dữ liệu Zstudy và LearnPack được lưu riêng trong trình duyệt trên máy này.')+`
+  main(head('Cài đặt',`Dữ liệu ${esc(subject.code)} được lưu trong trình duyệt trên máy này.`)+`
   <div class="settings-list">
     <section class="panel padded flow"><h2>Tiến độ và ghi chú</h2>
     <p>${countRead()}/${L.length} bài đã học · ${Object.keys(state.track).length} câu đã luyện · ${state.history.length} bài thi · ${Object.keys(state.notes).length} ghi chú · ${savedCount()} mục đã lưu</p>
     <div class="actions">${action('export','Xuất bản sao','download','','btn primary')}${action('import','Nhập bản sao','upload')}<input type="file" accept=".json,application/json" id="restore" hidden></div>
-    <p class="caption">Bản sao JSON chứa tiến độ, câu trả lời, mã SQL, bài thi, ghi chú và dữ liệu LearnPack (tiến độ, ghi chú, lịch ôn). Thời hạn của đề đang chạy vẫn được giữ khi chuyển máy.</p></section>
+    <p class="caption">Bản sao JSON chỉ chứa dữ liệu môn ${esc(subject.code)}, gồm tiến độ, câu trả lời, mã bài tập, lịch sử thi, ghi chú và lịch ôn LearnPack. Thời hạn của đề đang chạy vẫn được giữ khi chuyển máy.</p></section>
     <section class="panel padded flow"><h2>Giao diện &amp; lối học</h2><div class="actions"><a class="btn" href="#knowledge">${icon('sparkles',17)} Mở LearnPack</a><a class="btn" href="#chapters">${icon('book-marked',17)} Tóm tắt Zstudy</a>${action('theme','Đổi sáng / tối','moon')}${action('help','Hướng dẫn','circle-help')}</div></section>
-    <section class="panel padded flow"><h2>Về học liệu CO2013</h2>
-      <p>Dựa trên đề cương HK261, 11 bộ slide chính, Lab 2 và giáo trình Elmasri &amp; Navathe ấn bản 7. Các đề, quiz và slide cũ được phân nhóm trong <a href="#library">Thư viện</a>.</p>
-      <p><a href="#knowledge">Tổng hợp kiến thức</a> dùng LearnPack để trình bày 48 bài, câu hỏi luyện tập, ghi chú và lịch ôn lại. <a href="#chapters">Tóm tắt Zstudy</a> giữ bản tóm tắt nhanh và liên kết trực tiếp tới slide, giáo trình.</p>
+    <section class="panel padded flow"><h2>Về học liệu ${esc(subject.code)}</h2>
+      <p>${esc(subject.material)}</p>
+      <p><a href="#knowledge">Tổng hợp kiến thức</a> gồm ${L.length} bài đọc trong LearnPack, bài tập, ghi chú và lịch ôn. <a href="#chapters">Tóm tắt Zstudy</a> giúp tra cứu nhanh.</p>
       <p>Đề luyện, câu hỏi biên soạn và lời giải tiếng Việt hỗ trợ tự học. Khi đối chiếu, ưu tiên đề cương và slide hiện hành. Không nộp lời giải mẫu thay cho bài tự làm.</p>
       <p class="caption">Zstudy chạy cục bộ. Sử dụng Inter, Lucide, CodeMirror, PDF.js, SQLite và LearnPack (MIT). Thông tin giấy phép kèm trong thư mục <code>web/assets</code> và <code>web/learnpack</code>.</p>
     </section>
-    <section class="panel padded flow"><h2>Đặt lại dữ liệu</h2><p>Xóa tiến độ Zstudy và dữ liệu LearnPack (tiến độ, ghi chú, lịch ôn) tại địa chỉ hiện tại. Các tệp học liệu vẫn được giữ.</p>${action('reset','Xóa tiến độ','trash-2','','btn red')}</section>
+    <section class="panel padded flow"><h2>Đặt lại dữ liệu</h2><p>Chỉ xóa tiến độ ${esc(subject.code)} tại địa chỉ hiện tại. Các tệp học liệu vẫn được giữ.</p>${action('reset','Xóa tiến độ','trash-2','','btn red')}</section>
   </div>`);
   $('#restore').onchange=async e=>{
     const f=e.target.files[0];if(!f)return;
     try{
       if(f.size>15000000)throw Error();
       const next=JSON.parse(await f.text(),(k,v)=>{if(['__proto__','constructor','prototype'].includes(k))throw Error();return v});
+      if((next.subjectId??catalog.default)!==subject.id){toast('Bản sao thuộc môn khác. Hãy đổi môn trước khi nhập.');return}
+      delete next.subjectId;
       if(next.schema!==1||!Array.isArray(next.history)||!next.sessions)throw Error();
       for(const [k,v] of Object.entries(initState()))if(typeof next[k]!==typeof v||!next[k]&&typeof v==='object'||Array.isArray(v)!==Array.isArray(next[k]))throw Error();
       if(!Object.keys({...next.read,...next.track,...next.notes,...next.saved,...next.drafts,...next.passed,...next.pages}).every(k=>/^[\w-]+$/.test(k)))throw Error();
       if(![next.lastLesson,next.lastSql,...Object.values(next.notes),...Object.values(next.drafts)].every(x=>typeof x==='string'))throw Error();
-      if(![...next.history,...Object.values(next.sessions)].every(s=>s&&/^[\w-]+$/.test(s.id)&&Array.isArray(s.ids)&&s.ids.every(x=>typeof x==='string'&&/^[\w-]+$/.test(x))&&s.answers&&s.marks))throw Error();
+      const record=v=>v&&typeof v==='object'&&!Array.isArray(v);
+      const tracker=next.prefs.learnpack;
+      if(tracker&&(!record(tracker.read)||!record(tracker.quiz)))throw Error();
+      if(next.prefs.fd&&!Array.isArray(next.prefs.fd))throw Error();
+      for(const s of [...next.history,...Object.values(next.sessions)]){
+        if(!record(s)||!/^[\w-]+$/.test(s.id)||!['single','practice','exam'].includes(s.kind)||
+          typeof s.title!=='string'||!Array.isArray(s.ids)||!s.ids.length||!s.ids.every(id=>qs.has(id))||
+          !Number.isInteger(s.pos)||s.pos<0||s.pos>=s.ids.length||
+          ![s.start,s.end,s.deadline].every(Number.isFinite)||
+          ![s.answers,s.marks,s.strokes,s.checked,s.rubrics,s.recorded].every(record))throw Error();
+        for(const [id,value] of Object.entries(s.answers)){
+          const q=qs.get(id);
+          if(!q||!s.ids.includes(id)||(q.kind==='choice'?!Number.isInteger(value)||value<0||value>=q.options.length:typeof value!=='string'))throw Error();
+        }
+        for(const lines of Object.values(s.strokes))if(!Array.isArray(lines)||!lines.every(Array.isArray))throw Error();
+        for(const row of Object.values(s.rubrics))if(!Array.isArray(row?.ticks))throw Error();
+      }
       const lp=next.learnpack;delete next.learnpack;
       if(lp!=null){
         if(typeof lp!=='object'||Array.isArray(lp))throw Error();
         for(const [k,v] of Object.entries(lp)){
-          if(!k.startsWith('co2013:'))throw Error();
-          if(k.startsWith('co2013:code:')){if(typeof v!=='string')throw Error()}
-          else if(!v||typeof v!=='object'||Array.isArray(v))throw Error();
+          if(!k.startsWith(subject.pack+':'))throw Error();
+          const suffix=k.slice(subject.pack.length+1);
+          if(suffix.startsWith('code:')){if(typeof v!=='string')throw Error()}
+          else if(suffix==='state'){
+            if(!record(v)||!Array.isArray(v.done)||!v.done.every(id=>ls.has(id)))throw Error();
+            if(v.passed&&!Array.isArray(v.passed))throw Error();
+            for(const name of ['study','pomodoros','quizAttempts','review'])if(v[name]&&!record(v[name]))throw Error();
+          }else if(!/^(note|trash):/.test(suffix)||typeof v?.html!=='string')throw Error();
         }
       }
       confirmBox('Nhập bản sao?',`Thay thế dữ liệu hiện tại bằng bản sao gồm ${next.history.length} lượt thi, ${Object.keys(next.track).length} câu đã luyện${lp?' và dữ liệu LearnPack':''}.`,'Nhập dữ liệu',async()=>{
         try{
-          if(lp)await restoreLearnPackData(lp);
-          localStorage.setItem(key,JSON.stringify(next));location.reload();
+          const before=localStorage.getItem(key);
+          localStorage.setItem(key,JSON.stringify(next));
+          if(lp&&!await restoreLearnPackData(lp)){
+            if(before===null)localStorage.removeItem(key);else localStorage.setItem(key,before);
+            throw Error();
+          }
+          location.reload();
         }catch{toast('Không đủ dung lượng hoặc không khôi phục được dữ liệu LearnPack.')}
       });
     }catch{toast('Tệp không phải bản sao Zstudy hợp lệ.')}finally{e.target.value=''}
@@ -205,15 +240,15 @@ act.export=async()=>{
  await syncFromLearnPack().catch(()=>{});
  let lp=null;
  try{lp=await exportLearnPackData()}catch{}
- const payload=lp?{...state,learnpack:lp}:state;
+ const payload={...state,subjectId:subject.id,...(lp?{learnpack:lp}:{})};
  const url=URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));
- const a=document.createElement('a');a.href=url;a.download='Zstudy-CO2013-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+ const a=document.createElement('a');a.href=url;a.download='Zstudy-'+subject.code+'-'+new Date().toISOString().slice(0,10)+'.json';a.click();
  setTimeout(()=>URL.revokeObjectURL(url),2000);
 };
 act.import=()=>$('#restore').click();
-act.reset=()=>confirmBox('Xóa tiến độ trên máy này?','Lịch sử, ghi chú, bài đang làm, mã SQL, tiến độ và ghi chú LearnPack sẽ bị xóa. Hãy xuất bản sao nếu bạn muốn giữ lại.','Xóa tiến độ',async()=>{
+act.reset=()=>confirmBox('Xóa tiến độ '+esc(subject.code)+'?','Lịch sử, ghi chú, bài đang làm, mã bài tập và dữ liệu LearnPack của môn này sẽ bị xóa. Các môn khác vẫn được giữ.','Xóa tiến độ',async()=>{
+  if(!await clearLearnPackData()){toast('Không xóa được dữ liệu LearnPack. Tiến độ vẫn được giữ.');return}
   Object.assign(state,initState());save();
-  try{await clearLearnPackData()}catch{}
   redraw();toast('Đã đặt lại tiến độ');
 },true);
 await syncFromLearnPack();

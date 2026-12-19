@@ -1,8 +1,8 @@
-// Zstudy × LearnPack: the knowledge view is the default way to read and practise CO2013.
-import {$,esc,icon,state,save,main,screens,act,go,toast,route,refreshNav,countRead,L,Q,sources,ls} from './core.js';
+// LearnPack and the current subject share progress on this origin.
+import {subject,subjectLink,catalog,course,C,params,$,esc,icon,state,save,main,screens,act,go,toast,route,refreshNav,countRead,L,Q,sources,ls,qs} from './core.js';
 import {openDoc} from './library.js';
 
-const CID='co2013';
+const CID=subject.pack;
 const LP_APP='/learnpack/index.html';
 const LP_DB='learnpack';
 const LP_STORE='kv';
@@ -97,6 +97,7 @@ async function idbPutMany(map){
     try{
       const tx=db.transaction(LP_STORE,'readwrite');
       const store=tx.objectStore(LP_STORE);
+      store.delete(IDBKeyRange.bound(LP_PREFIX,LP_PREFIX+'\uffff'));
       for(const [k,v] of Object.entries(map))store.put(v,k);
       tx.oncomplete=()=>finish(true);
       tx.onerror=()=>finish(false);
@@ -111,14 +112,49 @@ export async function syncFromLearnPack(){
   snapshot=st&&typeof st==='object'?studySnapshot(st):{...EMPTY_SNAPSHOT};
   let changed=false;
   const done=Array.isArray(st?.done)?st.done.filter(id=>typeof id==='string'&&ls.has(id)):[];
+  if(!st||typeof st!=='object')return {changed,done,snapshot};
+  const seen=state.prefs.learnpack??={read:{},quiz:{}};
   for(const id of done){
-    if(!state.read[id]){state.read[id]=Date.now();changed=true}
+    if(Object.hasOwn(seen.read,id))continue;
+    if(state.read[id])seen.read[id]=0;
+    else seen.read[id]=state.read[id]=Date.now();
+    changed=true;
   }
-  if(st?.last&&ls.has(st.last)&&state.lastLesson!==st.last){
-    state.lastLesson=st.last;changed=true;
+  for(const [id,stamp] of Object.entries(seen.read)){
+    if(done.includes(id))continue;
+    if(stamp&&state.read[id]===stamp)delete state.read[id];
+    delete seen.read[id];changed=true;
   }
-  if(changed)save();
+  if(st.last&&ls.has(st.last)&&(seen.last!==st.last||seen.visit!==st.lastVisit)){
+    seen.last=state.lastLesson=st.last;
+    seen.visit=st.lastVisit;
+    changed=true;
+  }
+  const exercises=new Set((course.code||[]).map(x=>x.id));
+  for(const id of Array.isArray(st.passed)?st.passed:[]){
+    if(exercises.has(id)&&!state.passed[id]){state.passed[id]=Date.now();changed=true}
+  }
+  // Import only increments from the other view. Reopening a lesson, a backup
+  // or an old tab must not count an answer again or supersede a newer score.
+  for(const [id,a] of Object.entries(st.quizAttempts||{})){
+    if(qs.get(id)?.kind!=='choice'||!a||!Number.isSafeInteger(a.n)||!Number.isSafeInteger(a.right)||
+       a.n<1||a.right<0||a.right>a.n||![0,1].includes(a.last)||!Number.isSafeInteger(a.time))continue;
+    const prev=seen.quiz[id]||{n:0,right:0,time:0};
+    if(prev.time>=a.time)continue;
+    const n=a.n-prev.n,correct=a.right-prev.right;
+    const track=state.track[id]??={n:0,right:0,time:0,last:0};
+    if(n>0&&correct>=0&&correct<=n){track.n+=n;track.right+=correct}
+    else {track.n++;track.right+=a.last}
+    if(a.time>=track.time){track.last=a.last;track.time=a.time}
+    seen.quiz[id]={n:a.n,right:a.right,time:a.time};
+    changed=true;
+  }
+  if(changed){save();refreshNav()}
   return {changed,done,snapshot};
+}
+export async function leaveLearnPack(){
+  if(activeFrame?.isConnected)await activeFrame.contentWindow?.flushChanges?.();
+  return syncFromLearnPack();
 }
 export async function exportLearnPackData(){
   const entries=await idbEntries(LP_PREFIX);
@@ -132,9 +168,8 @@ export async function restoreLearnPackData(data){
     if(k.startsWith(LP_PREFIX+'code:')&&typeof v==='string'){map[k]=v;continue}
     if(v&&typeof v==='object'&&!Array.isArray(v))map[k]=v;
   }
-  await idbClearPrefix(LP_PREFIX);
-  if(Object.keys(map).length)await idbPutMany(map);
-  return true;
+  // Delete and insert in a single transaction, so a failed import retains the old entries.
+  return idbPutMany(map);
 }
 export async function clearLearnPackData(){
   return idbClearPrefix(LP_PREFIX);
@@ -148,10 +183,20 @@ function lessonTitle(id){
   const lesson=id&&ls.get(id);
   return lesson?lesson.title:'';
 }
+function lookupParams(selected,params){
+  const query=new URLSearchParams()
+  if(selected)query.set('exercise',selected.id)
+  const term=params.get('term')
+  if(term!=null&&term.length<180)query.set('term',term)
+  return query.size?'?'+query:''
+}
 function syncParentRoute(msg){
   const hash=cleanHash(msg.hash);
   const suffix=hash.startsWith('#/'+CID)?hash.slice(('#/'+CID).length):'';
-  const parentHash='#knowledge'+suffix;
+  const requested=new URLSearchParams(String(msg.hash).split('?')[1]).get('exercise');
+  const selected=requested&&(course.code||[]).find(q=>q.id===requested&&suffix==='/l/'+q.lesson);
+  const query=lookupParams(selected,new URLSearchParams(String(msg.hash).split('?')[1]));
+  const parentHash='#knowledge'+suffix+query;
   const view=['dashboard','lesson','review'].includes(msg.view)?msg.view:(suffix.startsWith('/l/')?'lesson':suffix==='/review'?'review':'dashboard');
   const lessonId=typeof msg.lessonId==='string'?msg.lessonId:(view==='lesson'&&suffix.startsWith('/l/')?suffix.slice(3).split('/')[0]:null);
   lastRoute={hash,view,lessonId,title:typeof msg.title==='string'?msg.title:''};
@@ -162,7 +207,7 @@ function syncParentRoute(msg){
   const title=view==='lesson'?lessonTitle(lessonId):view==='review'?'Ôn lại':'LearnPack';
   window.__zsKnowledgeTitle=title||'LearnPack';
   const tab=$('#open-knowledge-tab');
-  if(tab)tab.href=LP_APP+hash;
+  if(tab)tab.href=LP_APP+hash+query;
   refreshNav();
   updateMeta();
   syncFromLearnPack().then(r=>{if(r?.changed)updateMeta()});
@@ -177,10 +222,23 @@ function postTheme(){
   try{activeFrame.contentWindow.postMessage({type:'zstudy-theme',theme},location.origin)}catch{}
 }
 function handleMessage(e){
-  if(!activeFrame||e.source!==activeFrame.contentWindow||e.origin!==location.origin)return;
+  if(!activeFrame?.isConnected||route()[0]!=='knowledge'||e.source!==activeFrame.contentWindow||e.origin!==location.origin)return;
   const msg=e.data;
   if(!msg||typeof msg!=='object')return;
-  if(msg.type==='zstudy-route'){syncParentRoute(msg);return}
+  if(msg.type==='zstudy-progress'&&msg.cid===CID){
+    syncFromLearnPack().then(updateMeta);return;
+  }
+  if(msg.type==='zstudy-select'){act['choose-subject']();return}
+  if(msg.type==='zstudy-route'){
+    const cid=String(msg.hash||'').split(/[/?]/)[1];
+    if(cid&&cid!==CID){
+      const course=catalog.subjects.find(s=>s.pack===cid);
+      if(course)location.assign(subjectLink(course.id,'knowledge'));
+      return;
+    }
+    if(cid)syncParentRoute(msg);
+    return;
+  }
   if(msg.type==='zstudy-ready'||msg.type==='zstudy-loaded'){
     frameReady=true;postTheme();hideLoader();syncFromLearnPack().then(r=>{if(r?.changed)updateMeta()});return;
   }
@@ -229,7 +287,9 @@ act['knowledge-fullscreen']=async()=>{
 
 screens.knowledge=(...parts)=>{
   const sub=parts.length?'/'+parts.join('/'):'';
-  const lpHash='#/'+CID+sub;
+  const requested=params().get('exercise');
+  const selected=(course.code||[]).find(q=>q.id===requested&&q.lesson===parts[1]);
+  const lpHash='#/'+CID+sub+lookupParams(selected,params());
   const lessonId=parts[0]==='l'?parts[1]:null;
   if(lessonId&&ls.has(lessonId)){
     window.__zsKnowledgeTitle=lessonTitle(lessonId);
@@ -242,7 +302,7 @@ screens.knowledge=(...parts)=>{
       <div class="knowledge-heading">
         <div class="knowledge-eyebrow"><span class="lp-pill">${icon('sparkles',14)} LearnPack</span><span class="knowledge-eyebrow-text">ĐỌC · LUYỆN · ÔN LẠI</span></div>
         <h1>Tổng hợp kiến thức</h1>
-        <p>Toàn bộ ${L.length} bài của 8 chương được biên soạn lại trong giao diện LearnPack, kèm ${choiceCount} câu trắc nghiệm, ôn lại theo lịch và ghi chú ngay trong bài.</p>
+        <p>Toàn bộ ${L.length} bài của ${C.length} chương được biên soạn lại trong giao diện LearnPack, kèm ${choiceCount} câu trắc nghiệm, ôn lại theo lịch và ghi chú ngay trong bài.</p>
       </div>
       <div class="knowledge-actions">
         <a class="btn primary" id="open-knowledge-tab" href="/learnpack/index.html${esc(lpHash)}" target="_blank" rel="noopener">${icon('external-link',17)}<span>Mở tab mới</span></a>
@@ -265,7 +325,8 @@ screens.knowledge=(...parts)=>{
       <span>${icon('shield-check',15)} Tiến độ LearnPack được đồng bộ về Zstudy.</span>
       <span>${icon('notebook-text',15)} Ghi chú, lịch ôn lại và đồng hồ tập trung nằm trong LearnPack.</span>
       <span>${icon('book-marked',15)} Cần bản tóm tắt nhanh? <a href="#chapters">Mở Tóm tắt Zstudy</a>.</span>
-      <a href="/co2013-learnpack.zip" download title="Tải gói LearnPack để dùng ở nơi khác">${icon('download',15)} Gói học LearnPack (.zip)</a>
+      ${subject.content==='native'?`<a href="/${CID}-learnpack.zip" download title="Tải gói LearnPack để dùng ở nơi khác">${icon('download',15)} Gói học LearnPack (.zip)</a>`:
+        `<a href="/learnpack/packs/${CID}.json" download="${CID}.learnpack.json">${icon('download',15)} Gói học LearnPack (.json)</a>`}
     </div>
   </section>`);
   activeFrame=$('#knowledge-frame');

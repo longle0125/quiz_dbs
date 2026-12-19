@@ -1,6 +1,8 @@
-"""Zstudy CO2013. Python 3.11+ with sqlite3, standard library only."""
+"""Zstudy. Python 3.11+ with sqlite3, standard library only."""
 from __future__ import annotations
 import argparse
+import hashlib
+import time
 import json
 import os
 import re
@@ -10,8 +12,9 @@ from functools import lru_cache
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
-from urllib.request import urlopen, Request
+from urllib.request import build_opener, HTTPRedirectHandler, ProxyHandler, Request
 from sql_lab import catalog, process, LabError
+from catalog import SUBJECT_MAP, CATALOG, COURSES, FORMS, CONCEPTS
 
 ROOT=Path(__file__).resolve().parent
 WEB=ROOT/'web'
@@ -22,9 +25,26 @@ MIME={'.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=ut
       '.woff2':'font/woff2','.svg':'image/svg+xml','.pdf':'application/pdf',
       '.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp',
       '.gif':'image/gif','.ico':'image/x-icon','.zip':'application/zip','.map':'application/json',
-      '.pfb':'application/octet-stream','.ttf':'font/ttf','.wasm':'application/wasm'}
+      '.pfb':'application/octet-stream','.ttf':'font/ttf','.wasm':'application/wasm',
+      '.whl':'application/octet-stream'}
 JOBS=threading.BoundedSemaphore(3)
-ID='zstudy-CO2013'
+ID='zstudy-CO2013'  # Keep the original launcher handshake across updates.
+
+def build_id():
+    # A different checkout can serve the same port. Changes to the files loaded
+    # at startup also require reloading the server's in-memory course catalog.
+    digest=hashlib.sha256(str(ROOT).encode('utf8'))
+    files=sorted(ROOT.glob('*.py'))+[WEB/'sources.json',WEB/'course.json']
+    files.extend(sorted(ROOT.glob('subjects/*/*.json')))
+    files.extend(sorted(ROOT.glob('subjects/*/concepts.txt')))
+    files.extend(sorted(WEB.glob('learnpack/packs/*.json')))
+    for file in files:
+        digest.update(file.relative_to(ROOT).as_posix().encode('utf8'))
+        digest.update(file.read_bytes())
+    return digest.hexdigest()[:20]
+
+BUILD=build_id()
+
 @lru_cache(maxsize=1)
 def labs():
     return catalog()
@@ -73,7 +93,9 @@ class Handler(BaseHTTPRequestHandler):
         if self.path=='/api/stop' and self.headers.get('X-Study-Client')==ID:
             self.answer({'ok':True})
             return threading.Thread(target=self.server.shutdown,daemon=True).start()
-        if self.path!='/api/sql':return self.send_error(404)
+        if self.path!='/api/sql':
+            match=re.fullmatch(r'/api/subjects/([a-z0-9-]+)/sql',self.path)
+            if not match or 'sqlLab' not in SUBJECT_MAP.get(match[1],{}).get('features',[]):return self.send_error(404)
         length=self.headers.get('Content-Length','')
         if not re.fullmatch('[0-9]{1,5}',length) or int(length)>40000:return self.send_error(413)
         if not JOBS.acquire(blocking=False):return self.answer({'error':'Phòng SQL đang bận. Hãy thử lại.'},429)
@@ -89,8 +111,25 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if not self.valid():return self.send_error(403)
         path=urlsplit(self.path).path
-        if path=='/api/status':return self.answer(dict(app=ID,sources=len(SOURCES),learnpack=(WEB/'learnpack'/'packs'/'co2013.json').is_file()))
+        if path=='/api/status':return self.answer(dict(app=ID,build=BUILD,subjects=len(SUBJECT_MAP),sources=len(SOURCES),learnpack=(WEB/'learnpack'/'packs'/'co2013.json').is_file()))
         if path=='/api/lab':return self.answer(labs())
+        if path=='/api/subjects':return self.answer(CATALOG)
+        match=re.fullmatch(r'/api/subjects/([a-z0-9-]+)(?:/(course|exams|lab|sources|concepts))?',path)
+        if match:
+            key,kind=match.groups()
+            subject=SUBJECT_MAP.get(key)
+            if not subject:return self.send_error(404)
+            if kind is None:return self.answer(subject)
+            if kind=='course':return self.answer(COURSES[key])
+            if kind=='exams':return self.answer(FORMS[key])
+            if kind=='concepts':return self.answer(CONCEPTS[key])
+            if kind=='lab' and 'sqlLab' in subject['features']:return self.answer(labs())
+            if kind=='sources' and 'library' in subject['features']:return self.answer(SOURCES)
+            return self.send_error(404)
+        subject_path=re.fullmatch(r'/s/([a-z0-9-]+)/?',path)
+        if subject_path:
+            if subject_path[1] not in SUBJECT_MAP:return self.send_error(404)
+            path='/index.html'
         if path=='/':path='/index.html'
         if path=='/learnpack':
             self.send_response(308)
@@ -148,32 +187,69 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(chunk)
                 remaining-=len(chunk)
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self,*args,**kwargs):
+        return None
+
+def status(client,url):
+    try:
+        with client.open(url+'/api/status',timeout=1) as response:
+            info=json.loads(response.read(8192))
+            if isinstance(info,dict) and info.get('app')==ID:
+                return info
+    except (OSError,ValueError):
+        pass
+    return None
+
+def stop_instance(client,url):
+    request=Request(url+'/api/stop',data=b'{}',headers={
+        'Origin':url,'Content-Type':'application/json','X-Study-Client':ID})
+    with client.open(request,timeout=3) as response:
+        if json.loads(response.read(8192)).get('ok') is not True:
+            raise OSError('Máy chủ không xác nhận việc dừng.')
+
+def open_browser(url):
+    try:
+        if webbrowser.open(url+'/'):
+            return
+    except (OSError,webbrowser.Error):
+        pass
+    print('Hãy mở địa chỉ này trong trình duyệt',url+'/',flush=True)
+
 def main():
-    parser=argparse.ArgumentParser(description='Zstudy CO2013')
+    parser=argparse.ArgumentParser(description='Zstudy · Học và luyện thi')
     parser.add_argument('--port',type=int,default=2013)
     parser.add_argument('--open',action='store_true')
     parser.add_argument('--stop',action='store_true')
     args=parser.parse_args()
+    if not 1<=args.port<=65535:parser.error('Cổng phải nằm trong khoảng 1–65535.')
     url=f'http://127.0.0.1:{args.port}'
-    try:
-        with urlopen(url+'/api/status',timeout=1) as r:
-            active=json.load(r).get('app')==ID
-    except Exception:active=False
-    if args.stop:
-        if active:
-            req=Request(url+'/api/stop',data=b'{}',headers={'Origin':url,'Content-Type':'application/json','X-Study-Client':ID})
-            with urlopen(req,timeout=3) as r:r.read()
-        print('Đã dừng Zstudy.')
+    client=build_opener(ProxyHandler({}),NoRedirect())
+    active=status(client,url)
+    if active and not args.stop and active.get('build')==BUILD:
+        print('Zstudy đang chạy tại',url+'/')
+        if args.open:open_browser(url)
         return
     if active:
-        if args.open:webbrowser.open(url+'/')
-        print('Zstudy đang chạy tại',url)
+        if not args.stop:print('Đang cập nhật máy chủ Zstudy tại',url,flush=True)
+        try:stop_instance(client,url)
+        except (OSError,ValueError) as error:
+            raise SystemExit(f'Không dừng được bản Zstudy cũ. Hãy đóng cửa sổ máy chủ cũ rồi mở lại Start-Zstudy.cmd. ({error})')
+    if args.stop:
+        print('Đã dừng Zstudy.' if active else 'Zstudy không chạy trên cổng đã chọn.')
         return
-    try:server=Server(('127.0.0.1',args.port),Handler)
-    except OSError:
-        raise SystemExit(f'Cổng {args.port} đang bận. Chạy lại với --port 12013.')
-    print('Zstudy · Hệ cơ sở dữ liệu CO2013\n'+url+'/\nGiữ cửa sổ này trong khi học. Nhấn Ctrl+C để dừng.',flush=True)
-    if args.open:threading.Timer(.4,webbrowser.open,args=(url+'/',)).start()
+    # The old server acknowledges before it has finished closing its listener.
+    deadline=time.monotonic()+(4 if active else 0)
+    while True:
+        try:
+            server=Server(('127.0.0.1',args.port),Handler)
+            break
+        except OSError:
+            if time.monotonic()>=deadline:
+                raise SystemExit(f'Cổng {args.port} đang bận. Hãy đóng ứng dụng đang dùng cổng này rồi mở lại Zstudy.')
+            time.sleep(.1)
+    print('Zstudy · Học và luyện thi\n'+url+'/\nGiữ cửa sổ này trong khi học. Nhấn Ctrl+C để dừng.',flush=True)
+    if args.open:threading.Timer(.2,open_browser,args=(url,)).start()
     with server:
         try:server.serve_forever(poll_interval=.25)
         except KeyboardInterrupt:pass

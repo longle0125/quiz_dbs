@@ -11,6 +11,8 @@
 79*|Có 30.000 bản ghi, R = 116, B = 512, unspanned. Số khối dữ liệu là bao nhiêu?|7500|bfr = ⌊512/116⌋ = 4. Lấy 30.000 chia 4 được 7.500 khối.
 14*|B = 100, R = 60, r = 10. Nếu được vắt khối, bỏ qua mọi chi phí nối và đóng gói tối ưu, số khối ít nhất là bao nhiêu?|6|Tổng 600 byte có thể trải đều trên 6 khối. Nếu không vắt khối sẽ cần 10.
 14*|Khối vật lý 4.096 byte, phần đầu khối 96 byte. Bản ghi dài 81 byte, không vắt khối. Mỗi khối chứa tối đa bao nhiêu bản ghi?|49|Phần hữu dụng 4.000 byte. 49 × 81 = 3.969 vừa, 50 × 81 = 4.050 vượt mức.
+14*|Có 953 bản ghi, mỗi bản ghi dài 125 byte. Mỗi khối 2.048 byte dành 48 byte cho phần đầu. Không cho phép vắt bản ghi qua khối, bỏ qua chi phí khác. Cần tối thiểu bao nhiêu khối?|60|Mỗi khối chứa ⌊(2.048 − 48) / 125⌋ = 16 bản ghi. 59 khối chứa 944 bản ghi, 9 bản ghi còn lại cần khối thứ 60.
+15*|Khối có 1.024 byte sử dụng được. Có 5 bản ghi dài đúng 600 byte. Nếu cho phép vắt qua khối và bỏ qua phần phụ của con trỏ, tiết kiệm tối đa mấy khối so với cách không vắt?|2 khối|1 khối|3 khối|0 khối|Không vắt chỉ chứa được một bản ghi mỗi khối, cần 5. Nếu vắt tự do, 3.000 byte vừa 3 khối. Chênh lệch là 2.
 
 #files|Tệp heap, tệp có thứ tự và băm|6:22|598|a21:1
 +Heap file|Không duy trì trật tự theo khóa tìm kiếm. Chèn thường đơn giản, nhưng tìm tuyến tính một bản ghi có thật cần khoảng b/2 lần đọc khối khi vị trí phân bố đều.
@@ -23,6 +25,7 @@
 26|Với h(k) = k mod 10, cặp khóa nào cùng bucket?|23 và 43|23 và 32|40 và 41|19 và 20|Cả 23 và 43 đều có phần dư 3. Các cặp khác có phần dư khác nhau.
 30|Khi bucket băm đầy và có thêm bản ghi ánh xạ vào đó, phương án phổ biến là gì?|Dùng vùng tràn hoặc chuỗi khối tràn|Xóa luôn khóa mới|Bỏ khóa chính|Ép hai dòng có cùng nội dung|Overflow cho phép giữ các bản ghi va chạm. Chi phí đọc có thể tăng theo chuỗi tràn.
 25|Tìm một bản ghi chắc chắn tồn tại, vị trí đều trong heap có 2.000 khối. Theo xấp xỉ b/2, cần trung bình bao nhiêu lần đọc?|1000|Quét tuần tự đến khi gặp bản ghi. Theo quy ước xấp xỉ của đề là 2.000/2.
+26* 6:23|Một tệp thường xuyên trả về toàn bộ hóa đơn có ngày lập trong một khoảng liên tiếp. Không có chỉ mục phụ. Tổ chức nào hỗ trợ trực tiếp việc định vị đầu khoảng rồi đọc tuần tự theo ngày?|Tệp sắp xếp theo ngày lập|Tệp băm theo ngày lập|Tệp sắp xếp theo mã khách không liên quan thời gian|Heap theo thứ tự chèn bất kỳ|Tệp có thứ tự gom các ngày liên tiếp gần nhau. Hàm băm chủ yếu định vị theo giá trị bằng và không buộc các ngày kề nhau nằm ở các khối kề nhau.
 
 #raid|Đĩa, RAID và khả năng chịu lỗi|6:32|615|b177:1
 +Striping và mirroring|Striping trải dữ liệu trên nhiều đĩa để khai thác song song. Mirroring duy trì bản sao giống nhau. RAID 0 dùng striping không có dự phòng, RAID 1 dùng bản sao.
@@ -35,6 +38,7 @@
 35|RAID 5 với 5 đĩa bằng nhau, mỗi đĩa 2 TB, cho bao nhiêu TB hữu dụng danh nghĩa?|8|(5 − 1) × 2 = 8 TB do tổng phần parity tương đương một đĩa.
 36|Yêu cầu chịu được bất kỳ hai đĩa hỏng cùng lúc trong mảng có parity phân tán. Chọn cấu hình nào?|RAID 6|RAID 5|RAID 0|JBOD không dự phòng|RAID 6 duy trì hai phần dự phòng để phục hồi khi hỏng tối đa hai đĩa.
 33|Lợi ích trực tiếp của data striping là gì?|Cho phép nhiều đĩa xử lý các phần dữ liệu song song|Tạo khóa ứng viên|Tự mã hóa dữ liệu|Luôn giữ hai bản sao|Chia dữ liệu ra nhiều thiết bị cho phép truy cập song song. Có dự phòng hay không tùy mức RAID.
+36*|Một hệ thống có 8 đĩa cùng dung lượng 2 TB và dùng RAID 6. Bỏ qua định dạng và đĩa dự phòng rời. Dung lượng dữ liệu sử dụng được và số đĩa hỏng đồng thời được bảo đảm chịu đựng là bao nhiêu?|12 TB và 2 đĩa|14 TB và 1 đĩa|8 TB và 4 đĩa|16 TB và 2 đĩa|RAID 6 dành phần dung lượng tương đương hai đĩa cho dự phòng P và Q. Còn (8 − 2) × 2 = 12 TB.
 
 #index|Nhận diện chỉ mục đơn mức|6:44|633|a28:1
 +Primary index|Theo quy ước trong môn, tệp có thứ tự theo trường khóa. Chỉ mục thưa chứa một mục neo mỗi khối dữ liệu, gồm giá trị khóa và con trỏ khối.
@@ -50,6 +54,7 @@
 49*|Primary index thưa có khóa 9 byte và con trỏ khối 6 byte. Khối 512 byte, không có header. Một khối chỉ mục chứa tối đa mấy mục?|34|Mỗi mục dài 15 byte. ⌊512/15⌋ = 34.
 61*|Secondary index dày trên khóa có 30.000 mục, mỗi mục 9 + 7 byte. Khối 512 byte. Số khối chỉ mục là bao nhiêu?|938|bfrᵢ = 32. ⌈30000/32⌉ = 938. Con trỏ bản ghi dài 7 byte.
 62* a87:6|Một tệp vật lý đơn không có bản sao, chỉ có một trường sắp xếp chính. Có thể có nhiều chỉ mục loại nào cùng lúc trên các trường không sắp xếp?|Secondary|Primary theo nhiều thứ tự vật lý độc lập|Clustering theo nhiều thứ tự độc lập|Không được có chỉ mục nào|Một thứ tự lưu trữ duy nhất vẫn hỗ trợ nhiều đường truy cập thứ cấp.
+50* 6:45|Một tệp sắp theo MaKhoa không duy nhất. Chỉ mục có một mục cho mỗi mã khoa phân biệt, trỏ đến khối đầu của nhóm đó. Theo thuật ngữ của slide, đây là loại nào?|Clustering index|Primary index trên khóa duy nhất|Secondary index trên trường không sắp xếp|Chỉ mục dày có một mục cho mỗi bản ghi|Trường quyết định thứ tự vật lý có lặp nên các bản ghi tạo thành nhóm. Một mục cho mỗi giá trị nhóm là đặc trưng của clustering index.
 
 #multilevel|Tính chi phí tìm kiếm và chỉ mục đa mức|6:66|644|a24:1
 +Một mức|Với chỉ mục đóng thành bᵢ khối, bài mẫu dùng ⌈log₂ bᵢ⌉ cho tìm nhị phân và cộng một lần đọc khối dữ liệu. Khi chỉ có một khối chỉ mục chưa nằm trong bộ đệm, vẫn cần đọc khối đó.
@@ -62,6 +67,7 @@
 66*|Các mức chỉ mục có 500, 20 và 1 khối. Gốc đã có trong RAM. Tìm thành công một khóa và đọc dữ liệu cần bao nhiêu I/O đĩa?|3|Bỏ gốc. Đọc một khối ở mỗi trong hai tầng còn lại, rồi một khối dữ liệu.
 66*|Mức 1 của chỉ mục dày trên khóa dùng con trỏ bản ghi dài 7 byte. Mức 2 trỏ tới khối mức 1, con trỏ khối 6 byte. Khóa 9 byte. Mục ở mức 2 dài bao nhiêu byte?|15|Khóa 9 cộng con trỏ khối 6. Không dùng kích thước con trỏ bản ghi của mức đáy.
 66*|Một chỉ mục có các mức 938 → 28 → 1 khối. Tổng số khối dùng riêng cho chỉ mục là bao nhiêu?|967|Tổng không gian là 938 + 28 + 1 = 967 khối. Đây là dung lượng, không phải chi phí đường tìm.
+66*|Chỉ mục thưa có một mục cho mỗi khối dữ liệu. Tệp gồm 5.001 khối dữ liệu. Mỗi khối chỉ mục ở mọi mức chứa tối đa 50 mục và được đóng đầy khi có thể. Tính tổng số khối chỉ mục qua mọi mức, kể cả gốc.|105|Mức đáy cần ⌈5.001 / 50⌉ = 101 khối. Mức kế tiếp cần 3 khối, trên cùng là 1 khối. Tổng 101 + 3 + 1 = 105.
 
 #btree|Đọc cây B và B+|6:72|648|a13:1
 +Vị trí con trỏ dữ liệu|Trong B-tree, con trỏ bản ghi có thể ở cả nút trong. Ở B+ tree, con trỏ dữ liệu nằm tại lá. Các lá liên kết thuận tiện cho truy vấn khoảng.
@@ -77,3 +83,5 @@
 76*|Lá B+ dùng khối 512, một con trỏ lá kế dài 6, mỗi khóa dài 9 và con trỏ bản ghi dài 7. Tối đa mấy mục lá?|31|⌊(512−6)/(9+7)⌋ = 31. Cần chừa chỗ cho lá tiếp theo.
 74* @bt|Trong cây minh họa, khóa bằng mốc phân cách đi sang phải. Tìm 42 sẽ đến lá nào?|L3|L1|L2|L4|42 ≥ 40 nên sang cây con phải. 42 < 65 nên đi nhánh trái tại nút này và tới L3.
 74* @bt|Quét khoảng đóng [20,65] trong hình. Có bao nhiêu khóa dữ liệu thuộc khoảng này? Nhập số.|6|Các khóa ở lá là 20, 25, 31, 40, 42 và 65. Không đếm lại khóa phân cách ở các nút trong.
+76* @bt|Trong hình B+, mốc bằng khóa tìm đi về nhánh phải. Muốn lấy các khóa thỏa 31 < k ≤ 65, các khóa dữ liệu nào được trả về theo thứ tự tăng?|40, 42, 65|31, 40, 42|40, 42|40, 40, 42, 65, 65|Loại 31 vì cận dưới mở. L3 có 40, 42 và L4 có 65 hợp lệ. Các mốc ở nút trong chỉ dùng định hướng.
+74* @bt|Cây B+ trong hình có gốc được giữ sẵn trong bộ nhớ. Những nút khác đều chưa có trong bộ nhớ, mỗi nút chiếm một khối. Tìm chính xác khóa 77 đến lá, không đọc bản ghi ngoài cây, cần mấy lần đọc đĩa?|2 lần|1 lần|3 lần|4 lần|Từ gốc đã có sẵn, đọc nút trong chứa 65 rồi đọc lá L4. Không cộng chi phí lấy bản ghi vì đề chỉ yêu cầu đến lá.

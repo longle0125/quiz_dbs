@@ -8,6 +8,8 @@
 5 a7:12|Dữ liệu gồm bản ghi quan hệ, âm thanh và ảnh. Đặc trưng được nhấn mạnh là gì?|Variety|Volume|Velocity|Veracity|Có nhiều kiểu biểu diễn và nhiều nguồn khác nhau.
 5|Nguồn cảm biến thường gửi sai tọa độ. V nào liên quan trực tiếp?|Veracity|Velocity|Variety|Volume|Câu hỏi nhấn mạnh độ tin cậy của nguồn và chất lượng dữ liệu.
 5|Muốn tiếp nhận hàng trăm nghìn sự kiện mỗi giây và cảnh báo ngay. Yêu cầu chính thuộc đặc trưng nào?|Velocity|Volume|Veracity|Variety|Tốc độ phát sinh, nạp và xử lý là Velocity.
+5|Một hệ thống nhận đúng số lượng bản tin dự kiến và xử lý đủ nhanh, nhưng nhiều cảm biến báo sai đơn vị đo. Đặc trưng nào cần được cải thiện trước khi dùng số liệu để ra quyết định?|Veracity|Volume|Velocity|Variety|Vấn đề ở độ đáng tin của giá trị và tính phù hợp với mục tiêu phân tích. Tốc độ xử lý hay kích thước dữ liệu không giải quyết được lỗi đo.
+5*|Hệ thống tăng từ 1.500 lên 6.000 sự kiện mỗi giây trong khi kích thước mỗi sự kiện giữ nguyên. Tốc độ phát sinh dữ liệu tăng lên gấp mấy lần?|4|So sánh cùng đơn vị thời gian, 6.000 / 1.500 = 4. Đây là một phép đo velocity.
 
 #nosql|Phân tán, mở rộng và tính nhất quán|8:10|915|a7:12
 +NoSQL|Not only SQL là tên chung cho nhiều mô hình và giao diện truy cập. Một số hệ cho phép schema linh hoạt. Dữ liệu vẫn cần cấu trúc và quy tắc kiểm tra phù hợp.
@@ -20,6 +22,7 @@
 12* a7:12|Thêm máy để chia tải và lưu các phần khác nhau của một tập dữ liệu lớn được gọi là gì?|Mở rộng ngang|Mở rộng dọc một máy|Phép chiếu|Phủ tối thiểu|Scale out thêm nút. Scale up tăng năng lực của một nút hiện có.
 13|Schema linh hoạt trong hệ tài liệu cho phép điều gì?|Các tài liệu trong một tập có thể có trường tùy chọn khác nhau|Dữ liệu không bao giờ cần kiểm tra|Không thể có định danh|Không được thêm trường mới|Không buộc mọi tài liệu cùng một tập cột cố định. Ứng dụng vẫn cần hiểu cấu trúc và kiểm tra dữ liệu.
 book:919*|Theo CAP, khi phân hoạch mạng thực sự xảy ra, cặp mục tiêu nào không thể đồng thời bảo đảm trong mọi tình huống?|Nhất quán tuyến tính và tính sẵn sàng theo CAP|Toàn vẹn thực thể và miền giá trị|Mã hóa và chữ ký|Khả năng lưu chuỗi và số|Khi các nhóm nút không liên lạc, trả lời mọi yêu cầu có thể buộc một nhóm quan sát trạng thái chưa cập nhật. Đây là phần đọc thêm trong sách.
+12*|Một dịch vụ chia các khóa thành 16 dải lưu trên các máy khác nhau để phân bổ dung lượng. Sau đó mỗi dải được chép sang hai máy khác để duy trì truy cập khi có lỗi. Hai kỹ thuật theo thứ tự là gì?|Phân mảnh ngang rồi nhân bản|Nhân bản rồi phân mảnh dọc|Gom nhóm rồi chuẩn hóa|Nhân bản ở cả hai bước|Phân hoạch theo khóa chia tập bản ghi thành nhiều phần. Nhân bản tạo thêm bản sao của cùng một phần dữ liệu để tăng khả năng phục vụ.
 
 #documents|Tài liệu, khóa–giá trị và họ cột|8:14|921|a7:12
 +Document|MongoDB lưu tài liệu BSON có thể chứa đối tượng con và mảng. Nhúng phù hợp dữ liệu thường đọc cùng và có kích thước giới hạn. Tham chiếu giúp tránh lặp thực thể được chia sẻ và cập nhật riêng.
@@ -33,6 +36,8 @@ book:919*|Theo CAP, khi phân hoạch mạng thực sự xảy ra, cặp mục t
 19*|Một hồ sơ tác giả dùng chung cho hàng nghìn sách và cần cập nhật tập trung. Cách nào giảm số bản sao hồ sơ?|Lưu tác giả riêng, tham chiếu bằng mã|Nhúng toàn bộ tiểu sử vào mọi sách|Dùng họ làm khóa duy nhất mặc định|Chỉ lưu số sách|Tham chiếu cho phép sửa một hồ sơ dùng chung. Đổi lại có thể cần thêm bước truy xuất.
 20|Truy vấn chủ yếu là lấy một phiên từ mã phiên duy nhất. Mô hình tự nhiên nhất trong các lựa chọn?|Khóa–giá trị|Đồ thị đường đi|Kho đa chiều OLAP|Tệp ảnh tuần tự|SessionID làm khóa truy xuất trực tiếp giá trị của phiên.
 22|BigTable và các mô hình tương tự trong slide thuộc nhóm nào?|Wide column|Graph|Chỉ là cơ sở dữ liệu quan hệ|Chỉ là hệ quản lý tệp|Khóa hàng và các họ cột tổ chức dữ liệu trong mô hình này.
+16* 8:18|Mỗi đơn hàng có một địa chỉ giao tại thời điểm đặt. Sửa địa chỉ hồ sơ khách hàng về sau không được thay đổi đơn cũ. Thiết kế tài liệu nào phục vụ trực tiếp việc đọc đơn kèm địa chỉ lịch sử?|Nhúng bản chụp địa chỉ tại thời điểm đặt vào từng đơn|Chỉ tham chiếu đến địa chỉ hiện hành trong hồ sơ|Để mọi đơn dùng chung một tài liệu địa chỉ luôn được cập nhật|Chỉ lưu mã bưu điện hiện tại của người đặt|Bản chụp là thông tin của chính sự kiện đặt hàng. Dữ liệu này được đọc cùng đơn và phải giữ giá trị lịch sử khi hồ sơ thay đổi.
+20|Ứng dụng chỉ cần lưu và lấy nguyên nội dung phiên bằng session_id đã biết, không lọc theo trường bên trong. Mô hình nào có thao tác cốt lõi phù hợp nhất?|Khóa–giá trị|Đồ thị với duyệt đường đi|Kho dữ liệu đa chiều|Quan hệ với nhiều bảng nối|Đầu vào là khóa duy nhất và đầu ra là toàn bộ giá trị gắn với khóa. GET và PUT đáp ứng trực tiếp mẫu truy cập này.
 
 #graph|Đồ thị và Cypher|8:24|934|a7:12
 +Mô hình đồ thị|Nút biểu diễn đối tượng, cạnh biểu diễn liên hệ. Cả hai có thể có thuộc tính. Nhãn giúp nhóm các nút, kiểu quan hệ làm rõ ý nghĩa cạnh.
@@ -45,3 +50,6 @@ book:919*|Theo CAP, khi phân hoạch mạng thực sự xảy ra, cặp mục t
 27 @graph|Với hình minh họa, MATCH (a {id:'A'})-[:HOC]->(m) RETURN m.id trả những mã nào?|X và Y|A và B|Chỉ Y|X, Y và B|Từ A có hai cạnh HOC đi tới X và Y. B cũng học Y nhưng không là đích của cạnh đi từ A.
 28* @graph|Trên đồ thị này, có bao nhiêu đường khớp mẫu (s)-[:HOC]->(m)<-[:HOC]-(t) với s khác t, xét cặp có thứ tự?|2|Chỉ Y có hai người học. Hai cách gán vai là (A,Y,B) và (B,Y,A).
 26|Trong Cypher, thao tác nào biểu diễn tạo một nút mới theo mẫu?|CREATE (n:Course {id:'C1'})|RETURN n|WHERE n.id='C1'|MATCH (n:Course)|CREATE tạo mẫu mới. MATCH tìm mẫu đã có, RETURN trả dữ liệu.
+27* @graph|Trên hình, câu Cypher sau trả về các giá trị nào nếu bỏ qua thứ tự?~MATCH (s)-[:HOC]->(m)~RETURN m.id|X, Y, Y|X, Y|A, A, B|Y|Có ba cạnh, trong đó hai cạnh cùng đi tới Y. Không có DISTINCT nên mỗi kết quả khớp sinh một dòng.
+28* @graph|Theo đồ thị, truy vấn sau trả về bao nhiêu dòng?~MATCH (s)-[:HOC]->(m)~RETURN DISTINCT m.id|2|Ba đường đi dài một cạnh kết thúc tại hai đỉnh đích khác nhau là X và Y. DISTINCT loại bản sao Y.
+25* @graph|Trên đồ thị minh họa, truy vấn nào trả đúng mã các sinh viên học Y? Giả sử các mã id là duy nhất.|MATCH (s)-[:HOC]->(m {id:'Y'}) RETURN s.id|MATCH (s)<-[:HOC]-(m {id:'Y'}) RETURN s.id|MATCH (s {id:'Y'})-[:HOC]->(m) RETURN s.id|MATCH (s)-[:HOC]->(m {id:'X'}) RETURN m.id|Mũi tên HOC đi từ người học tới môn. Cố định đỉnh đích Y rồi trả mã đỉnh nguồn cho A và B.

@@ -60,7 +60,7 @@ EXPORT_PATH = WEB / "co2013.learnpack.json"
 PACK_ID = "co2013"
 PACK_TITLE = "CO2013 · Hệ cơ sở dữ liệu"
 ACCENT = "#6746e8"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 # Zstudy's server.py defaults to port 2013; the LearnPack schema requires http(s)
 # resource URLs, so resources carry this absolute prefix.  Links inside the
 # lesson body are site-root-relative (/pdf/doc#page=n) and are intercepted by
@@ -841,7 +841,17 @@ def write_outputs(pack: dict, summary: dict, figures: dict) -> dict:
     """Write pack/index/export/zip atomically; return sizes for the report."""
     pack_text = json.dumps(pack, ensure_ascii=False)
     _write_text_atomic(PACK_PATH, pack_text)
-    _write_text_atomic(INDEX_PATH, json.dumps([summary], ensure_ascii=False, indent=2) + "\n")
+    # Rebuild the built-in catalog from registered manifests. Keep other courses on CO2013 rebuilds.
+    summaries = [summary]
+    for manifest in sorted(WEB.parent.glob("subjects/*/subject.json")):
+        course_id = manifest.parent.name
+        if course_id == PACK_ID:
+            continue
+        other = json.loads((PACKS_DIR / (course_id+".json")).read_text(encoding="utf8"))
+        summaries.append(dict(id=course_id, title=other["title"], description=other.get("description",""),
+                              accent=other.get("theme",{}).get("accent","#6746e8"),
+                              total=sum(len(s["lessons"]) for s in other["sections"]), cover=other.get("_cover")))
+    _write_text_atomic(INDEX_PATH, json.dumps(summaries, ensure_ascii=False, indent=2) + "\n")
     _write_text_atomic(EXPORT_PATH, pack_text)
 
     entries: list[tuple[str, bytes]] = [

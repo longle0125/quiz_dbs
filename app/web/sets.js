@@ -1,4 +1,4 @@
-import {$,$$,C,Q,qs,ls,state,chapter,act,screens,save,esc,icon,empty,head,action,main,refBtn,refs,smallBtn,
+import {$,$$,C,Q,subject,course,has,qs,ls,state,chapter,act,screens,save,esc,icon,empty,head,action,main,refBtn,refs,smallBtn,
   norm,params,route,go,redraw,refreshNav,wrong,bookMark,resultTitle,category,labels,isCode,pad,shuffle,confirmBox,toast,
   pct,progress,datestr} from './core.js';
 import {exams,newSession,countAnswers,timeLeft,summary,timeFmt} from './assessment.js';
@@ -6,7 +6,7 @@ import {exams,newSession,countAnswers,timeLeft,summary,timeFmt} from './assessme
 const types=[['all','layout-grid'],['choice','list-checks'],['short','text-cursor-input'],['diagram','workflow'],['code','code-xml'],['write','file-pen-line']];
 const filterStatus={any:'Mọi trạng thái',new:'Chưa làm',wrong:'Cần ôn lại',saved:'Đã lưu',correct:'Đã đúng'};
 const option=(id,name,value)=>`<option ${String(id)===String(value)?'selected':''} value="${id}">${esc(name)}</option>`;
-const byType=(q,t)=>!t||t==='all'||t==='diagram'&&(q.fig||q.paper&&['entity','weak','cardinality','traps','mapping','specialization'].includes(q.lesson))||t==='code'&&(isCode(q)||q.paper&&q.ch===4)||q.kind===t;
+const byType=(q,t)=>!t||t==='all'||t==='diagram'&&(q.fig||q.paper&&['entity','weak','cardinality','traps','mapping','special','map-eer'].includes(q.lesson))||t==='code'&&(isCode(q)||q.paper&&q.ch===4)||q.kind===t;
 function statusOK(q,t){
  const d=state.track[q.id];
  return t==='new'?!d:t==='wrong'?d&&d.last<1:t==='saved'?state.saved[q.id]:t==='correct'?d?.last===1:true;
@@ -33,17 +33,21 @@ act['redo-set']=(_,tab)=>{
 };
 screens.practice=()=>{
  const p=params();
- let type=types.some(([t])=>t===p.get('type'))?p.get('type'):'all';
+ const hasLevels=Q.some(q=>q.hard===true);
+ const typeList=types.filter(([id])=>[...qs.values()].some(q=>byType(q,id)));
+ const onlyMC=Q.every(q=>q.kind==='choice')&&!has('papers');
+ let type=typeList.some(([t])=>t===p.get('type'))?p.get('type'):'all';
  const saved=state.sessions.last;
- main(head('Luyện tập',`${Q.length} câu biên soạn theo 8 chương. Chọn một bộ câu hoặc mở từng câu để luyện riêng.`,
- '<a href="#sql" class="btn">'+icon('square-terminal',17)+' Viết SQL</a>')+resume(state.sessions.practice)+`
+ main(head('Luyện tập',`${Q.length} câu theo ${C.length} chương. Chọn một bộ câu hoặc mở từng câu để luyện riêng.`,
+ has('sqlLab')?'<a href="#sql" class="btn">'+icon('square-terminal',17)+' Viết SQL</a>':has('pythonLab')?'<a href="#coding" class="btn">'+icon('square-terminal',17)+' Luyện Python</a>':'')+resume(state.sessions.practice)+`
  <div class="practice-config panel padded flow">
    <div class="block-head"><h2>Tạo bộ câu hỏi</h2><a class="inline" href="#practice">${icon('rotate-ccw',15)} Đặt lại</a></div>
-   <div class="type-options">${types.map(([id,ic])=>`<button class="pick" data-type="${id}" aria-pressed="${type===id}">${icon(ic,17)}${labels[id]} <span></span></button>`).join('')}</div>
-   <div class="practice-grid">
+   <div class="type-options" ${onlyMC?'hidden':''}>${typeList.map(([id,ic])=>`<button class="pick" data-type="${id}" aria-pressed="${type===id}">${icon(ic,17)}${labels[id]} <span></span></button>`).join('')}</div>
+   <div class="practice-grid ${onlyMC?'compact':''}">
    <label>Phạm vi <select id="choose-chapter">${option('','Tất cả các chương',p.get('ch'))}${C.map(c=>option(c.id,c.id+'. '+c.title,p.get('ch'))).join('')}</select></label>
-   <label>Nguồn câu hỏi <select id="choose-source">${option('custom','Theo bài học',p.get('src'))}${option('a7','Đề F2.2',p.get('src'))}${option('a87','Đề HK191',p.get('src'))}</select></label>
-   <label>Mức độ <select id="choose-level">${option('','Tất cả',p.get('level'))}${option('base','Cơ bản',p.get('level'))}${option('hard','Vận dụng',p.get('level'))}</select></label>
+   <label ${has('papers')?'':'hidden'}>Nguồn câu hỏi <select id="choose-source">${option('custom','Theo bài học',p.get('src'))}${exams.filter(x=>x.source).map(x=>option(x.source,x.title,p.get('src'))).join('')}</select></label>
+   ${onlyMC?'<label>Bài học<select id="choose-lesson"></select></label>':''}
+   <label ${hasLevels?'':'hidden'}>Mức độ <select id="choose-level">${option('','Tất cả',p.get('level'))}${option('base','Cơ bản',p.get('level'))}${option('hard','Vận dụng',p.get('level'))}</select></label>
    <label>Tiến độ <select id="choose-status">${Object.entries(filterStatus).map(([k,v])=>option(k,v,p.get('status'))).join('')}</select></label>
    </div>
    <div class="start-row"><div class="actions"><label class="small-select">Số câu <select id="choose-n">${[5,10,15,20,35,50,0].map(n=>option(n,n||'Tất cả',p.get('n')||10)).join('')}</select></label>
@@ -59,13 +63,21 @@ screens.practice=()=>{
  ${saved?`<a href="#result/${saved.id}" class="resume panel"><span>${icon('history',17)}</span> Kết quả lượt luyện gần nhất ${icon('arrow-right',17)}</a>`:''}`);
  const ch=$('#choose-chapter'),source=$('#choose-source'),level=$('#choose-level'),status=$('#choose-status'),n=$('#choose-n'),
     keyword=$('#find-question'),start=$('#create-set'),pager=$('#bank-paging');
+ const lesson=$('#choose-lesson');
+ function lessonsInChapter(target){
+   if(!lesson)return;
+   lesson.innerHTML=option('','Tất cả bài học',target)+course.lessons.filter(l=>!ch.value||l.ch===+ch.value)
+      .map(l=>option(l.id,l.title,target)).join('');
+ }
+ lessonsInChapter(p.get('lesson'));
+ if(!hasLevels)level.value='';
  let pool=[],page=0,amount=0;
  function update(){
    const old=source.value!=='custom';
    level.disabled=old;if(old)level.value='';
    const tokens=norm(keyword.value).split(' ');
    const available=[...qs.values()].filter(q=>(old?q.paper===source.value:!q.paper)&&(!ch.value||q.ch===+ch.value)&&
-     (!level.value||(level.value==='hard')===!!q.hard)&&statusOK(q,status.value)&&
+     (!lesson?.value||lesson.value===q.lesson)&&(!level.value||(level.value==='hard')===!!q.hard)&&statusOK(q,status.value)&&
      tokens.every(t=>norm([q.title||'',q.prompt,ls.get(q.lesson)?.title,q.tag||'',q.id,q.options?.join(' ')||''].join(' ')).includes(t)));
    for(const b of $$('.pick')){
      const t=b.dataset.type;b.setAttribute('aria-pressed',String(type===t));
@@ -75,7 +87,7 @@ screens.practice=()=>{
    start.disabled=!amount;$('span',start).textContent=amount?'Luyện '+amount+' câu':'Chưa có câu';
    $('#bank-size').textContent=pool.length;
    const next=new URLSearchParams();
-   for(const [key,v,def] of [['type',type,'all'],['ch',ch.value,''],['src',source.value,'custom'],['level',level.value,''],['status',status.value,'any'],['n',n.value,'10'],['q',keyword.value,'']])if(v!==def)next.set(key,v);
+   for(const [key,v,def] of [['type',type,'all'],['lesson',lesson?.value||'',''],['ch',ch.value,''],['src',source.value,'custom'],['level',level.value,''],['status',status.value,'any'],['n',n.value,'10'],['q',keyword.value,'']])if(v!==def)next.set(key,v);
    history.replaceState(null,'','#practice'+(next.size?'?'+next:''));
    page=0;draw();
  }
@@ -84,7 +96,7 @@ screens.practice=()=>{
    $('#bank-list').innerHTML=rows.map(q=>{
      const done=state.track[q.id];
      return `<div class="source-row bank-item"><a class="open-source" href="#single/${q.id}"><span class="tile small color${q.ch}">${icon(q.fig?'workflow':q.paper?'file-text':isCode(q)?'code-xml':q.kind==='write'?'file-pen-line':q.kind==='short'?'text-cursor-input':'list-checks',17)}</span>
-     <span class="source-text"><small>Chương ${q.ch} · ${category(q)} · ${esc(q.paper?ls.get(q.lesson).title:q.hard?'Vận dụng':'Cơ bản')}</small>
+     <span class="source-text"><small>Chương ${q.ch} · ${category(q)} · ${esc(q.paper?ls.get(q.lesson).title:hasLevels?q.hard?'Vận dụng':'Cơ bản':ls.get(q.lesson).title)}</small>
      <strong>${esc(resultTitle(q.id).split('\n')[0].slice(0,190))}</strong></span></a>
      <div class="group">${done?`<span title="${done.last===1?'Đã đúng':'Cần ôn lại'}" class="${done.last===1?'passed':'red'}">${icon(done.last===1?'circle-check':'rotate-ccw',17)}</span>`:''}${bookMark(q.id)}<a class="icon-btn" href="#single/${q.id}" aria-label="Làm câu này">${icon('chevron-right',17)}</a></div></div>`;
    }).join('')||empty('list-filter','Không có câu phù hợp','Thử bỏ một bộ lọc hoặc đổi phạm vi.','<a href="#practice" class="btn">Đặt lại bộ lọc</a>');
@@ -94,6 +106,7 @@ screens.practice=()=>{
    }
  }
  for(const item of [ch,source,level,status,n])item.onchange=update;
+ if(lesson){lesson.onchange=update;ch.onchange=()=>{lessonsInChapter('');update()}}
  keyword.oninput=update;
  for(const b of $$('.pick'))b.onclick=()=>{type=b.dataset.type;update()};
  start.onclick=()=>startPractice(($('#random').checked?shuffle(pool):pool).slice(0,amount).map(q=>q.id),
@@ -112,23 +125,27 @@ screens.exam=()=>{
  main(head('Thi thử cuối kỳ','Làm bài có bấm giờ, lưu tự động và xem lời giải sau khi nộp.',
  '<a href="#history" class="btn">'+icon('history',17)+' Lịch sử thi</a>')+resume(state.sessions.exam)+`
  <div class="split exam-sets"><div class="flow">
- <div class="block-head"><h2>Đề mô phỏng HK261</h2><span class="badge">8 chương</span></div>
+ <div class="block-head"><h2>Đề mô phỏng ${esc(subject.term)}</h2><span class="badge">${C.length} chương</span></div>
  <section class="panel rowlist">${exams.filter(x=>!x.auto&&!x.source).map(examRow).join('')}</section>
- <div class="block-head"><h2>Đề có trả lời ngắn</h2><span class="badge correct">Chấm tự động</span></div>
+ ${exams.some(x=>x.auto)?`<div class="block-head"><h2>Đề có trả lời ngắn</h2><span class="badge correct">Chấm tự động</span></div>
  <section class="panel rowlist">${exams.filter(x=>x.auto).map(examRow).join('')}</section>
- <div class="block-head"><h2>Đề các kỳ trước</h2><a href="#library/exam" class="inline">Thư viện ${icon('arrow-right',16)}</a></div>
+ ` :''}
+ ${has('papers')?`<div class="block-head"><h2>Đề các kỳ trước</h2><a href="#library/exam" class="inline">Thư viện ${icon('arrow-right',16)}</a></div>
  <section class="panel rowlist">${exams.filter(x=>x.source).map(examRow).join('')}</section>
- <p class="caption">Đề cũ giữ nguyên hình và câu hỏi. Đáp án tô màu đã được ẩn khi làm. Lời giải và tiêu chí tự chấm do Zstudy biên soạn.</p>
+ <p class="caption">Đề cũ giữ nguyên hình và câu hỏi. Đáp án tô màu đã được ẩn khi làm. Lời giải và tiêu chí tự chấm do Zstudy biên soạn.</p>`:''}
  </div><aside class="flow">
  <section class="panel padded flow"><span class="tile color1">${icon('graduation-cap',24)}</span><h2>Theo đề cương</h2>
- <div class="exam-facts"><div><strong>90</strong> phút</div><div><strong>50%</strong> điểm môn</div></div>
- <p>Bài thi kết hợp trắc nghiệm và phần viết trả lời ngắn. Đề cương chưa ấn định số câu từng phần.</p>
- ${refs(['sy:1','sy:5'])}</section>
+ <div class="exam-facts"><div><strong>${subject.exam.minutes}</strong> phút</div>${subject.exam.percent?`<div><strong>${subject.exam.percent}%</strong> điểm môn</div>`:''}</div>
+ <p>${esc(subject.exam.description)}</p>
+ ${refs(subject.exam.ref||[])}</section>
  <section class="panel padded flow"><h3>Cách tính điểm mô phỏng</h3>
- <p>Ba bộ đề lấy cấu trúc F2.2 làm mẫu. Mỗi đề có 35 câu trắc nghiệm × 0,2 điểm và 2 câu tự luận lần lượt 2 và 1 điểm.</p>
+ ${subject.exam.forms==='choice'?`<p>Mỗi câu có cùng trọng số. Điểm bằng 10 nhân với số câu đúng chia tổng số câu. Bỏ trống tính 0 điểm.</p>
+ <p>Các đề dùng những câu khác nhau. Sau mỗi lần thi, xem kết quả theo chương để luyện lại phần chưa vững.</p>
+ <a class="inline" href="#practice?status=wrong">Luyện câu chưa đúng ${icon('arrow-right',16)}</a>`:`
+ <p>Các đề mô phỏng lấy cấu trúc F2.2 làm mẫu. Mỗi đề có 35 câu trắc nghiệm × 0,2 điểm và 2 câu tự luận lần lượt 2 và 1 điểm.</p>
  <p>Sau khi nộp, tích từng ý đã đạt trong bài tự luận để hoàn tất điểm trên thang 10.</p>
- <p>Hai đề trả lời ngắn dùng 30 câu × 0,2 điểm và 10 câu × 0,4 điểm. Nhập số hoặc tập thuộc tính theo yêu cầu. Đây là cấu trúc tự luyện.</p>
- <a class="inline" href="#practice?type=short">Luyện trả lời ngắn ${icon('arrow-right',16)}</a></section>
+ <p>Các đề trả lời ngắn dùng 30 câu × 0,2 điểm và 10 câu × 0,4 điểm. Nhập số hoặc tập thuộc tính theo yêu cầu. Đây là cấu trúc tự luyện.</p>
+ <a class="inline" href="#practice?type=short">Luyện trả lời ngắn ${icon('arrow-right',16)}</a>`}</section>
  </aside></div>`);
 };
 act['begin-exam']=(_,id)=>{
@@ -136,7 +153,7 @@ act['begin-exam']=(_,id)=>{
  if(state.sessions.exam){
    confirmBox('Bạn đang có một bài thi','Nộp bài đang làm trước khi vào đề khác. Đồng hồ vẫn chạy.','Tiếp tục bài thi',()=>go('run/exam'));return;
  }
- const detail=id==='hk191'?'Mỗi câu đúng được 0,25 điểm.':x.auto?'Mỗi câu trắc nghiệm 0,2 điểm. Mỗi câu trả lời ngắn 0,4 điểm. Toàn bộ bài được chấm tự động.':'Phần trắc nghiệm 7 điểm. Tự chấm 3 điểm phần viết sau khi nộp.';
+ const detail=x.scheme==='equal'?'Mỗi câu có cùng trọng số. Toàn bộ bài được chấm tự động trên thang 10.':x.auto?'Mỗi câu trắc nghiệm 0,2 điểm. Mỗi câu trả lời ngắn 0,4 điểm. Toàn bộ bài được chấm tự động.':'Phần trắc nghiệm 7 điểm. Tự chấm 3 điểm phần viết sau khi nộp.';
  confirmBox('Bắt đầu '+x.title+'?',`<b>${x.minutes} phút · ${x.detail}.</b> ${detail}${id==='f22'?'<br><br>Hai câu có đánh dấu khác nhau giữa đề và bảng đáp án. Việc chấm có tính đến cả hai cách đánh dấu.':''}<br><br>Đồng hồ bắt đầu ngay khi bấm “Bắt đầu thi” và vẫn chạy khi đóng tab. Khi hết giờ, bài sẽ được nộp tự động.`, 'Bắt đầu thi',()=>{
     state.sessions.exam=newSession('exam',x.title,x.ids,x);save();go('run/exam');
  });

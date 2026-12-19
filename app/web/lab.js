@@ -1,4 +1,4 @@
-import {$,$$,icon,esc,norm,act,screens,hooks,main,state,save,toast,head,action,dialog,confirmBox,smallBtn,refs,lab,ts,difficulty,go,pad,empty,bookMark,noteBtn} from './core.js';
+import {subjectAPI,$,$$,icon,esc,norm,act,screens,hooks,main,state,save,toast,head,action,dialog,confirmBox,smallBtn,refs,lab,ts,difficulty,go,pad,empty,bookMark,noteBtn} from './core.js';
 let active=null;
 hooks.sql=()=>{if(active?.editor)active.editor.toTextArea();active=null};
 const samples={
@@ -44,7 +44,7 @@ async function execute(check){
  const buttons=$$('.run-actions button');buttons.forEach(b=>b.disabled=true);
  current.busy=true;out.innerHTML='<div class="loading">Đang chạy SQLite…</div>';
  try{
-   const r=await fetch('/api/sql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:t.id,code,check})});
+   const r=await fetch(subjectAPI+'/sql',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:t.id,code,check})});
    const data=await r.json();
    if(active!==current)return;
    if(data.error){

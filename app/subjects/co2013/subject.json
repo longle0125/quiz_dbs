@@ -1,0 +1,46 @@
+{
+  "id": "co2013",
+  "code": "CO2013",
+  "title": "Hệ cơ sở dữ liệu",
+  "term": "HK261",
+  "default": true,
+  "accent": "#6746e8",
+  "icon": "database",
+  "art": "database",
+  "storage": "zstudy.CO2013.v1",
+  "pack": "co2013",
+  "content": "native",
+  "features": [
+    "library",
+    "sqlLab",
+    "erdDraw",
+    "databaseTools",
+    "papers"
+  ],
+  "description": "Từ mô hình ER, đại số quan hệ và SQL đến chuẩn hóa, chỉ mục và NoSQL.",
+  "material": "Theo đề cương HK261, 11 bộ slide chính, Lab 2 và giáo trình Elmasri & Navathe ấn bản 7. Các đề, quiz và slide cũ nằm trong Thư viện.",
+  "exam": {
+    "minutes": 90,
+    "percent": 50,
+    "description": "Bài thi kết hợp trắc nghiệm và phần viết trả lời ngắn. Đề cương chưa ấn định số câu từng phần.",
+    "forms": "fixed",
+    "ref": [
+      "sy:1",
+      "sy:5"
+    ]
+  },
+  "shortcuts": {
+    "4": [
+      "sql",
+      "Mở phòng SQL"
+    ],
+    "5": [
+      "tools/fd",
+      "Tính bao đóng"
+    ],
+    "6": [
+      "tools/blocks",
+      "Tính chỉ mục"
+    ]
+  }
+}

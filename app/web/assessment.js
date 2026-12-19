@@ -1,38 +1,9 @@
-import {Q,qs,shuffle,rnd,state,record,save,pad,decimal} from './core.js';
-import {papers} from './papers.js';
+import {qs,state,record,save,pad,decimal,blueprints,has} from './core.js';
 
-// The five custom forms have disjoint pools. Retaking a form keeps a stable order.
-const distribution=[3,6,6,6,5,4,3,2];
-const byChapter=distribution.map((n,i)=>shuffle(Q.filter(q=>q.ch===i+1&&q.kind==='choice'),rnd('co2013-'+i)));
-const written=[
- ['erd-club','sql-group','Thiết kế ERD và truy vấn tổng hợp'],
- ['fd-design','ts-function','Chuẩn hóa và viết hàm T-SQL'],
- ['map-air','sql-division','Ánh xạ sơ đồ và phép chia trong SQL']
-];
-export const exams=written.map(([a,b,desc],i)=>{
- const pool=byChapter.flatMap((list,j)=>list.slice(i*distribution[j],(i+1)*distribution[j]));
- const ids=[...shuffle(pool.map(q=>q.id),rnd(i+'-db')),a,b];
- return {id:'test'+(i+1),title:'Đề mô phỏng '+pad(i+1),desc,ids,minutes:90,detail:'35 trắc nghiệm · 2 tự luận',icon:['workflow','git-fork','table-2'][i]};
-});
-const autoDistribution=[3,4,5,6,5,0,4,3];
-const shortForms=[
- ['cardinality-6','special-6','join-5','sqljoin-3','procedures-5','closure-2','blocks-4','index-6','btree-7','multisec-5'],
- ['weak-3','bridge-6','join-4','group-6','trigger-2','keys-4','blocks-7','multilevel-3','btree-5','graph-4']
-];
-for(const [i,short] of shortForms.entries()){
- const choice=byChapter.flatMap((list,j)=>{
-   const start=3*distribution[j]+i*autoDistribution[j];
-   return list.slice(start,start+autoDistribution[j]).map(q=>q.id);
- });
- const ids=[...shuffle(choice,rnd('written-'+i)),...short];
- exams.push({id:'mix'+(i+1),title:'Đề trả lời ngắn '+pad(i+1),
-   desc:i?'Ánh xạ ERD, khóa, chi phí đọc và dữ liệu đồ thị':'Đọc mã, tính bao đóng và tìm kiếm trên cây B+',
-   ids,minutes:90,detail:'30 trắc nghiệm · 10 trả lời ngắn',icon:i?'calculator':'text-cursor-input',auto:true});
-}
-exams.push(
- {id:'f22',title:'Cuối kỳ F2.2',desc:'Ngày 25/05/2024 · Đề có sơ đồ và mã MySQL',ids:papers.f22,minutes:90,detail:'35 trắc nghiệm · 2 tự luận',icon:'file-text',source:'a7'},
- {id:'hk191',title:'Cuối kỳ HK191',desc:'Mã đề 0001 · Đọc hình, đại số, SQL và lý thuyết',ids:papers.hk191,minutes:80,detail:'40 trắc nghiệm',icon:'file-text',source:'a87'}
-);
+// Legacy papers include hand-checked references to page regions in the original PDFs.
+export const paperViews=has('papers')?await import('./papers.js'):null;
+export const exams=blueprints.map(form=>form.source?{...form,ids:paperViews.papers[form.id]}:form);
+const byId=new Map(exams.map(x=>[x.id,x]));
 export const newSession=(kind,title,ids,exam=null,now=Date.now())=>({
   id:kind+'-'+now.toString(36)+'-'+Math.random().toString(36).slice(2,8),
   kind,title,ids:[...ids],pos:0,start:now,end:0,paper:exam?.id||'',
@@ -58,7 +29,7 @@ export function fraction(s,q){
 }
 export function weight(s,q){
  if(s.kind!=='exam')return 1;
- if(s.paper==='hk191')return .25;
+ if(byId.get(s.paper)?.scheme==='equal')return 10/s.ids.length;
  if(q.kind==='short')return .4;
  if(q.kind==='choice')return .2;
  return s.ids.at(-1)===q.id?1:2;

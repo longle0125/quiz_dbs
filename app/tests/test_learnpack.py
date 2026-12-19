@@ -9,8 +9,8 @@ and check that:
   * the bundle keeps every lesson, question and reference of web/course.json;
   * bodies carry points, worked case/solution, trap, short Q&A, written Q&A,
     figures and source links, with the knowledge text verbatim;
-  * practice items are exactly the 198 choice questions (options/answer/why
-    unchanged) and blocks/multilevel stay empty;
+  * practice items are exactly the 246 choice questions (options/answer/why
+    unchanged) and numeric drills stay in the lesson body;
   * resources and media resolve, all 28 figures exist and are valid files;
   * index.json, co2013.learnpack.json and the ZIP export agree with the pack;
   * the upstream LearnPack validator (`server.py validate`) accepts it.
@@ -219,7 +219,7 @@ class PackShape(unittest.TestCase):
         self.assertEqual(pack["id"], PACK_ID)
         self.assertEqual(pack["title"], PACK_TITLE)
         self.assertEqual(pack["language"], "python")
-        self.assertEqual(pack["version"], "1.0.0")
+        self.assertEqual(pack["version"], "1.1.0")
         self.assertEqual(pack["theme"], {"accent": ACCENT})
         self.assertEqual(pack["features"], FEATURES)
         self.assertIs(pack["features"]["browser"], False)
@@ -227,7 +227,7 @@ class PackShape(unittest.TestCase):
         self.assertIsNone(pack["_cover"])
         self.assertEqual(pack["_bundle"], 1)
         desc = pack["description"]
-        for token in ("261", "8 chương", "48 bài", "198 câu trắc nghiệm", "67 câu hỏi nhanh", "24 bài tự luận"):
+        for token in ("261", "8 chương", "48 bài", "246 câu trắc nghiệm", "83 câu hỏi nhanh", "31 bài tự luận"):
             self.assertIn(token, desc)
 
     def test_sections_match_chapters(self):
@@ -272,7 +272,7 @@ class PackShape(unittest.TestCase):
         kinds = {}
         for q in course["questions"]:
             kinds[q["kind"]] = kinds.get(q["kind"], 0) + 1
-        self.assertEqual(kinds, {"choice": 198, "short": 67, "write": 24})
+        self.assertEqual(kinds, {"choice": 246, "short": 83, "write": 31})
         self.assertEqual(len(course["lessons"]), 48)
 
 
@@ -416,23 +416,25 @@ class Practice(unittest.TestCase):
                         with_fig += 1
                         expected_q += "\n\n" + expected_image_md(q["fig"])
                     self.assertEqual(item["question"], expected_q)
-        self.assertEqual(total, 198)
-        self.assertEqual(with_fig, 31)
+        self.assertEqual(total, 246)
+        self.assertEqual(with_fig, 41)
 
     def test_short_and_written_are_not_practice(self):
         d = data()
         practice_ids = {p["id"] for l in d["lessons"] for p in l["practice"]}
         short_ids = {q["id"] for q in d["course"]["questions"] if q["kind"] == "short"}
         write_ids = {q["id"] for q in d["course"]["questions"] if q["kind"] == "write"}
-        self.assertEqual(len(practice_ids), 198)
+        self.assertEqual(len(practice_ids), 246)
         self.assertFalse(practice_ids & short_ids)
         self.assertFalse(practice_ids & write_ids)
 
-    def test_blocks_and_multilevel_have_no_practice(self):
+    def test_numeric_lessons_only_use_choice_for_practice(self):
         d = data()
         for lesson_id in ("blocks", "multilevel"):
             with self.subTest(lesson=lesson_id):
-                self.assertEqual(d["lesson_by_id"][lesson_id]["practice"], [])
+                expected = [q["id"] for q in d["qs_by_lesson"][lesson_id] if q["kind"] == "choice"]
+                actual = [p["id"] for p in d["lesson_by_id"][lesson_id]["practice"]]
+                self.assertEqual(actual, expected)
                 self.assertTrue(any(q["kind"] == "short" for q in d["qs_by_lesson"][lesson_id]))
 
     def test_quiz_order_matches_course_questions(self):
@@ -470,7 +472,7 @@ class BodyQA(unittest.TestCase):
                     if q.get("fig"):
                         self.assertIn(expected_image_md(q["fig"]), content)
                 self.assertEqual(positions, sorted(positions))
-        self.assertEqual(seen, 67)
+        self.assertEqual(seen, 83)
 
     def test_written_questions_in_tu_luan(self):
         d = data()
@@ -502,7 +504,7 @@ class BodyQA(unittest.TestCase):
                     for criterion in q["rubric"]:
                         self.assertIn(f"- {criterion}", content)
                 self.assertEqual(positions, sorted(positions))
-        self.assertEqual(seen, 24)
+        self.assertEqual(seen, 31)
 
     def test_schema_sentence_is_split_from_explanation(self):
         """Schema definitions are fenced; trailing explanations stay prose."""
@@ -725,13 +727,13 @@ class Media(unittest.TestCase):
         d = data()
         course = d["course"]
         self.assertEqual(sum(1 for l in course["lessons"] if l.get("figure")), 19)
-        self.assertEqual(sum(1 for q in course["questions"] if q["kind"] == "choice" and q.get("fig")), 31)
-        self.assertEqual(sum(1 for q in course["questions"] if q["kind"] == "short" and q.get("fig")), 8)
-        self.assertEqual(sum(1 for q in course["questions"] if q["kind"] == "write" and q.get("fig")), 3)
+        self.assertEqual(sum(1 for q in course["questions"] if q["kind"] == "choice" and q.get("fig")), 41)
+        self.assertEqual(sum(1 for q in course["questions"] if q["kind"] == "short" and q.get("fig")), 11)
+        self.assertEqual(sum(1 for q in course["questions"] if q["kind"] == "write" and q.get("fig")), 7)
         lesson_fig_count = sum(1 for l in d["lessons"] if "## Hình minh họa" in l["body"])
         quiz_fig_count = sum(1 for l in d["lessons"] for p in l["practice"] if "![" in p["question"])
         self.assertEqual(lesson_fig_count, 19)
-        self.assertEqual(quiz_fig_count, 31)
+        self.assertEqual(quiz_fig_count, 41)
         # Short + written Q&A figures live in the body, next to their question.
         for q in course["questions"]:
             if q["kind"] in ("short", "write") and q.get("fig"):
@@ -758,8 +760,10 @@ class Exports(unittest.TestCase):
     def test_index(self):
         d = data()
         self.assertIsInstance(d["index"], list)
-        self.assertEqual(len(d["index"]), 1)
-        summary = d["index"][0]
+        ids = [entry["id"] for entry in d["index"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(set(ids), {p.parent.name for p in WEB.parent.glob("subjects/*/subject.json")})
+        summary = next(item for item in d["index"] if item["id"] == PACK_ID)
         self.assertEqual(set(summary), {"id", "title", "description", "accent", "total", "cover"})
         self.assertEqual(summary["id"], PACK_ID)
         self.assertEqual(summary["title"], PACK_TITLE)

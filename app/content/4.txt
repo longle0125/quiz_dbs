@@ -10,6 +10,7 @@
 18|ON DELETE CASCADE trên khóa ngoại ở bảng con làm gì khi xóa cha?|Xóa các dòng con tham chiếu cha đó|Xóa mọi cha khi xóa một con|Đổi khóa ngoại thành 0|Chỉ xóa định nghĩa khóa ngoại|Hành động lan theo tham chiếu từ cha đến các con liên quan.
 25|Muốn xóa cả định nghĩa bảng T và dữ liệu trong bảng thì dùng lệnh nào khi các phụ thuộc đã xử lý?|DROP TABLE T|DELETE FROM T|UPDATE T SET x=NULL|ALTER TABLE T ADD x INT|DROP loại đối tượng khỏi lược đồ. DELETE vẫn giữ cấu trúc.
 22|Đặt tên CONSTRAINT cho một ràng buộc giúp ích trực tiếp khi nào?|Cần tìm và gỡ riêng ràng buộc đó|Muốn bảng tự chia khối|Muốn được cấp quyền quản trị|Muốn tăng độ chính xác số|Tên làm định danh cho ràng buộc trong câu lệnh bảo trì lược đồ.
+24* 4A:53|Trong SQL, cột Diem cho phép NULL và có CHECK (Diem >= 0 AND Diem <= 10). Bỏ qua các cột khác. Giá trị nào có thể được thêm ngoài khoảng các số từ 0 đến 10?|NULL|−1|11|10.5|Với NULL, mệnh đề CHECK nhận UNKNOWN và không từ chối dòng. Nếu điểm bắt buộc, cần thêm NOT NULL.
 
 #select|SELECT, phép tập hợp và NULL|4A:30|218|a14:1
 +Thứ tự logic|FROM và JOIN xác định nguồn, WHERE lọc dòng, GROUP BY lập nhóm, HAVING lọc nhóm, SELECT tạo cột, DISTINCT loại trùng rồi ORDER BY sắp xếp.
@@ -24,6 +25,7 @@
 51|Mẫu LIKE 'A_B%' khớp chuỗi nào?|A1B2|AB|A12B|BA1B|Dấu gạch dưới khớp đúng một ký tự. Dấu phần trăm khớp chuỗi có độ dài từ 0.
 83 a90:8|Thứ tự xử lý logic nào đúng cho truy vấn gom nhóm cơ bản?|FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY|SELECT → FROM → HAVING → GROUP BY → WHERE|WHERE → SELECT → GROUP BY → FROM|FROM → HAVING → WHERE → SELECT|Cần tạo nguồn trước, lọc dòng rồi tạo nhóm. HAVING áp dụng sau khi đã có nhóm.
 53*|Với x = NULL, điều kiện (x > 3 OR x <= 3) trong WHERE sẽ làm gì?|Loại dòng vì kết quả UNKNOWN|Giữ dòng vì luôn đúng|Gây lỗi chia cho 0|Thay x bằng 3|Hai vế đều UNKNOWN, phép OR vẫn UNKNOWN và không thỏa WHERE.
+46* 4A:49|T(v) chứa 1, 1, 2. Có bao nhiêu dòng trong kết quả sau?~SELECT v FROM T WHERE v = 1~UNION ALL~SELECT DISTINCT v FROM T|4|Nhánh đầu giữ hai dòng 1. Nhánh sau trả 1 và 2. UNION ALL nối hai kết quả và giữ bản sao.
 
 #sqljoin|JOIN, kết ngoài và tự kết|4A:66|247|a17:1
 +INNER JOIN|Giữ các cặp thỏa ON. Nếu khóa liên kết lặp ở cả hai bên, một giá trị có m dòng trái và n dòng phải tạo m × n cặp.
@@ -36,6 +38,7 @@
 66*|R.k gồm 1,1,2. S.k gồm 1,1,1,3. SELECT * FROM R JOIN S ON R.k=S.k trả về bao nhiêu dòng?|6|Chỉ giá trị 1 khớp, tạo 2 × 3 = 6 cặp.
 41|E(id,boss) lưu mã nhân viên và mã quản lý. Điều kiện tự kết hai bí danh nhân viên e, quản lý m là gì?|e.boss = m.id|e.id = m.id|e.id = e.boss|e.boss = m.boss|Cột boss trên dòng nhân viên tham chiếu id của dòng quản lý.
 69*|Muốn liệt kê mọi sinh viên, kèm đăng ký đã đạt nếu có. Vị trí phù hợp nhất cho điều kiện dk.diem >= 5 là đâu?|Trong ON của LEFT JOIN từ sinh viên|Trong WHERE sau LEFT JOIN|Trong ORDER BY thay cho ON|INNER JOIN rồi SELECT DISTINCT|Lọc trong ON chỉ giới hạn các bản ghi phải được ghép, sinh viên không có đăng ký đạt vẫn còn.
+69*|A(id) có hai dòng 1, 2. B(aid,v) có (1,3),(1,7). Truy vấn trả các giá trị id nào?~SELECT A.id FROM A LEFT JOIN B~  ON A.id = B.aid AND B.v > 5|1 và 2, mỗi giá trị một lần|Chỉ 1, một lần|1 hai lần và 2 một lần|Chỉ 2, một lần|Điều kiện ON giữ một bản ghi B của 1. LEFT JOIN vẫn giữ 2 vì không có đối tác, với các cột B bằng NULL.
 
 #subquery|Truy vấn con, EXISTS và phép chia SQL|4A:56|239|b97:1
 +Tương quan|Truy vấn con tham chiếu bí danh của truy vấn ngoài. EXISTS kiểm tra sự tồn tại của ít nhất một dòng, không quan tâm giá trị cụ thể trong danh sách SELECT.
@@ -49,6 +52,7 @@
 64*|Truy vấn hai lần NOT EXISTS chọn sinh viên không thiếu môn bắt buộc nào. Nếu danh sách môn bắt buộc rỗng và có 40 sinh viên ở bảng ngoài, trả về bao nhiêu sinh viên?|40|Không thể tồn tại một môn bắt buộc bị thiếu. Tất cả sinh viên trong miền ứng viên đều đạt.
 57|Trong một truy vấn con, dấu hiệu nào cho biết nó tương quan?|Tham chiếu bí danh từ truy vấn ngoài|Luôn có GROUP BY|Dùng SELECT 1|Có ORDER BY|Giá trị từ dòng ngoài tham gia điều kiện hoặc biểu thức của truy vấn trong.
 61*|Vì sao x > ALL (truy vấn rỗng) không tương đương x > MAX trên tập đó với x khác NULL?|ALL đúng còn MAX của tập rỗng là NULL|Cả hai luôn đúng|Cả hai đều sai|MAX trả số 0 mặc định|Không có phản ví dụ nên ALL đúng. So sánh x với NULL cho UNKNOWN.
+62* 4A:53|Với Lop(id) = {1,2}, DangKy(lop) = {1,NULL}, truy vấn nào trả đúng lớp 2 là lớp chưa có lượt đăng ký?|SELECT id FROM Lop l WHERE NOT EXISTS (SELECT 1 FROM DangKy d WHERE d.lop = l.id)|SELECT id FROM Lop WHERE id NOT IN (SELECT lop FROM DangKy)|SELECT id FROM Lop l WHERE EXISTS (SELECT 1 FROM DangKy d WHERE d.lop <> l.id OR d.lop IS NULL)|SELECT id FROM Lop WHERE id = ALL (SELECT lop FROM DangKy)|NOT EXISTS kiểm tra có dòng khớp hay không. Giá trị NULL không khớp id nào. Với NOT IN, so sánh 2 với NULL cho UNKNOWN nên 2 bị lọc.
 
 #group|Hàm gom nhóm và HAVING|4A:74|249|b41:1
 +Hàm tổng hợp|COUNT(*) đếm dòng. COUNT(x) bỏ NULL. COUNT(DISTINCT x) chỉ đếm giá trị khác NULL phân biệt. AVG, SUM, MIN, MAX cũng bỏ NULL.
@@ -62,6 +66,8 @@
 74*|Bảng T rỗng. SELECT COUNT(*), SUM(x) FROM T không có GROUP BY cho kết quả nào?|Một dòng (0, NULL)|Không có dòng nào|Một dòng (0, 0)|Một dòng (NULL, NULL)|COUNT cho 0 trên tập rỗng. SUM không có giá trị để cộng nên trả NULL.
 76*|Hai phòng khác mã cùng tên “Kỹ thuật”. Muốn thống kê riêng từng phòng và hiện cả mã lẫn tên, nhóm thế nào là rõ nhất?|GROUP BY MaPhong, TenPhong|GROUP BY TenPhong|GROUP BY Luong|Không GROUP BY|Tên có thể trùng nên không đại diện cho một phòng. Nhóm theo mã và tên để giữ đúng đơn vị.
 78*|T(g,x) chứa (A,3), (A,8), (B,7), (B,10). Truy vấn sau trả mấy nhóm?~SELECT g FROM T WHERE x>=5 GROUP BY g HAVING COUNT(*)>=2|1|WHERE bỏ (A,3). Chỉ B còn đủ hai dòng để qua HAVING.
+80* 4A:74|T(g,x) có (A,4),(A,NULL),(B,2),(B,2),(C,NULL). Kết quả là gì?~SELECT g, SUM(x) FROM T~GROUP BY g HAVING COUNT(x) >= 2|Chỉ (B,4)|(A,4) và (B,4)|Chỉ (A,4)|(B,2) và (C,0)|COUNT(x) chỉ đếm x khác NULL nên A có 1, B có 2, C có 0. Hai dòng B đều đóng góp vào tổng.
+74* 4A:46|Cột v của T có các giá trị 3, 3, 5, NULL, NULL. Truy vấn cho giá trị số nào?~SELECT COUNT(*) - COUNT(DISTINCT v) FROM T|3|COUNT(*) bằng 5. COUNT(DISTINCT v) chỉ đếm hai giá trị khác NULL là 3 và 5. Hiệu bằng 3.
 
 #view|INSERT, UPDATE, DELETE và VIEW|4A:86|229|a40:1
 +Thay đổi dữ liệu|INSERT tạo dòng, có thể lấy từ SELECT. UPDATE sửa các dòng thỏa điều kiện. DELETE xóa dòng và có thể kích hoạt hành động tham chiếu.
@@ -86,6 +92,7 @@
 20|Muốn dùng dbo.GiaSauThue(gia) trong danh sách SELECT để lấy một số cho từng dòng, nên dùng gì?|Hàm vô hướng|Thủ tục không tham số|Trigger AFTER|Con trỏ|Hàm scalar trả một giá trị, có thể đặt trong biểu thức.
 21|Một hàm trả bảng dbo.DanhSach(@d) thường được sử dụng ở đâu?|FROM dbo.DanhSach(3)|WHERE EXEC dbo.DanhSach 3|DROP dbo.DanhSach(3)|CHECK TABLE dbo.DanhSach|Kết quả có cấu trúc bảng nên dùng như một nguồn dữ liệu.
 9*|Sau đoạn T-SQL này, @s bằng bao nhiêu?~DECLARE @i int=1, @s int=0~WHILE @i<=4 BEGIN SET @s=@s+@i SET @i=@i+1 END|10|Vòng lặp cộng 1, 2, 3, 4. @i tăng thành 5 thì dừng.
+16*|T-SQL có thủ tục dbo.Dem @n int OUTPUT và biến cục bộ @k kiểu int đã khai báo. Lệnh nào lưu lại giá trị tham số đầu ra trong @k để dùng sau EXEC?|EXEC dbo.Dem @n = @k OUTPUT|EXEC @k = dbo.Dem @n = 0|EXEC dbo.Dem @n = @k|SELECT @k = dbo.Dem()|Cần chỉ rõ OUTPUT ở chỗ gọi để nhận tham số ra. Phép gán ngay sau EXEC nhận mã RETURN của thủ tục, là cơ chế khác.
 
 #trigger|Trigger, cursor và xử lý lỗi|4B:25|256|b89:1
 +Trigger DML trong SQL Server|Trigger chạy theo câu lệnh. INSERT có inserted, DELETE có deleted, UPDATE có cả hai. Các bảng logic có thể chứa nhiều dòng, nên xử lý theo tập.
@@ -100,3 +107,4 @@
 33 @4B:33|Thao tác nào lấy dòng kế tiếp từ con trỏ đã mở?|FETCH NEXT|DEALLOCATE|DECLARE|CLOSE|FETCH thực hiện thao tác lấy dòng. CLOSE đóng con trỏ, DEALLOCATE giải phóng tham chiếu.
 43|Trong CATCH của T-SQL, hàm nào trả nội dung thông báo lỗi?|ERROR_MESSAGE()|ERROR_LINE()|ERROR_NUMBER()|@@FETCH_STATUS|ERROR_LINE chỉ vị trí còn ERROR_NUMBER trả mã lỗi.
 47*|Khi đang ở CATCH, câu lệnh nào dùng để ném lại chính ngoại lệ vừa bắt theo T-SQL?|THROW không đối số|FETCH NEXT|RETURN 0|PRINT 1|THROW trong CATCH có thể chuyển tiếp lỗi hiện tại đến bên gọi.
+29*|Một lệnh UPDATE đổi giá (Gia NOT NULL) của 12 dòng trong SQL Server, không đổi khóa MaHang. Cần tính tổng chênh lệch giá tại AFTER UPDATE. Cách nào xử lý cả lô đúng?|Kết inserted với deleted theo MaHang rồi tính SUM(i.Gia - d.Gia)|Tính tổng Gia trong inserted vì bảng đó chỉ chứa phần chênh lệch|Gán một biến vô hướng từ inserted và nhân với 12|Giả định mỗi lần trigger chạy chỉ có một cặp dòng|Trigger có thể nhận cả tập. Mỗi khóa nối bản mới với bản cũ, rồi cộng các chênh lệch sau khi ghép đúng cặp.
