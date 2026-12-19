@@ -35,6 +35,7 @@ def build_id():
     # at startup also require reloading the server's in-memory course catalog.
     digest=hashlib.sha256(str(ROOT).encode('utf8'))
     files=sorted(ROOT.glob('*.py'))+[WEB/'sources.json',WEB/'course.json']
+    files.extend(sorted(ROOT.glob('content/sql-*.txt')))
     files.extend(sorted(ROOT.glob('subjects/*/*.json')))
     files.extend(sorted(ROOT.glob('subjects/*/concepts.txt')))
     files.extend(sorted(WEB.glob('learnpack/packs/*.json')))

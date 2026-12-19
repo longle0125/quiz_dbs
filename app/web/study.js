@@ -1,3 +1,4 @@
+import {sqlLink} from './sql-links.js';
 import {linkTerms} from './glossary.js';
 import {subject,course,has,$,$$,esc,txt,norm,icon,go,state,save,main,screens,act,route,redraw,smallBtn,action,empty,head,titleIcon,
   C,L,Q,ls,qs,ts,sources,lab,chapter,chLessons,chQuestions,progress,pct,countRead,done,correct,wrong,refs,refBtn,
@@ -109,6 +110,7 @@ screens.lesson=id=>{
  state.lastLesson=id;save();
  const extras=subject.shortcuts?.[l.ch];
  const code=(course.code||[]).filter(item=>item.lesson===id);
+ const sql=has('sqlLab')&&sqlLink(id);
  main(`<div class="block-head back-row"><a class="back" href="#chapter/${l.ch}">${icon('arrow-left',16)} Chương ${l.ch} · ${chapter(l.ch).title}</a><div class="actions">${noteBtn(id)}${bookMark(id)}</div></div>
  <a class="summary-banner" href="#knowledge/l/${l.id}">${icon('sparkles',18)}<span><strong>Học đầy đủ trong LearnPack</strong><small>Bài đọc – luyện – ôn lại, có ghi chú và đồng bộ tiến độ về Zstudy.</small></span>${icon('arrow-right',17)}</a>
  <div class="split lesson-split"><article class="panel article">
@@ -121,6 +123,7 @@ screens.lesson=id=>{
  `:''}
  ${l.trap?`<div class="warning"><div class="call-label">${icon('triangle-alert',17)} Chỗ dễ nhầm</div><p>${esc(l.trap)}</p></div>`:''}
  ${code.map(t=>`<a class="summary-banner" href="#knowledge/l/${l.id}?exercise=${t.id}">${icon('square-terminal',17)}<span><strong>Luyện Python</strong><small>${esc(t.title)}</small></span>${icon('arrow-right',17)}</a>`).join('')}
+ ${sql?`<a class="summary-banner" href="${sql.hash}">${icon('square-terminal',17)}<span><strong>${sql.label}</strong><small>${sql.name}</small></span>${icon('arrow-right',17)}</a>`:''}
  <div class="actions lesson-actions">${action('start-lesson','Luyện '+l.qs.length+' câu','pencil-line',id,'btn primary')}${action('toggle-lesson',read?'Đã học xong':'Đánh dấu đã học',read?'circle-check':'check',id,read?'btn success':'btn')}</div>
  <div class="lesson-next">${i?`<a href="#lesson/${L[i-1].id}">${icon('arrow-left',17)} Bài trước</a>`:'<span></span>'}${i<L.length-1?`<a href="#lesson/${L[i+1].id}">Bài tiếp theo ${icon('arrow-right',17)}</a>`:'<a href="#exam">Đến thi thử</a>'}</div>
  </article>

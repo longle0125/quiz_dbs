@@ -1,0 +1,248 @@
+##c09|1|exists|Phòng chưa quản lý dự án|4A:63 4A:126
+Trả MaPB, TenPB của phòng chưa quản lý dự án nào, dù có hay chưa có nhân viên.
+Tìm phòng không có dòng DuAn khớp MaPB.
+Phòng có nhân viên làm dự án của phòng khác vẫn có thể chưa quản lý dự án nào.
+SELECT p.MaPB, p.TenPB
+FROM Phong p
+WHERE NOT EXISTS (SELECT 1 FROM DuAn d WHERE d.MaPB=p.MaPB);
+
+##c10|2|join|Khối lượng của từng dự án|4A:125 4A:69
+Trả MaDA, TenDA, số người được phân công và tổng Gio của từng dự án. Giữ cả dự án chưa có người với hai số bằng 0. Một phân công 0 giờ vẫn tính là một người.
+Ghép trái từ DuAn và đếm khóa MaNV. Bù tổng của nhóm trống bằng COALESCE.
+COUNT(*) đếm cả dòng bù NULL. SUM trên nhóm toàn NULL cũng không tự trả 0.
+SELECT d.MaDA, d.TenDA, COUNT(p.MaNV) AS SoNguoi, COALESCE(SUM(p.Gio),0) AS TongGio
+FROM DuAn d LEFT JOIN PhanCong p ON p.MaDA=d.MaDA
+GROUP BY d.MaDA, d.TenDA;
+
+##c11|1|join|Cấp trên khác phòng|4A:41 4A:127
+Trả MaNV, mã quản lý trực tiếp của nhân viên có quản lý ở phòng khác. Chỉ lấy cặp mà cả hai đều có phòng.
+Nối cột QuanLy của cấp dưới với MaNV của cấp trên.
+So sánh hai mã phòng bằng <> tự loại trường hợp NULL. Thay NULL bằng một mã giả sẽ làm phát sinh cặp sai.
+SELECT n.MaNV, q.MaNV AS MaQuanLy
+FROM NhanVien n JOIN NhanVien q ON q.MaNV=n.QuanLy
+WHERE n.MaPB <> q.MaPB;
+
+##c12|2|exists|Ai không quản lý ai?|4A:53 4A:63
+Trả MaNV, Ten của mọi người không phải quản lý trực tiếp của bất kỳ nhân viên nào. Bao gồm cả người không có cấp trên nếu thỏa điều kiện.
+Kiểm tra sự vắng mặt của nhân viên có QuanLy bằng mã đang xét.
+NOT IN (SELECT QuanLy FROM NhanVien) gặp một NULL là đủ để phép so sánh với mọi mã ngoài tập thành UNKNOWN.
+SELECT q.MaNV, q.Ten
+FROM NhanVien q
+WHERE NOT EXISTS (SELECT 1 FROM NhanVien n WHERE n.QuanLy=q.MaNV);
+
+##c13|2|division|Lương cao hơn mọi cấp dưới|4A:61 4B:52
+Trả MaNV, Luong của quản lý có ít nhất một cấp dưới trực tiếp và lương cao hơn hẳn tất cả cấp dưới trực tiếp. So sánh xuyên phòng.
+SQLite có thể thay so sánh > ALL trên nhóm lương đã biết bằng > MAX khi nhóm phải khác rỗng.
+Bằng lương một cấp dưới đã là vi phạm. Người không có cấp dưới sẽ có MAX bằng NULL.
+SELECT q.MaNV, q.Luong
+FROM NhanVien q
+WHERE q.Luong > (SELECT MAX(n.Luong) FROM NhanVien n WHERE n.QuanLy=q.MaNV);
+
+##c14|3|division|Dự án thuần nội bộ|4A:63 a7:20
+Trả MaDA của dự án có người tham gia và tất cả người được phân công đều thuộc phòng quản lý dự án. Một người chưa có phòng cũng làm dự án bị loại. Tính cả phân công 0 giờ.
+Tìm dự án có người và không có người vi phạm. Nhớ xét riêng MaPB rỗng.
+Điều kiện MaPB <> d.MaPB bỏ qua NULL. Chỉ lọc các dòng đúng rồi lấy DISTINCT sẽ giữ cả dự án có người ngoài.
+SELECT d.MaDA
+FROM DuAn d
+WHERE EXISTS (SELECT 1 FROM PhanCong p WHERE p.MaDA=d.MaDA)
+AND NOT EXISTS (
+  SELECT 1 FROM PhanCong p JOIN NhanVien n ON n.MaNV=p.MaNV
+  WHERE p.MaDA=d.MaDA AND (n.MaPB IS NULL OR n.MaPB<>d.MaPB)
+);
+
+##c15|2|rank|Phòng đông nhân viên nhất|4A:127 4A:76
+Trả MaPB, số nhân viên của tất cả phòng đông nhất. Đếm theo phòng biên chế trong NhanVien. Giữ mọi trường hợp đồng hạng.
+Gom số người theo MaPB rồi chọn tất cả các dòng bằng số lớn nhất.
+ORDER BY … LIMIT 1 chỉ lấy một phòng. Gom theo tên có thể gộp hai phòng trùng tên.
+WITH Dem AS (
+  SELECT p.MaPB, COUNT(n.MaNV) AS SoNV
+  FROM Phong p LEFT JOIN NhanVien n ON n.MaPB=p.MaPB
+  GROUP BY p.MaPB
+)
+SELECT MaPB, SoNV FROM Dem WHERE SoNV=(SELECT MAX(SoNV) FROM Dem);
+
+##c16|3|group|Quỹ lương người có dự án|4A:74 4A:130
+Trả MaPB, tổng lương nhân viên thuộc phòng đó có ít nhất một phân công ở bất kỳ dự án nào. Mỗi người tính một lần. Giữ mọi phòng với tổng 0 nếu cần.
+Chọn nhân viên có tồn tại phân công trong điều kiện nối, rồi mới tính SUM.
+SUM(DISTINCT Luong) gộp cả hai người khác nhau nhận lương bằng nhau. Cần khử lặp theo MaNV.
+SELECT p.MaPB, COALESCE(SUM(n.Luong),0) AS QuyLuong
+FROM Phong p LEFT JOIN NhanVien n
+  ON n.MaPB=p.MaPB AND EXISTS (SELECT 1 FROM PhanCong x WHERE x.MaNV=n.MaNV)
+GROUP BY p.MaPB;
+
+##c17|3|group|Hai nhánh thống kê độc lập|4A:69 4A:130
+Với từng phòng trả MaPB, số nhân viên biên chế, tổng lương của họ, số dự án do phòng quản lý và tổng giờ trên các dự án này của mọi người. Thay mọi kết quả trống bằng 0.
+Gom riêng nhánh NhanVien và nhánh DuAn – PhanCong về một dòng mỗi phòng trước khi nối.
+Nối hai nhánh một-nhiều trực tiếp làm mỗi nhân viên lặp theo số phân công. DISTINCT trên số tiền không sửa được sai số này.
+WITH NS AS (
+  SELECT MaPB, COUNT(*) AS N, SUM(Luong) AS L FROM NhanVien GROUP BY MaPB
+), DA AS (
+  SELECT d.MaPB, COUNT(DISTINCT d.MaDA) AS N, SUM(p.Gio) AS G
+  FROM DuAn d LEFT JOIN PhanCong p ON p.MaDA=d.MaDA
+  GROUP BY d.MaPB
+)
+SELECT f.MaPB, COALESCE(NS.N,0), COALESCE(NS.L,0), COALESCE(DA.N,0), COALESCE(DA.G,0)
+FROM Phong f LEFT JOIN NS ON NS.MaPB=f.MaPB LEFT JOIN DA ON DA.MaPB=f.MaPB;
+
+##c18|3|division|Đủ và chỉ dự án của phòng mình|3B:53 4A:126
+Trả MaNV của người có phòng, có phân công và tập dự án tham gia đúng bằng tập dự án do phòng mình quản lý. Tính cả 0 giờ.
+Xét hai chiều bao hàm bằng EXCEPT, kèm điều kiện có phân công.
+Chỉ kiểm tra làm đủ dự án nội bộ vẫn nhận người có thêm dự án ngoài phòng. Hai tập rỗng cũng cần loại theo đề.
+SELECT n.MaNV
+FROM NhanVien n
+WHERE n.MaPB IS NOT NULL
+AND EXISTS (SELECT 1 FROM PhanCong WHERE MaNV=n.MaNV)
+AND NOT EXISTS (
+  SELECT MaDA FROM DuAn WHERE MaPB=n.MaPB
+  EXCEPT SELECT MaDA FROM PhanCong WHERE MaNV=n.MaNV
+)
+AND NOT EXISTS (
+  SELECT MaDA FROM PhanCong WHERE MaNV=n.MaNV
+  EXCEPT SELECT MaDA FROM DuAn WHERE MaPB=n.MaPB
+);
+
+##c19|3|join|Giờ hỗ trợ đi và đến|4A:66 a7:20
+Trả MaPB, tổng giờ nhân viên của phòng làm cho dự án phòng khác, tổng giờ người phòng khác làm cho dự án của phòng. Bỏ nhân viên chưa có phòng. Giữ mọi phòng và điền 0 nếu trống.
+Lập các dòng hỗ trợ có mã phòng đi, phòng đến, số giờ. Tính hai tổng độc lập.
+Mỗi dòng phân công có hai vai trò. Nối hai lần theo phòng đi và đến có thể nhân số dòng khi cả hai phía đều có nhiều phân công.
+WITH HoTro AS (
+  SELECT n.MaPB AS Di, d.MaPB AS Den, p.Gio
+  FROM PhanCong p JOIN NhanVien n ON n.MaNV=p.MaNV
+  JOIN DuAn d ON d.MaDA=p.MaDA WHERE n.MaPB<>d.MaPB
+)
+SELECT f.MaPB,
+       COALESCE((SELECT SUM(Gio) FROM HoTro WHERE Di=f.MaPB),0) AS GioDi,
+       COALESCE((SELECT SUM(Gio) FROM HoTro WHERE Den=f.MaPB),0) AS GioDen
+FROM Phong f;
+
+##c20|2|join|Quản lý cách hai cấp|4A:41 3B:63
+Trả MaNV, mã quản lý trực tiếp và mã quản lý của quản lý đó. Chỉ lấy người có đủ hai cấp.
+Cột QuanLy của quản lý trực tiếp chính là mã cấp thứ hai.
+Một JOIN đã đủ khi chỉ cần mã và có khóa ngoại. Vẫn cần loại quản lý không có cấp trên.
+SELECT n.MaNV, q.MaNV AS Cap1, q.QuanLy AS Cap2
+FROM NhanVien n JOIN NhanVien q ON q.MaNV=n.QuanLy
+WHERE q.QuanLy IS NOT NULL;
+
+##c21|3|rank|Hai bậc lương dẫn đầu|4A:46 4A:82|order
+Liệt kê MaPB, MaNV, Luong của mọi người thuộc hai mức lương phân biệt cao nhất từng phòng. Giữ đồng hạng, bỏ người chưa thuộc phòng. Xếp MaPB tăng, Luong giảm, MaNV tăng.
+Đếm số mức lương khác nhau cao hơn người đang xét trong cùng phòng.
+Xếp hạng theo số người cao hơn sẽ làm mất bậc hai khi nhiều người đồng hạng nhất.
+SELECT n.MaPB, n.MaNV, n.Luong
+FROM NhanVien n
+WHERE n.MaPB IS NOT NULL AND (
+  SELECT COUNT(DISTINCT x.Luong) FROM NhanVien x
+  WHERE x.MaPB=n.MaPB AND x.Luong>n.Luong
+)<2
+ORDER BY n.MaPB, n.Luong DESC, n.MaNV;
+
+##c22|2|group|Cộng sự trên nhiều dự án|4A:41 4A:80
+Trả mã nhỏ, mã lớn và số dự án chung cho mỗi cặp nhân viên được phân công chung ít nhất hai dự án. Phân công 0 giờ vẫn tính.
+Tự nối PhanCong trên cùng MaDA rồi gom theo hai mã nhân viên có thứ tự.
+Gom thêm MaDA sẽ tách mỗi cặp thành từng dự án, khiến COUNT luôn bằng 1.
+SELECT a.MaNV, b.MaNV, COUNT(*) AS Chung
+FROM PhanCong a JOIN PhanCong b ON a.MaDA=b.MaDA AND a.MaNV<b.MaNV
+GROUP BY a.MaNV, b.MaNV
+HAVING COUNT(*)>=2;
+
+##c23|3|group|Trên mức giờ trung bình công ty|4A:74 4A:80
+Trả MaNV và tổng giờ của người có tổng giờ cao hơn trung bình tổng giờ của toàn bộ nhân viên. Kể cả người chưa có phòng và người 0 giờ khi tính trung bình.
+Chuẩn bị một dòng tổng cho mỗi nhân viên, bù 0 rồi mới tính AVG.
+AVG(Gio) trên PhanCong là trung bình một lượt phân công. AVG trên nhóm còn NULL cũng bỏ mất người chưa có dự án.
+WITH GioNV AS (
+  SELECT n.MaNV, COALESCE(SUM(p.Gio),0) AS Tong
+  FROM NhanVien n LEFT JOIN PhanCong p ON p.MaNV=n.MaNV
+  GROUP BY n.MaNV
+)
+SELECT MaNV, Tong FROM GioNV WHERE Tong > (SELECT AVG(Tong) FROM GioNV);
+
+##c24|3|rank|Dự án lớn nhất từng phòng|4A:125 4A:57
+Với mỗi phòng có dự án, trả MaPB, MaDA, tổng giờ của tất cả dự án có tổng giờ cao nhất trong phòng đó. Dự án chưa có phân công tính 0 giờ.
+Tính tổng theo dự án bằng LEFT JOIN, sau đó loại dự án bị một dự án cùng phòng vượt qua.
+Nếu mọi dự án trong phòng đều 0 giờ thì tất cả cùng đứng đầu. INNER JOIN sẽ đánh mất dự án chưa có phân công.
+WITH G AS (
+  SELECT d.MaPB, d.MaDA, COALESCE(SUM(p.Gio),0) AS Tong
+  FROM DuAn d LEFT JOIN PhanCong p ON p.MaDA=d.MaDA
+  GROUP BY d.MaPB, d.MaDA
+)
+SELECT a.MaPB, a.MaDA, a.Tong FROM G a
+WHERE NOT EXISTS (SELECT 1 FROM G b WHERE b.MaPB=a.MaPB AND b.Tong>a.Tong);
+
+##c25|3|advanced|Mọi cấp dưới trực tiếp và gián tiếp|3B:63 4A:41
+Mở rộng với CTE đệ quy. Trả từng cặp mã cấp trên, mã cấp dưới theo mọi đường quản lý dài ít nhất một cạnh. Mỗi cặp một lần, loại cặp tự quản lý. Truy vấn cần dừng cả khi có chu trình.
+Bắt đầu bằng mọi quan hệ trực tiếp. Ở bước đệ quy, nối cấp dưới hiện tại với nhân viên do họ quản lý. Dùng UNION.
+UNION ALL có thể đi mãi khi có chu trình. Thêm độ sâu vào khóa khử trùng cũng làm mỗi vòng trở thành một dòng mới.
+WITH RECURSIVE CapTren(Tren,Duoi) AS (
+  SELECT QuanLy, MaNV FROM NhanVien WHERE QuanLy IS NOT NULL
+  UNION
+  SELECT c.Tren, n.MaNV FROM CapTren c JOIN NhanVien n ON n.QuanLy=c.Duoi
+)
+SELECT Tren, Duoi FROM CapTren WHERE Tren<>Duoi;
+
+##c26|2|dml|Thưởng người làm đủ 30 giờ|4A:93 4B:51|update:NhanVien
+Dùng một UPDATE tăng đúng 100 đơn vị lương cho mỗi nhân viên có tổng giờ trên mọi dự án từ 30 trở lên. Giữ nguyên người khác.
+Tìm tập MaNV thỏa điều kiện bằng GROUP BY và HAVING.
+Một người có thể vượt mốc nhờ nhiều phân công nhỏ. Lọc từng dòng Gio >= 30 sẽ bỏ sót họ.
+UPDATE NhanVien SET Luong=Luong+100
+WHERE MaNV IN (
+  SELECT MaNV FROM PhanCong GROUP BY MaNV HAVING SUM(Gio)>=30
+);
+
+##c27|2|dml|Xóa phân công 0 giờ ngoài phòng|4A:91 4A:53|delete:PhanCong
+Dùng một DELETE xóa phân công có Gio bằng 0 nếu nhân viên chưa có phòng hoặc thuộc phòng khác với dự án. Giữ phân công 0 giờ nội bộ.
+Tìm điều kiện để giữ một phân công 0 giờ bằng cách kiểm tra sự tồn tại của hai mã phòng bằng nhau.
+Một phép <> đơn lẻ sẽ không nhận ra nhân viên có MaPB là NULL.
+DELETE FROM PhanCong
+WHERE Gio=0 AND NOT EXISTS (
+  SELECT 1 FROM NhanVien n JOIN DuAn d ON d.MaPB=n.MaPB
+  WHERE n.MaNV=PhanCong.MaNV AND d.MaDA=PhanCong.MaDA
+);
+
+##c28|3|dml|Bổ sung quản lý vào dự án|4A:86 4A:46|insert:PhanCong
+Dùng một INSERT thêm phân công 0 giờ cho quản lý trực tiếp của mỗi người có phân công vào cùng dự án, nếu quản lý chưa tham gia. Chỉ xét các dòng ban đầu và thêm một lần cho mỗi cặp.
+Nối PhanCong với NhanVien để lấy QuanLy, loại NULL, khử trùng cặp ứng viên và loại cặp đã tồn tại.
+Hai cấp dưới có thể cùng tham gia một dự án. NOT EXISTS trên bảng ban đầu không khử được hai ứng viên trùng nhau.
+INSERT INTO PhanCong(MaNV, MaDA, Gio)
+SELECT DISTINCT n.QuanLy, p.MaDA, 0
+FROM PhanCong p JOIN NhanVien n ON n.MaNV=p.MaNV
+WHERE n.QuanLy IS NOT NULL AND NOT EXISTS (
+  SELECT 1 FROM PhanCong old WHERE old.MaNV=n.QuanLy AND old.MaDA=p.MaDA
+);
+
+##c29|2|ddl|View công suất tuần|4A:105 4B:52|view:CongSuat:MaNV,TongGio,ConLai
+Tạo VIEW CongSuat(MaNV, TongGio, ConLai) cho mọi nhân viên. TongGio là tổng giờ phân công, bằng 0 nếu trống. ConLai là 48 trừ TongGio.
+Nối trái, nhóm theo mã nhân viên rồi dùng cùng biểu thức tổng trong cột cuối.
+Bù 0 cho cả biểu thức 48 - SUM(...) sẽ cho người chưa có dự án 0 giờ trống thay vì 48.
+CREATE VIEW CongSuat(MaNV, TongGio, ConLai) AS
+SELECT n.MaNV, COALESCE(SUM(p.Gio),0), 48-COALESCE(SUM(p.Gio),0)
+FROM NhanVien n LEFT JOIN PhanCong p ON p.MaNV=n.MaNV
+GROUP BY n.MaNV;
+
+##c30|3|trigger|Giới hạn 48 giờ khi thêm|4B:52 4A:102|trigger:GioThem:PhanCong
+Tạo trigger SQLite GioThem trên PhanCong cho INSERT. Từ chối toàn bộ câu lệnh bằng RAISE(ABORT, …) nếu sau khi thêm, một nhân viên có tổng giờ vượt 48. Cho phép đúng 48 và cả phân công 0 giờ.
+Ở BEFORE INSERT, cộng NEW.Gio với tổng giờ cũ của đúng NEW.MaNV. Tổng rỗng cần được bù 0.
+SUM trả NULL khi nhân viên chưa có dự án. So sánh NULL + 49 > 48 sẽ không kích hoạt lỗi.
+CREATE TRIGGER GioThem BEFORE INSERT ON PhanCong
+WHEN COALESCE((SELECT SUM(Gio) FROM PhanCong WHERE MaNV=NEW.MaNV),0)+NEW.Gio>48
+BEGIN
+  SELECT RAISE(ABORT, 'Vuot 48 gio');
+END;
+
+##c31|3|trigger|Giới hạn 48 giờ khi chuyển việc|4B:52 4B:29|trigger:GioSua:PhanCong
+Tạo trigger SQLite GioSua cho UPDATE trên PhanCong. Sau mỗi dòng, tổng giờ của nhân viên nhận phân công không được vượt 48. Áp dụng cả khi đổi MaNV mà giữ nguyên Gio. Nếu vi phạm, hủy cả lệnh bằng RAISE(ABORT, …).
+Ở BEFORE UPDATE, cộng NEW.Gio vào tổng của NEW.MaNV sau khi loại cặp khóa OLD. Hoặc kiểm tra tổng mới trong AFTER UPDATE.
+Trừ OLD.Gio vô điều kiện sẽ trừ giờ của một người khác khi đổi MaNV. Chỉ bắt UPDATE OF Gio cũng bỏ sót việc chuyển phân công.
+CREATE TRIGGER GioSua AFTER UPDATE ON PhanCong
+WHEN (SELECT SUM(Gio) FROM PhanCong WHERE MaNV=NEW.MaNV)>48
+BEGIN
+  SELECT RAISE(ABORT, 'Vuot 48 gio');
+END;
+
+##c32|3|dml|Chuẩn hóa giờ theo cặp phòng|4A:93 4A:57|update:PhanCong
+Dùng một UPDATE hạ Gio xuống 15 cho phân công trên 15 giờ của người làm dự án khác phòng mình. Bỏ qua nhân viên chưa có phòng và giữ mọi dòng khác.
+Đối chiếu cả MaNV lẫn MaDA của dòng đang xét với cặp nhân viên và dự án khác phòng.
+Lọc riêng tập người có dự án ngoài phòng sẽ sửa nhầm cả dự án trong phòng của cùng người đó.
+UPDATE PhanCong SET Gio=15
+WHERE Gio>15 AND EXISTS (
+  SELECT 1 FROM NhanVien n JOIN DuAn d ON d.MaPB<>n.MaPB
+  WHERE n.MaNV=PhanCong.MaNV AND d.MaDA=PhanCong.MaDA
+);

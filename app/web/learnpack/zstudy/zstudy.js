@@ -114,11 +114,26 @@
   }
 
   let readySent = false, lastRouteKey = "";
+  function sqlShortcut(cid, home) {
+    const nav = document.querySelector(".zs-lesson-nav");
+    if (cid !== "co2013" || !nav) return;
+    const id = currentRoute().lessonId;
+    import("../../sql-links.js").then(({sqlLink}) => {
+      const link = sqlLink(id);
+      if (!link || !nav.isConnected || nav.querySelector("#lp-sql")) return;
+      const a = document.createElement("a");
+      a.id = "lp-sql"; a.className = "cd-tab"; a.href = home.split("#")[0] + link.hash;
+      a.target = "_top"; a.textContent = link.label; a.title = link.name;
+      nav.append(a);
+    });
+  }
+
   function announce() {
     const state = typeof S !== "undefined" && S;
     const cid = state && state.cid;
     const home = cid && state.courses?.[0]?.id!==cid ? '/s/'+encodeURIComponent(cid)+'/#home' : '/#home';
     for (const link of document.querySelectorAll('[data-zs-home]')) link.href=home;
+    sqlShortcut(cid,home);
     if (!EMBEDDED) return;
     if (!readySent) {
       readySent = true;

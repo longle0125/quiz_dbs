@@ -84,3 +84,96 @@
  .task-link small{display:none}.task-link .ic{margin-left:auto}
  .editor-panel .CodeMirror{font-size:14px}.output-panel{padding:16px}
 }
+
+/* SQL collection, counterexamples and timed exercises */
+.sql-overview,.sql-continue,.sql-quick,.sql-resume,.sql-row,.sql-state,.sql-library h2,
+.sql-paper small,.sql-clock,.sql-attempt,.sql-review summary{display:flex;align-items:center;gap:12px}
+.sql-overview{gap:clamp(24px,5vw,84px);padding:21px 24px}
+.sql-total{flex:1}.sql-total strong{font-size:23px}.sql-total small{font-size:14px;color:var(--muted);font-weight:540}
+.sql-total b{font-size:15px;color:var(--green)}.sql-total .bar{margin-top:9px}
+.sql-continue{flex:1;background:var(--pale);padding:12px 17px;border-radius:12px;color:var(--strong);line-height:1.35}
+.sql-continue>span{display:grid;place-items:center}.sql-continue strong,.sql-attempt small{display:block}
+.sql-continue strong{font-size:15px;margin-top:1px}.sql-continue small{font-size:12px;font-weight:600}
+.sql-continue .ic:last-child,.sql-review summary .ic{margin-left:auto}
+.sql-continue:hover strong,.sql-row:hover strong,.sql-attempt:hover strong{color:var(--primary)}
+.sql-library{overflow:hidden}
+.sql-quick{flex-wrap:wrap;gap:8px;padding:19px 22px 0}
+.sql-quick a{font-size:12.5px;font-weight:570;background:var(--soft);border-radius:20px;border:1px solid var(--line);padding:7px 12px;display:flex;align-items:center;gap:5px}
+.sql-quick a:first-child{background:var(--gold-bg);border-color:transparent;color:var(--gold)}
+.sql-quick a:hover{color:var(--primary);border-color:var(--accent)}
+.sql-quick a:last-child{margin-left:auto;color:var(--strong);background:var(--pale);border-color:var(--accent)}
+#sql-filter{display:grid;grid-template-columns:1.5fr 1.1fr 1.12fr .83fr .93fr;gap:10px;padding:17px 22px 0}
+#sql-filter>*{min-width:0;width:100%;font-size:13px}
+#sql-filter input{font-size:13px;padding:10px 0}
+.sql-count{padding:16px 22px;font-size:14px}.sql-count .actions{gap:14px}
+.sql-library h2{padding:12px 22px;background:var(--soft);border-top:1px solid var(--line);letter-spacing:0;font-size:14px}
+.sql-library h2 small{margin-left:auto;font-weight:540}
+.sql-row{padding:12px 22px;line-height:1.44;border-top:1px solid var(--line);font-size:14px;gap:15px}
+.sql-row:hover,.sql-attempt:hover{background:var(--soft)}
+.sql-row .task-num{width:30px;flex-shrink:0;font-variant-numeric:tabular-nums}
+.sql-row>div{flex:1;min-width:0}.sql-row strong .ic{margin-left:5px;color:var(--primary)}
+.sql-row small{display:block;font-size:12px;margin-top:2px}
+.sql-row>.ic,.sql-attempt>.ic{color:var(--muted)}
+.sql-level,.sql-state{width:88px;flex-shrink:0;font-size:12px;color:var(--muted);font-weight:540}
+.sql-level.l3{color:var(--gold)}.sql-state{gap:7px}
+.sql-state.done{color:var(--green)}.sql-state.draft{color:var(--primary)}.sql-state.wrong{color:var(--red)}
+.sql-failcase{margin:15px 0;border:1px solid var(--line);padding:14px;border-radius:12px;font-size:13px;overflow-wrap:anywhere}
+.sql-failcase p{font-size:14px}.sql-failcase .block-head{flex-wrap:wrap;gap:6px}
+.sql-failcase .block-head b{flex:1 1 190px}.sql-failcase .scroll-table{max-height:245px}
+.sql-failcase details:last-child{border-top:1px solid var(--line);margin-top:12px}
+.sql-failcase details:last-child summary{margin:12px 0 0}.sql-failcase details:last-child p{margin-top:8px}
+#sql-case{font-size:13px;min-height:38px;width:auto;padding-block:7px;margin-right:auto}
+.run-actions .sql-show-data{display:none}
+.sql-resume{padding:14px 20px;font-size:14px;background:var(--pale);border-color:var(--accent);color:var(--strong)}
+.sql-resume span{font-weight:600;margin-left:auto}
+.sql-paper-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sql-paper{display:flex;flex-direction:column;gap:10px;padding:21px}
+.sql-paper h2,.sql-review h3{font-size:17px}
+.sql-paper p,.sql-review p{font-size:14px;line-height:1.66}
+.sql-paper p{color:var(--muted);margin-bottom:12px}.sql-paper small{gap:5px}
+.sql-paper .block-head:last-child{margin-top:auto;gap:6px;flex-wrap:wrap}
+.sql-attempt{padding:14px 21px;font-size:14px}.sql-attempt+.sql-attempt{border-top:1px solid var(--line)}
+.sql-attempt b{margin-left:auto;color:var(--primary)}
+.sql-test-head{padding:15px 20px;margin-bottom:17px}.sql-test-head h1{font-size:20px;margin:9px 0 14px}
+.sql-test-head .actions{gap:6px}.sql-test-head .actions .btn{width:35px}
+.sql-clock{font-variant-numeric:tabular-nums;color:var(--primary);gap:6px}.sql-clock b{color:inherit}.sql-clock.urgent{color:var(--red)}
+#sql-submit-status:not(:empty){margin-top:14px;font-size:14px;font-weight:560;color:var(--primary)}
+.sql-review summary{cursor:pointer;list-style:none;font-size:15px}
+.sql-review details[open] summary .ic{transform:rotate(180deg)}.sql-review details .flow{margin-top:18px}
+.sql-review pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:450px;overflow:auto}
+@media(max-width:1200px){
+ #sql-filter{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #sql-filter label{grid-column:1/-1}
+ .sql-paper-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:820px){
+ .sql-overview{align-items:stretch;gap:15px;flex-direction:column}
+ #sql-filter{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sql-quick a:last-child{margin-left:0}
+ .run-actions{flex-wrap:wrap;gap:8px}
+ .run-actions .sql-show-data{display:inline-flex;margin-right:auto}
+ .run-actions .btn{padding:8px 11px}
+ .sql-quick a{min-height:36px}
+}
+@media(max-width:620px){
+ .sql-overview,.sql-paper,.sql-test-head{padding:15px}.sql-continue{padding:11px 13px}
+ .sql-paper-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .sql-row,.sql-count,.sql-library h2,#sql-filter,.sql-quick{padding-inline:13px}
+ .sql-row{display:grid;grid-template-columns:27px minmax(0,1fr) auto;gap:6px 11px}
+ .sql-row>.ic{display:none}.sql-row .sql-level{grid-column:2;grid-row:2;width:auto;font-size:11px}
+ .sql-row .sql-state{grid-column:3;grid-row:1/span 2;width:auto}.sql-row .sql-state span{display:none}
+ .sql-quick{padding-top:13px;gap:6px}.sql-quick a{padding:5px 9px;font-size:12px}
+ #sql-filter{gap:8px;padding-top:12px}#sql-filter select{padding-left:9px}
+ .sql-count{padding-block:12px;font-size:13px;gap:5px}.sql-count .actions{gap:7px}
+ .sql-count .btn{padding-inline:8px}.sql-count .inline{font-size:12px}
+ .sql-resume{flex-wrap:wrap;padding:13px;gap:7px}.sql-resume span{margin-left:0}
+ .sql-test-head .block-head{flex-wrap:wrap;gap:7px}.sql-test-head .actions{gap:4px}
+ .sql-test-head .actions .btn{width:32px;min-width:0;padding-inline:5px}
+ .run-actions{padding:11px;gap:7px}
+ .run-actions #sql-case{flex:1 0 45%;margin:0}
+ .run-actions .btn{flex:1;padding:8px}.run-actions .sql-show-data{flex:1 0 45%;margin:0}
+ .run-actions .btn:only-child{flex:none}
+ .sql-failcase{padding:11px}
+ .sql-review summary{font-size:14px;gap:7px}
+}
+.sql-resume+.exam-sets{margin-top:18px}.sql-history-link{margin-bottom:16px}

@@ -5,7 +5,8 @@ import re
 import sqlite3 as s
 import time
 from sql_data import SETS, sample, seed
-from sql_tasks import TASKS
+from sql_tasks import TASKS, TOPICS, SQL_EXAMS
+from sql_checks import trigger_cases, check_steps, scholarship
 
 FUNCTIONS=set("""abs avg ceil ceiling char coalesce concat concat_ws count date datetime dense_rank
 exp first_value floor format glob group_concat hex ifnull iif instr julianday lag last_value lead
@@ -23,11 +24,13 @@ ACCESS={'select':set(),'insert':{s.SQLITE_INSERT},'update':{s.SQLITE_UPDATE},
 class LabError(ValueError):
     pass
 
-def permit(mode):
+def permit(mode,target=None):
     def authorize(action,a,b,dbname,owner):
         if action in READ:return s.SQLITE_OK
         if action==s.SQLITE_FUNCTION and (b or '').lower() in FUNCTIONS:return s.SQLITE_OK
-        if action in ACCESS[mode]:return s.SQLITE_OK
+        if action in ACCESS[mode]:
+            if action in WRITE and target and (owner or a.lower()!=target.lower()):return s.SQLITE_DENY
+            return s.SQLITE_OK
         if mode in ('table','view','trigger') and action in WRITE and a=='sqlite_master':return s.SQLITE_OK
         return s.SQLITE_DENY
     return authorize
@@ -134,32 +137,69 @@ def run(task,code,variant=0,check=False):
         if variant==2 and task.get('order'):
             # An accidentally sorted scan is not a guarantee of ordering.
             db.execute('PRAGMA reverse_unordered_selects=ON')
-        db.set_authorizer(permit(mode))
+        steps=None
+        if check and mode=='trigger' and task['id']!='c08':
+            steps=trigger_cases(db,task['id'],variant)
+        db.set_authorizer(permit(mode,task.get('target')))
         items=list(parts(code)) if mode=='free' else [code]
         if not items or len(items)>10:raise LabError('Mỗi lượt tự do chạy từ 1 đến 10 câu lệnh.')
         out=None
         for stmt in items:
             out=result(db.execute(stmt))
         reason=''
+        if mode in ('view','trigger','table'):
+            target=task['target']
+            info=db.execute("SELECT tbl_name FROM sqlite_master WHERE type=? AND lower(name)=lower(?)",
+                            (mode,target)).fetchone()
+            if not info or (mode=='trigger' and info[0].lower()!=task['on'].lower()):
+                name=target+(' trên '+task['on'] if mode=='trigger' else '')
+                return out,f'Cần tạo {mode.upper()} {name}.'
         if task.get('probe'):
             # Only a fixed, internal schema query may access PRAGMA.
             db.set_authorizer(None if mode=='table' else permit('select'))
             out=result(db.execute(task['probe']))
         if mode=='select' and not out['columns']:raise LabError('Bài này cần một truy vấn trả về bảng.')
         if check:
-            if mode in ('table','trigger'):
-                db.set_authorizer(None if mode=='table' else permit('update'))
-                reason=table_check(db,variant) if mode=='table' else trigger_check(db)
-            elif mode=='view' and not db.execute("SELECT 1 FROM sqlite_master WHERE type='view' AND lower(name)='dadat'").fetchone():
-                reason='Cần tạo VIEW tên DaDat.'
-            elif mode=='view' and [str(x).lower() for x in out['columns']]!=['masv','mamh','diem']:
-                reason='VIEW DaDat phải có đúng ba cột MaSV, MaMH, Diem theo thứ tự này.'
+            if mode=='table':
+                if task['id']=='s16':
+                    reason=table_check(db,variant)
+                else:
+                    reason=scholarship(db)
+            elif mode=='trigger':
+                db.set_authorizer(permit('insert' if task['id'] in ('c30','o20','r16') else 'update',task['on']))
+                reason=check_steps(db,task['on'],steps) if steps else trigger_check(db)
+            elif mode=='view' and [x.lower() for x in out['columns']]!=[x.lower() for x in task['columns']]:
+                reason=f"VIEW {target} cần các cột theo thứ tự {', '.join(task['columns'])}."
         return out,reason
     finally:db.close()
 
+
 def catalog():
-    return dict(sets={k:sample(k) for k in SETS},tasks=[
-        {k:v for k,v in t.items() if k!='probe'} for t in TASKS.values()])
+    sets={}
+    for key,(_,_,_,fixtures) in SETS.items():
+        sets[key]=dict(sample(key),variants=len(fixtures),
+                       otherTables=[sample(key,v)['tables'] for v in range(1,len(fixtures))])
+    return dict(sets=sets, topics=TOPICS, exams=SQL_EXAMS, tasks=[{k:v for k,v in t.items() if k!='probe'} for t in TASKS.values()])
+
+
+def feedback(got,expected,ordered):
+    if len(got['columns'])!=len(expected['columns']):
+        return f"Cần {len(expected['columns'])} cột, nhận {len(got['columns'])}."
+    if ordered and same(got,expected):
+        index=next(i for i,p in enumerate(zip(got['rows'],expected['rows']),1) if p[0]!=p[1])
+        return f'Đúng các dòng, sai thứ tự từ dòng {index}. Kiểm tra cả khóa sắp xếp phụ.'
+    if len(got['rows'])!=len(expected['rows']):
+        return f"Cần {len(expected['rows'])} dòng, nhận {len(got['rows'])}."
+    return 'Giá trị, thứ tự cột hoặc số lần lặp chưa khớp.'
+
+
+def differences(got,expected):
+    """Retain repeated rows when showing a concise counterexample."""
+    def missing(a,b):
+        bag=collections.Counter(map(tuple,a['rows'])) - collections.Counter(map(tuple,b['rows']))
+        return dict(columns=a['columns'],rows=[list(r) for r in list(bag.elements())[:4]],count=bag.total())
+    return dict(missing=missing(expected,got),extra=missing(got,expected))
+
 
 def process(payload):
     code=payload.get('code')
@@ -168,30 +208,39 @@ def process(payload):
     taskid=payload.get('id')
     task=TASKS.get(taskid)
     if not task:
-        if taskid not in ('free-school','free-company'):raise LabError('Không tìm thấy bài SQL.')
+        if taskid not in {'free-'+k for k in SETS}:raise LabError('Không tìm thấy bài SQL.')
         task=dict(db=taskid.split('-')[1],mode='free')
     grade=bool(payload.get('check')) and task['mode']!='free'
     results=[]
     response={}
-    for v in range(len(SETS[task['db']][3]) if grade else 1):
+    variants=range(len(SETS[task['db']][3]))
+    chosen=payload.get('variant',0) if not grade else 0
+    if type(chosen) is not int or chosen not in variants:raise LabError('Bộ dữ liệu không hợp lệ.')
+    for v in variants if grade else (chosen,):
+        got=expected=None
         try:
             got,reason=run(task,code,v,grade)
-            if not v:response.update(result=got)
-            if not grade:break
+            if not v or not grade:response.update(result=got)
+            if not grade:
+                if reason:response['notice']=reason
+                break
             if task['mode'] not in ('table','trigger'):
                 expected,_=run(task,task['solution'],v)
                 if not v:response.update(expected=expected)
-                if not same(got,expected,task['order']):
-                    if len(got['columns'])!=len(expected['columns']):reason='Số cột chưa đúng yêu cầu.'
-                    elif task['order'] and same(got,expected):reason='Các dòng đúng nhưng chưa đúng thứ tự.'
-                    elif len(got['rows'])!=len(expected['rows']):reason=f"Cần {len(expected['rows'])} dòng, nhận {len(got['rows'])}."
-                    else:reason='Giá trị, thứ tự cột hoặc số lần lặp chưa khớp.'
+                if not reason and not same(got,expected,task['order']):
+                    reason=feedback(got,expected,task['order'])
         except (s.Error,UnicodeError,MemoryError,LabError) as e:
             msg=str(e)
             if isinstance(e,MemoryError) or 'interrupted' in msg:msg='Truy vấn vượt giới hạn thực thi. Hãy kiểm tra phép kết hoặc vòng lặp.'
             if 'authorized' in msg or 'prohibited' in msg:msg='Thao tác hoặc hàm chưa được hỗ trợ cho dạng bài này. Chế độ tự do cho phép thử các lệnh khác trên dữ liệu mẫu.'
-            if not v:raise LabError(msg[:350] or 'Không chạy được câu lệnh.') from None
+            if not v or not grade:raise LabError(msg[:350] or 'Không chạy được câu lệnh.') from None
             reason=msg[:220] or 'Lỗi khi chạy bộ kiểm thử.'
+        if reason and 'failure' not in response:
+            failure=dict(variant=v,message=reason)
+            if got and expected:
+                failure.update(differences(got,expected))
+                if v:failure.update(result=got,expected=expected)
+            response['failure']=failure
         results.append(dict(ok=not reason,message=reason))
     if grade:response.update(tests=results,passed=all(t['ok'] for t in results))
     return response

@@ -1,0 +1,175 @@
+##s17|2|group|Ba trạng thái điểm|4A:53 4A:74 4A:69
+Trả MaSV, số môn đạt (điểm ≥ 5), số môn trượt (dưới 5) và số môn đã đăng ký còn chờ điểm. Giữ mọi sinh viên, kể cả người có cả ba số bằng 0.
+Ghép trái từ SinhVien. Mỗi COUNT chỉ nhận giá trị khác NULL khi thỏa điều kiện tương ứng.
+Dòng do LEFT JOIN sinh ra cũng có Diem IS NULL. Phải phân biệt dòng ấy với một đăng ký thật bằng MaMH.
+SELECT s.MaSV,
+       COUNT(CASE WHEN d.Diem >= 5 THEN 1 END) AS Dat,
+       COUNT(CASE WHEN d.Diem < 5 THEN 1 END) AS Truot,
+       COUNT(CASE WHEN d.Diem IS NULL THEN d.MaMH END) AS Cho
+FROM SinhVien s LEFT JOIN DangKy d ON d.MaSV = s.MaSV
+GROUP BY s.MaSV;
+
+##s18|2|group|Chưa trượt môn nào đã chấm|4A:74 4A:80
+Trả MaSV và điểm thấp nhất của sinh viên có ít nhất một điểm đã nhập và chưa có điểm nào dưới 5. Vẫn chấp nhận người còn môn chờ điểm.
+MIN bỏ qua các giá trị NULL. Xét điều kiện của cả nhóm sau khi tính MIN.
+Lọc WHERE Diem >= 5 trước khi gom nhóm sẽ che mất môn trượt của người vừa đạt vừa trượt.
+SELECT MaSV, MIN(Diem) AS ThapNhat
+FROM DangKy
+GROUP BY MaSV
+HAVING MIN(Diem) >= 5;
+
+##s19|2|exists|Chỉ đăng ký môn bắt buộc|4A:62 4A:63
+Trả MaSV, Ten của người có ít nhất một đăng ký và mọi môn đã đăng ký đều bắt buộc. Điểm không ảnh hưởng.
+Tách điều kiện có đăng ký và điều kiện không có đăng ký tự chọn.
+Chỉ dùng NOT EXISTS sẽ nhận cả sinh viên chưa đăng ký gì. “Chỉ học môn bắt buộc” cũng không yêu cầu học đủ tất cả các môn đó.
+SELECT s.MaSV, s.Ten
+FROM SinhVien s
+WHERE EXISTS (SELECT 1 FROM DangKy d WHERE d.MaSV=s.MaSV)
+  AND NOT EXISTS (
+    SELECT 1 FROM DangKy d JOIN MonHoc m ON m.MaMH=d.MaMH
+    WHERE d.MaSV=s.MaSV AND m.BatBuoc=0
+  );
+
+##s20|3|rank|Môn đông nhất theo khoa|4A:76 4A:57
+Với mỗi khoa có đăng ký, tìm môn có nhiều sinh viên khoa ấy đăng ký nhất. Trả Khoa, MaMH, số người. Giữ mọi đồng hạng, kể cả lượt chưa có điểm.
+Tính số đăng ký theo cặp khoa và môn, rồi so với số lớn nhất bên trong cùng khoa.
+Số lớn nhất toàn trường có thể loại hết môn của một khoa nhỏ. COUNT(Diem) làm mất đăng ký chờ chấm.
+WITH Dem AS (
+  SELECT s.Khoa, d.MaMH, COUNT(*) AS SoNguoi
+  FROM SinhVien s JOIN DangKy d ON d.MaSV=s.MaSV
+  GROUP BY s.Khoa, d.MaMH
+)
+SELECT a.Khoa, a.MaMH, a.SoNguoi
+FROM Dem a
+WHERE a.SoNguoi=(SELECT MAX(b.SoNguoi) FROM Dem b WHERE b.Khoa=a.Khoa);
+
+##s21|3|set|Hai sinh viên cùng tập môn|4A:49 3B:53
+Trả các cặp MaSV nhỏ, MaSV lớn có tập MaMH đã đăng ký giống hệt nhau. Mỗi cặp một lần, bỏ điểm khi so sánh. Hai tập rỗng cũng bằng nhau.
+So sánh hai hiệu tập hợp. Cả A trừ B và B trừ A phải rỗng.
+Có cùng số môn chưa đảm bảo cùng tập môn. Xuất phát từ DangKy còn bỏ mất cặp chưa học môn nào.
+SELECT a.MaSV, b.MaSV
+FROM SinhVien a JOIN SinhVien b ON a.MaSV < b.MaSV
+WHERE NOT EXISTS (
+  SELECT MaMH FROM DangKy WHERE MaSV=a.MaSV
+  EXCEPT SELECT MaMH FROM DangKy WHERE MaSV=b.MaSV
+) AND NOT EXISTS (
+  SELECT MaMH FROM DangKy WHERE MaSV=b.MaSV
+  EXCEPT SELECT MaMH FROM DangKy WHERE MaSV=a.MaSV
+);
+
+##s22|3|set|Tập con thực sự|4A:49 4A:63
+Trả cặp MaSV A, MaSV B nếu mọi môn A đăng ký thì B cũng đăng ký và B có ít nhất một môn A chưa đăng ký. Chấp nhận A rỗng. Giữ đúng chiều A, B bất kể mã lớn nhỏ.
+A trừ B phải rỗng, còn B trừ A phải khác rỗng.
+Điều kiện A khác B theo mã không loại được hai người khác nhau có cùng tập môn.
+SELECT a.MaSV, b.MaSV
+FROM SinhVien a CROSS JOIN SinhVien b
+WHERE NOT EXISTS (
+  SELECT MaMH FROM DangKy WHERE MaSV=a.MaSV
+  EXCEPT SELECT MaMH FROM DangKy WHERE MaSV=b.MaSV
+) AND EXISTS (
+  SELECT MaMH FROM DangKy WHERE MaSV=b.MaSV
+  EXCEPT SELECT MaMH FROM DangKy WHERE MaSV=a.MaSV
+);
+
+##s23|3|division|Còn đúng một môn bắt buộc|3B:53 4A:63 4A:80
+Trả MaSV và MaMH của môn còn thiếu cho từng sinh viên chỉ còn đúng một môn bắt buộc chưa đạt. Chưa đăng ký, chưa chấm và điểm dưới 5 đều tính là thiếu.
+Tạo các cặp sinh viên và môn bắt buộc. Loại những cặp đã đạt, rồi tìm người còn một cặp.
+Bắt đầu từ các lượt có Diem < 5 sẽ bỏ qua cả điểm NULL lẫn môn chưa hề đăng ký.
+SELECT s.MaSV, MIN(m.MaMH) AS MonThieu
+FROM SinhVien s CROSS JOIN MonHoc m
+WHERE m.BatBuoc=1 AND NOT EXISTS (
+  SELECT 1 FROM DangKy d
+  WHERE d.MaSV=s.MaSV AND d.MaMH=m.MaMH AND d.Diem>=5
+)
+GROUP BY s.MaSV
+HAVING COUNT(*)=1;
+
+##s24|3|exists|So với các bạn cùng môn|4A:57 4A:74
+Trả MaSV, MaMH, Diem, trung bình của những người khác cùng môn (làm tròn 2 chữ số) cho các lượt có điểm cao hơn trung bình đó trước khi làm tròn. Môn chỉ có một người có điểm thì bỏ.
+Tự nối DangKy theo MaMH với hai MaSV khác nhau. So sánh sau GROUP BY.
+Tính cả điểm của chính mình có thể cho cùng danh sách người vượt trung bình nhưng sai giá trị cột thứ tư.
+SELECT a.MaSV, a.MaMH, a.Diem, ROUND(AVG(b.Diem),2) AS TBCacBan
+FROM DangKy a JOIN DangKy b ON b.MaMH=a.MaMH AND b.MaSV<>a.MaSV
+GROUP BY a.MaSV, a.MaMH, a.Diem
+HAVING a.Diem > AVG(b.Diem);
+
+##s25|3|rank|Mức điểm cao thứ hai|4A:46 4A:57
+Trả MaMH, MaSV, Diem của mọi người đạt mức điểm phân biệt cao thứ hai trong từng môn. Bỏ điểm NULL và môn chỉ có một mức điểm.
+Một mức đứng thứ hai khi có đúng một giá trị điểm phân biệt cao hơn nó trong môn.
+Nếu hai người cùng 10 thì 9 vẫn là mức thứ hai. Đếm người cao hơn sẽ cho 2.
+SELECT a.MaMH, a.MaSV, a.Diem
+FROM DangKy a
+WHERE (SELECT COUNT(DISTINCT b.Diem)
+       FROM DangKy b
+       WHERE b.MaMH=a.MaMH AND b.Diem>a.Diem)=1;
+
+##s26|1|join|Trùng tên khác khoa|4A:41
+Trả từng cặp sinh viên trùng Ten nhưng khác Khoa. Xuất mã nhỏ hơn, mã lớn hơn, Ten. Mỗi cặp đúng một lần.
+Tự nối SinhVien với hai bí danh và ràng buộc thứ tự hai mã trong ON.
+Dùng hai mã khác nhau sẽ tạo cả (A,B) lẫn (B,A). DISTINCT vẫn giữ hai dòng vì thứ tự cột khác nhau.
+SELECT a.MaSV, b.MaSV, a.Ten
+FROM SinhVien a JOIN SinhVien b ON a.MaSV<b.MaSV
+WHERE a.Ten=b.Ten AND a.Khoa<>b.Khoa;
+
+##s27|3|set|Đạt DB và CT, tránh tự chọn|4A:49 4A:63
+Trả một cột MaSV của người đã đạt cả DB và CT (mỗi môn từ 5) và chưa từng đăng ký môn tự chọn nào. Môn tự chọn có BatBuoc = 0, kể cả khi chưa chấm.
+Giao hai tập người đạt rồi trừ tập người đã đăng ký một môn tự chọn.
+DB và CT là mã môn. Tính bắt buộc của từng môn có thể thay đổi giữa các bộ dữ liệu.
+SELECT MaSV FROM DangKy WHERE MaMH='DB' AND Diem>=5
+INTERSECT
+SELECT MaSV FROM DangKy WHERE MaMH='CT' AND Diem>=5
+EXCEPT
+SELECT d.MaSV FROM DangKy d JOIN MonHoc m ON m.MaMH=d.MaMH
+WHERE m.BatBuoc=0;
+
+##s28|2|dml|Rút lượt chờ có điều kiện|4A:91 4A:57|delete:DangKy
+Dùng một DELETE xóa các lượt chờ điểm của người đang có ít nhất một điểm dưới 5 ở môn khác. Giữ nguyên mọi điểm đã nhập.
+Điều kiện ngoài xác định dòng bị xóa. Truy vấn trong kiểm tra cùng người có môn trượt.
+Thiếu tương quan MaSV sẽ xóa mọi lượt chờ ngay khi có một sinh viên bất kỳ trượt.
+DELETE FROM DangKy
+WHERE Diem IS NULL AND EXISTS (
+  SELECT 1 FROM DangKy x WHERE x.MaSV=DangKy.MaSV AND x.Diem<5
+);
+
+##s29|2|dml|Đăng ký đủ diện bắt buộc|4A:86 4A:63|insert:DangKy
+Dùng một INSERT thêm mọi cặp sinh viên và môn bắt buộc còn thiếu đăng ký. Để điểm mới là NULL. Không thay đổi lượt đã đăng ký, kể cả lượt trượt.
+Từ tích Descartes giữa sinh viên và môn bắt buộc, loại cặp đã tồn tại bằng cả hai cột khóa.
+Đã trượt vẫn có một dòng mang khóa đó. INSERT OR REPLACE có thể ghi đè điểm thật.
+INSERT INTO DangKy(MaSV,MaMH)
+SELECT s.MaSV, m.MaMH
+FROM SinhVien s CROSS JOIN MonHoc m
+WHERE m.BatBuoc=1 AND NOT EXISTS (
+  SELECT 1 FROM DangKy d WHERE d.MaSV=s.MaSV AND d.MaMH=m.MaMH
+);
+
+##s30|2|ddl|View tiến độ học tập|4A:105 4A:69|view:TienDo:MaSV,DaCham,Dat
+Tạo VIEW TienDo(MaSV, DaCham, Dat) cho mọi sinh viên. DaCham là số môn có điểm và Dat là số môn có điểm từ 5. Hai số đếm có thể bằng 0.
+Khai báo tên cột sau tên view. Đếm điểm và đếm có điều kiện từ phép nối trái.
+Đổi điều kiện điểm thành WHERE Diem>=5 sẽ làm hai số đếm trùng nhau và mất người chưa đạt.
+CREATE VIEW TienDo(MaSV, DaCham, Dat) AS
+SELECT s.MaSV, COUNT(d.Diem), COUNT(CASE WHEN d.Diem>=5 THEN 1 END)
+FROM SinhVien s LEFT JOIN DangKy d ON d.MaSV=s.MaSV
+GROUP BY s.MaSV;
+
+##s31|3|trigger|Bảo vệ điểm đã công bố|4A:102 4B:29|trigger:GiuDiem:DangKy
+Tạo trigger SQLite GiuDiem trên DangKy. Khi UPDATE, nếu điểm cũ khác NULL thì cấm hạ điểm hoặc xóa điểm thành NULL. Cho phép nhập lần đầu, giữ nguyên và tăng điểm. Dùng RAISE(ABORT, …) hủy toàn bộ lệnh vi phạm.
+OLD và NEW là hai phiên bản của từng dòng. Xét riêng trường hợp NEW.Diem IS NULL.
+Với NULL, phép so sánh NEW.Diem < OLD.Diem cho UNKNOWN. RAISE(FAIL, …) có thể giữ các dòng đã sửa trước đó.
+CREATE TRIGGER GiuDiem BEFORE UPDATE OF Diem ON DangKy
+WHEN OLD.Diem IS NOT NULL AND (NEW.Diem IS NULL OR NEW.Diem < OLD.Diem)
+BEGIN
+  SELECT RAISE(ABORT, 'Khong duoc ha hoac xoa diem');
+END;
+
+##s32|3|ddl|Bảng học bổng có điều kiện|4A:17 4A:18 4A:24|table:HocBong
+Tạo bảng HocBong(MaSV INTEGER, Ky INTEGER, Loai TEXT, SoTien INTEGER) theo thứ tự này. Cả bốn cột NOT NULL. Khóa chính ghép (MaSV, Ky), MaSV tham chiếu SinhVien. Ky chỉ nhận 1, 2, 3. Loai chỉ nhận A hoặc B. A nhận đúng 3000, B nhận đúng 1500.
+Ghép từng cặp loại và mức tiền trong một CHECK cấp bảng. Dùng IN cho ba giá trị rời rạc của Ky.
+Hai CHECK độc lập cho danh sách loại và danh sách mức tiền vẫn cho phép ghép A với 1500. SQLite có thể giữ 1.5 trong cột INTEGER.
+CREATE TABLE HocBong (
+  MaSV INTEGER NOT NULL REFERENCES SinhVien(MaSV),
+  Ky INTEGER NOT NULL CHECK(Ky IN (1,2,3)),
+  Loai TEXT NOT NULL,
+  SoTien INTEGER NOT NULL,
+  PRIMARY KEY(MaSV,Ky),
+  CHECK((Loai='A' AND SoTien=3000) OR (Loai='B' AND SoTien=1500))
+);

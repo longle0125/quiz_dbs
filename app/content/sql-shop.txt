@@ -1,0 +1,211 @@
+##o01|1|basic|Đơn giao trong tháng Một|4A:35 4A:82 a94:25|order
+Trả MaDon, MaKH, Ngay của đơn trạng thái GIAO trong tháng 01 năm 2026, gồm cả khách vãng lai (MaKH là NULL). Xếp Ngay tăng rồi MaDon tăng. Ngay lưu theo YYYY-MM-DD.
+Dùng khoảng từ đầu tháng đến trước đầu tháng tiếp theo.
+BETWEEN tính cả hai đầu. Lấy cận cuối 2026-02-01 với BETWEEN sẽ lẫn đơn tháng Hai.
+SELECT MaDon, MaKH, Ngay
+FROM DonHang
+WHERE TrangThai='GIAO' AND Ngay>='2026-01-01' AND Ngay<'2026-02-01'
+ORDER BY Ngay, MaDon;
+
+##o02|1|basic|Đơn giảm giá|4A:66 a94:30
+Trả MaDon, MaSP và số tiền tiết kiệm của từng dòng hàng đã GIAO có DonGia nhỏ hơn Gia niêm yết. Tiết kiệm bằng chênh lệch đơn giá nhân SoLuong.
+Lấy giá thực bán từ ChiTiet và giá niêm yết từ SanPham. Nối DonHang để xác định trạng thái.
+Gia hiện tại khác DonGia tại thời điểm bán. Hiệu hai mức giá mới chỉ là phần tiết kiệm của một đơn vị.
+SELECT c.MaDon, c.MaSP, (s.Gia-c.DonGia)*c.SoLuong AS TietKiem
+FROM ChiTiet c JOIN SanPham s ON s.MaSP=c.MaSP
+JOIN DonHang d ON d.MaDon=c.MaDon
+WHERE d.TrangThai='GIAO' AND c.DonGia<s.Gia;
+
+##o03|2|exists|Khách chưa từng nhận hàng|4A:53 4A:63 a94:25
+Trả MaKH, Ten của khách hàng chưa có đơn GIAO. Giữ cả người chưa có đơn nào và người chỉ có đơn MO hoặc HUY.
+Tìm khách không có đơn GIAO khớp MaKH.
+Đơn vãng lai có MaKH là NULL. NOT IN trên danh sách mã có chứa NULL sẽ làm mất các khách cần tìm.
+SELECT k.MaKH, k.Ten
+FROM KhachHang k
+WHERE NOT EXISTS (
+  SELECT 1 FROM DonHang d WHERE d.MaKH=k.MaKH AND d.TrangThai='GIAO'
+);
+
+##o04|2|join|Tổng bán từng sản phẩm|4A:69 4A:74 a94:30
+Trả MaSP, tổng số lượng và doanh thu theo giá thực bán của từng sản phẩm trên đơn GIAO. Kể cả khách vãng lai. Giữ sản phẩm chưa bán với hai số 0.
+Lọc các dòng đã giao trong một bảng dẫn xuất rồi nối trái với SanPham.
+Đặt điều kiện trạng thái trong WHERE sau LEFT JOIN sẽ loại sản phẩm chưa bán. Đếm số dòng cũng khác tổng SoLuong.
+WITH Ban AS (
+  SELECT c.* FROM ChiTiet c JOIN DonHang d ON d.MaDon=c.MaDon WHERE d.TrangThai='GIAO'
+)
+SELECT s.MaSP, COALESCE(SUM(b.SoLuong),0), COALESCE(SUM(b.SoLuong*b.DonGia),0)
+FROM SanPham s LEFT JOIN Ban b ON b.MaSP=s.MaSP
+GROUP BY s.MaSP;
+
+##o05|2|group|Đơn hàng nhiều mặt hàng|4A:76 4A:80
+Với đơn GIAO có ít nhất hai mã sản phẩm khác nhau, trả MaDon, số mã sản phẩm và tổng giá trị đơn theo DonGia. Một sản phẩm mua nhiều chiếc vẫn chỉ tính một mã.
+Khóa chính ChiTiet đã bảo đảm một dòng cho mỗi mã trong một đơn.
+SUM(SoLuong) đo số đơn vị, nên một dòng mua hai chiếc chưa chắc đáp ứng điều kiện.
+SELECT d.MaDon, COUNT(*) AS SoMa, SUM(c.SoLuong*c.DonGia) AS GiaTri
+FROM DonHang d JOIN ChiTiet c ON c.MaDon=d.MaDon
+WHERE d.TrangThai='GIAO'
+GROUP BY d.MaDon HAVING COUNT(*)>=2;
+
+##o06|3|group|Đối soát đơn nhiều lần trả|4A:69 4A:74 a94:30
+Với mọi đơn không HUY, trả MaDon, tổng giá trị hàng theo DonGia, tổng tiền đã trả và số còn nợ bằng giá trị hàng trừ đã trả. Tổng trống bằng 0. Giữ số nợ âm khi trả dư.
+Gom ChiTiet và ThanhToan độc lập về một dòng trên mỗi đơn rồi nối vào DonHang.
+Hai dòng hàng kết với ba lần trả thành sáu dòng. SUM(DISTINCT SoTien) vẫn sai khi hai lần trả có cùng số tiền.
+WITH Hang AS (
+  SELECT MaDon, SUM(SoLuong*DonGia) AS Tien FROM ChiTiet GROUP BY MaDon
+), Tra AS (
+  SELECT MaDon, SUM(SoTien) AS Tien FROM ThanhToan GROUP BY MaDon
+)
+SELECT d.MaDon, COALESCE(h.Tien,0), COALESCE(t.Tien,0),
+       COALESCE(h.Tien,0)-COALESCE(t.Tien,0) AS No
+FROM DonHang d LEFT JOIN Hang h ON h.MaDon=d.MaDon
+LEFT JOIN Tra t ON t.MaDon=d.MaDon
+WHERE d.TrangThai<>'HUY';
+
+##o07|3|group|Khách còn đơn thiếu tiền|4A:57 4A:80
+Trả MaKH, số đơn GIAO còn thiếu tiền và tổng thiếu của các đơn đó. Chỉ lấy khách có ít nhất một đơn thiếu, loại khách vãng lai. Tiền thừa đơn khác không bù vào nợ. Giá trị đơn bằng tổng SoLuong × DonGia.
+Tính chênh lệch từng đơn, lọc số dương rồi mới gom theo khách.
+Cộng khoản nợ từng đơn với khoản trả dư trước khi lọc có thể biến một khách còn nợ thành khách đã trả hết.
+WITH No AS (
+  SELECT d.MaKH, d.MaDon,
+         COALESCE((SELECT SUM(SoLuong*DonGia) FROM ChiTiet WHERE MaDon=d.MaDon),0)
+         -COALESCE((SELECT SUM(SoTien) FROM ThanhToan WHERE MaDon=d.MaDon),0) AS Thieu
+  FROM DonHang d WHERE d.TrangThai='GIAO' AND d.MaKH IS NOT NULL
+)
+SELECT MaKH, COUNT(*), SUM(Thieu) FROM No WHERE Thieu>0 GROUP BY MaKH;
+
+##o08|2|rank|Đơn giao gần nhất|4A:57 4A:82
+Với mỗi khách có đơn GIAO, lấy đúng một đơn gần nhất. Nếu trùng ngày, lấy MaDon lớn nhất trong ngày đó. Trả MaKH, MaDon, Ngay. Loại khách vãng lai.
+Một đơn được chọn khi không có đơn giao nào cùng khách đứng sau theo cặp Ngay, MaDon.
+MAX(MaDon) và MAX(Ngay) độc lập có thể thuộc hai đơn khác nhau. Đơn HUY mới hơn cũng không được che đơn GIAO.
+SELECT d.MaKH, d.MaDon, d.Ngay
+FROM DonHang d
+WHERE d.MaKH IS NOT NULL AND d.TrangThai='GIAO' AND NOT EXISTS (
+  SELECT 1 FROM DonHang x
+  WHERE x.MaKH=d.MaKH AND x.TrangThai='GIAO'
+    AND (x.Ngay>d.Ngay OR (x.Ngay=d.Ngay AND x.MaDon>d.MaDon))
+);
+
+##o09|3|rank|Dẫn đầu doanh thu từng thành phố|4A:76 4A:57 a90:29
+Với mỗi thành phố có khách nhận hàng, trả ThanhPho, MaKH, tổng giá trị đơn GIAO của từng khách đứng đầu thành phố. Giữ mọi đồng hạng. Một đơn GIAO không có chi tiết trị giá 0 vẫn được tính. Dùng giá thực bán.
+Gom doanh thu theo thành phố và mã khách. Tìm cực đại riêng trong thành phố đó.
+Hai người trùng tên vẫn có doanh số riêng. JOIN với ThanhToan sẽ biến câu hỏi thành số tiền thu được hoặc làm nhân dòng.
+WITH Thu AS (
+  SELECT k.ThanhPho, k.MaKH, COALESCE(SUM(c.SoLuong*c.DonGia),0) AS Tien
+  FROM KhachHang k JOIN DonHang d ON d.MaKH=k.MaKH
+  LEFT JOIN ChiTiet c ON c.MaDon=d.MaDon
+  WHERE d.TrangThai='GIAO' GROUP BY k.ThanhPho, k.MaKH
+)
+SELECT t.ThanhPho, t.MaKH, t.Tien FROM Thu t
+WHERE t.Tien=(SELECT MAX(x.Tien) FROM Thu x WHERE x.ThanhPho=t.ThanhPho);
+
+##o10|3|division|Mua đủ cả nhóm Bút|3B:53 4A:64
+Trả MaKH của khách đã nhận đủ mọi MaSP thuộc nhóm Bút qua một hoặc nhiều đơn GIAO. Nếu danh mục không có sản phẩm nhóm Bút thì trả rỗng. Không tính khách vãng lai.
+Cần có sản phẩm Bút và không được tồn tại sản phẩm Bút bị khách bỏ sót.
+Nhiều đơn lặp một sản phẩm không thay thế cho sản phẩm khác. Phủ định kép đơn thuần sẽ trả mọi khách khi tập yêu cầu rỗng.
+SELECT k.MaKH FROM KhachHang k
+WHERE EXISTS (SELECT 1 FROM SanPham WHERE Nhom='Bút')
+AND NOT EXISTS (
+  SELECT 1 FROM SanPham s WHERE s.Nhom='Bút' AND NOT EXISTS (
+    SELECT 1 FROM DonHang d JOIN ChiTiet c ON c.MaDon=d.MaDon
+    WHERE d.MaKH=k.MaKH AND d.TrangThai='GIAO' AND c.MaSP=s.MaSP
+  )
+);
+
+##o11|3|set|Mua trong tháng Một nhưng không tháng Hai|4A:49 a94:25
+Trả MaKH của khách có đơn GIAO tháng 01/2026 nhưng không có đơn GIAO tháng 02/2026. Chỉ lấy khách có mã và trả mỗi mã một lần.
+Tạo hai tập khách trong hai khoảng ngày rồi dùng EXCEPT.
+Lọc các đơn không rơi vào tháng Hai trên từng dòng không chứng minh được khách đó không mua vào tháng Hai.
+SELECT MaKH FROM DonHang
+WHERE MaKH IS NOT NULL AND TrangThai='GIAO' AND Ngay>='2026-01-01' AND Ngay<'2026-02-01'
+EXCEPT
+SELECT MaKH FROM DonHang
+WHERE TrangThai='GIAO' AND Ngay>='2026-02-01' AND Ngay<'2026-03-01';
+
+##o12|2|join|Mua lại ngay ngày kế tiếp|4A:41 4A:46
+Trả MaKH, ngày trước, ngày sau cho từng cặp ngày lịch liên tiếp mà cùng khách có đơn GIAO trong cả hai ngày. Mỗi cặp một lần dù một ngày có nhiều đơn. Bỏ khách vãng lai.
+SQLite hỗ trợ date(Ngay,'+1 day'). Ghép hai đơn cùng khách theo đúng ngày kế tiếp.
+Trừ trực tiếp hai chuỗi ngày có thể ép kiểu thành hai số năm. Cộng 1 vào số ngày trong tháng cũng hỏng ở cuối tháng.
+SELECT DISTINCT a.MaKH, a.Ngay, b.Ngay
+FROM DonHang a JOIN DonHang b ON b.MaKH=a.MaKH AND b.Ngay=date(a.Ngay,'+1 day')
+WHERE a.TrangThai='GIAO' AND b.TrangThai='GIAO';
+
+##o13|2|group|Sản phẩm có nhiều khách mua|4A:46 4A:80
+Với mỗi sản phẩm có ít nhất hai khách có mã khác nhau từng nhận hàng, trả MaSP và số khách đó. Chỉ tính đơn GIAO, mỗi khách tính một lần mỗi sản phẩm.
+Đếm DISTINCT MaKH trong từng nhóm sản phẩm.
+COUNT(DISTINCT MaKH) bỏ qua NULL. COUNT(*) lại tính cả khách vãng lai lẫn đơn mua lặp.
+SELECT c.MaSP, COUNT(DISTINCT d.MaKH) AS SoKhach
+FROM DonHang d JOIN ChiTiet c ON c.MaDon=d.MaDon
+WHERE d.TrangThai='GIAO'
+GROUP BY c.MaSP HAVING COUNT(DISTINCT d.MaKH)>=2;
+
+##o14|3|group|Cặp hàng thường đi cùng|4A:41 4A:80
+Trả cặp MaSP nhỏ hơn, MaSP lớn hơn và số đơn GIAO chứa đồng thời cả hai sản phẩm. Chỉ lấy cặp có mặt trong ít nhất hai đơn. Tính cả đơn vãng lai.
+Tự nối ChiTiet trên MaDon, ép thứ tự hai mã sản phẩm rồi đếm theo cặp.
+Cùng khách qua hai đơn khác nhau không phải cùng một giỏ hàng. Không nhân theo số lượng đã mua.
+SELECT a.MaSP, b.MaSP, COUNT(*) AS SoDon
+FROM ChiTiet a JOIN ChiTiet b ON a.MaDon=b.MaDon AND a.MaSP<b.MaSP
+JOIN DonHang d ON d.MaDon=a.MaDon
+WHERE d.TrangThai='GIAO'
+GROUP BY a.MaSP, b.MaSP HAVING COUNT(*)>=2;
+
+##o15|3|advanced|Doanh thu lũy kế theo ngày|4A:76 4A:82|order
+Mở rộng với hàm cửa sổ. Mỗi ngày có đơn GIAO trả Ngay, tổng giá trị hàng giao ngày ấy và tổng lũy kế từ đầu dữ liệu đến hết ngày ấy. Tính cả đơn vãng lai. Ngày chỉ có đơn giao trống tính 0. Xếp Ngay tăng.
+Gom theo ngày trước. Dùng SUM(...) OVER (ORDER BY ... ROWS UNBOUNDED PRECEDING) trên bảng ngày.
+Cửa sổ áp lên từng dòng chi tiết sẽ trả nhiều dòng trong một ngày. ORDER BY trong OVER cũng không cam kết thứ tự kết quả cuối.
+WITH NgayBan AS (
+  SELECT d.Ngay, COALESCE(SUM(c.SoLuong*c.DonGia),0) AS Thu
+  FROM DonHang d LEFT JOIN ChiTiet c ON c.MaDon=d.MaDon
+  WHERE d.TrangThai='GIAO' GROUP BY d.Ngay
+)
+SELECT Ngay, Thu, SUM(Thu) OVER (ORDER BY Ngay ROWS UNBOUNDED PRECEDING) AS LuyKe
+FROM NgayBan ORDER BY Ngay;
+
+##o16|3|advanced|Khoảng cách giữa hai lần nhận hàng|4A:82 4A:46|order
+Mở rộng với LAG. Với mỗi khách có mã, xét những ngày có đơn GIAO, gộp trùng ngày. Bỏ ngày đầu của từng khách. Trả MaKH, Ngay, ngày nhận hàng ngay trước đó, số ngày cách nhau. Xếp MaKH rồi Ngay tăng.
+Lấy các cặp khách và ngày phân biệt trước khi dùng LAG theo từng khách. Hiệu hai julianday là số ngày.
+Thiếu PARTITION BY sẽ kéo ngày của khách trước sang khách sau. DISTINCT sau LAG quá muộn để gộp ngày trùng.
+WITH D AS (
+  SELECT DISTINCT MaKH, Ngay FROM DonHang WHERE TrangThai='GIAO' AND MaKH IS NOT NULL
+), N AS (
+  SELECT MaKH, Ngay, LAG(Ngay) OVER (PARTITION BY MaKH ORDER BY Ngay) AS Truoc FROM D
+)
+SELECT MaKH, Ngay, Truoc, CAST(julianday(Ngay)-julianday(Truoc) AS INTEGER)
+FROM N WHERE Truoc IS NOT NULL ORDER BY MaKH, Ngay;
+
+##o17|2|dml|Hủy đơn mở chưa thu tiền|4A:93 4A:63|update:DonHang
+Dùng một UPDATE chuyển các đơn MO chưa có lần thanh toán nào sang HUY. Áp dụng cả đơn không có dòng hàng. Giữ các đơn GIAO dù chưa trả tiền.
+Kiểm tra NOT EXISTS trên ThanhToan bằng đúng MaDon.
+Chưa trả đồng nào khác với trả chưa đủ. Có một lần thanh toán là phải giữ đơn.
+UPDATE DonHang SET TrangThai='HUY'
+WHERE TrangThai='MO' AND NOT EXISTS (
+  SELECT 1 FROM ThanhToan t WHERE t.MaDon=DonHang.MaDon
+);
+
+##o18|2|dml|Xóa chi tiết đơn đã hủy|4A:91 a94:30|delete:ChiTiet
+Dùng một DELETE loại các dòng ChiTiet thuộc đơn HUY. Giữ DonHang và mọi dòng ChiTiet còn lại.
+Tìm MaDon của các đơn HUY rồi kiểm tra thành viên trong tập đó.
+Xóa theo MaSP có thể làm mất cùng món hàng trong những đơn đã giao.
+DELETE FROM ChiTiet
+WHERE MaDon IN (SELECT MaDon FROM DonHang WHERE TrangThai='HUY');
+
+##o19|2|ddl|View tổng kết giao hàng|4A:105 a94:30|view:GiaTriDon:MaDon,SoMatHang,ThanhTien
+Tạo VIEW GiaTriDon(MaDon, SoMatHang, ThanhTien) cho từng đơn GIAO. SoMatHang là số mã sản phẩm, ThanhTien là tổng SoLuong × DonGia. Giữ đơn giao trống với hai số bằng 0.
+Nối từ đơn giao đến chi tiết và đếm một cột khóa ở phía chi tiết.
+COUNT(*) cho đơn trống bằng 1. JOIN thêm ThanhToan sẽ làm tăng số mặt hàng khi đơn trả nhiều đợt.
+CREATE VIEW GiaTriDon(MaDon, SoMatHang, ThanhTien) AS
+SELECT d.MaDon, COUNT(c.MaSP), COALESCE(SUM(c.SoLuong*c.DonGia),0)
+FROM DonHang d LEFT JOIN ChiTiet c ON c.MaDon=d.MaDon
+WHERE d.TrangThai='GIAO'
+GROUP BY d.MaDon;
+
+##o20|3|trigger|Chặn thu quá số tiền đơn|4A:102 4B:29|trigger:ThuTien:ThanhToan
+Tạo trigger SQLite ThuTien cho INSERT trên ThanhToan. Cấm thêm tiền vào đơn HUY hoặc khi tổng tiền sau khi thêm vượt tổng SoLuong × DonGia của đơn. Đơn trống có giá trị 0. Chấp nhận trả vừa đủ với cả MO và GIAO. Hủy toàn lệnh vi phạm bằng RAISE(ABORT, …).
+Kiểm tra ba đại lượng theo NEW.MaDon gồm trạng thái, tổng tiền cũ và tổng trị giá. Tính hai tổng độc lập.
+Một JOIN trực tiếp có thể nhân cả tiền trả và giá trị hàng. Đơn trống còn làm SUM trả NULL.
+CREATE TRIGGER ThuTien BEFORE INSERT ON ThanhToan
+WHEN (SELECT TrangThai FROM DonHang WHERE MaDon=NEW.MaDon)='HUY'
+  OR NEW.SoTien + COALESCE((SELECT SUM(SoTien) FROM ThanhToan WHERE MaDon=NEW.MaDon),0)
+     > COALESCE((SELECT SUM(SoLuong*DonGia) FROM ChiTiet WHERE MaDon=NEW.MaDon),0)
+BEGIN
+  SELECT RAISE(ABORT, 'Khoan thu khong hop le');
+END;

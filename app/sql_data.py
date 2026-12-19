@@ -1,5 +1,6 @@
 """Practice databases. Every run is rebuilt in a new in-memory SQLite connection."""
 import sqlite3
+from sql_fixtures import SCHOOL_EXTRA, COMPANY_EXTRA, SHOP, RETAKE
 
 SCHOOL = """
 CREATE TABLE SinhVien (
@@ -68,8 +69,9 @@ COMPANY_DATA=[
   [(3,'An',1000,1,None),(4,'An',900,2,3),(7,'Hồng',2000,2,3),(9,'Toàn',900,1,3)],
   [(1,'Dự án 1',1),(2,'Dự án 2',1),(3,'Dự án 3',1)],[])
 ]
-SETS={'school':('Đăng ký môn học',SCHOOL,('SinhVien','MonHoc','DangKy'),SCHOOL_DATA),
-      'company':('Quản lý công ty',COMPANY,('Phong','NhanVien','DuAn','PhanCong'),COMPANY_DATA)}
+SETS={'school':('Đăng ký môn học',SCHOOL,('SinhVien','MonHoc','DangKy'),SCHOOL_DATA + SCHOOL_EXTRA),
+      'company':('Quản lý công ty',COMPANY,('Phong','NhanVien','DuAn','PhanCong'),COMPANY_DATA + COMPANY_EXTRA),
+      'shop':SHOP, 'retake':RETAKE}
 
 def seed(key,variant=0):
     title,ddl,tables,fixtures=SETS[key]
@@ -80,9 +82,9 @@ def seed(key,variant=0):
             db.executemany('INSERT INTO '+table+' VALUES ('+','.join('?' for _ in rows[0])+')',rows)
     return db
 
-def sample(key):
+def sample(key,variant=0):
     name,ddl,tables,_=SETS[key]
-    db=seed(key)
+    db=seed(key,variant)
     try:
         data=[]
         for t in tables:

@@ -192,6 +192,7 @@ screens.settings=()=>{
       if(!Object.keys({...next.read,...next.track,...next.notes,...next.saved,...next.drafts,...next.passed,...next.pages}).every(k=>/^[\w-]+$/.test(k)))throw Error();
       if(![next.lastLesson,next.lastSql,...Object.values(next.notes),...Object.values(next.drafts)].every(x=>typeof x==='string'))throw Error();
       const record=v=>v&&typeof v==='object'&&!Array.isArray(v);
+      if(has('sqlLab')&&!(await import('./sql-exam.js')).validSQLPrefs(next.prefs))throw Error();
       const tracker=next.prefs.learnpack;
       if(tracker&&(!record(tracker.read)||!record(tracker.quiz)))throw Error();
       if(next.prefs.fd&&!Array.isArray(next.prefs.fd))throw Error();

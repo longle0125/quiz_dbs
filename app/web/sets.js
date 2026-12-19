@@ -1,4 +1,4 @@
-import {$,$$,C,Q,subject,course,has,qs,ls,state,chapter,act,screens,save,esc,icon,empty,head,action,main,refBtn,refs,smallBtn,
+import {$,$$,C,Q,subject,course,lab,has,qs,ls,state,chapter,act,screens,save,esc,icon,empty,head,action,main,refBtn,refs,smallBtn,
   norm,params,route,go,redraw,refreshNav,wrong,bookMark,resultTitle,category,labels,isCode,pad,shuffle,confirmBox,toast,
   pct,progress,datestr} from './core.js';
 import {exams,newSession,countAnswers,timeLeft,summary,timeFmt} from './assessment.js';
@@ -39,7 +39,7 @@ screens.practice=()=>{
  let type=typeList.some(([t])=>t===p.get('type'))?p.get('type'):'all';
  const saved=state.sessions.last;
  main(head('Luyện tập',`${Q.length} câu theo ${C.length} chương. Chọn một bộ câu hoặc mở từng câu để luyện riêng.`,
- has('sqlLab')?'<a href="#sql" class="btn">'+icon('square-terminal',17)+' Viết SQL</a>':has('pythonLab')?'<a href="#coding" class="btn">'+icon('square-terminal',17)+' Luyện Python</a>':'')+resume(state.sessions.practice)+`
+ has('sqlLab')?'<a href="#sql" class="btn">'+icon('square-terminal',17)+' Viết SQL · '+lab.tasks.length+' bài</a>':has('pythonLab')?'<a href="#coding" class="btn">'+icon('square-terminal',17)+' Luyện Python</a>':'')+resume(state.sessions.practice)+`
  <div class="practice-config panel padded flow">
    <div class="block-head"><h2>Tạo bộ câu hỏi</h2><a class="inline" href="#practice">${icon('rotate-ccw',15)} Đặt lại</a></div>
    <div class="type-options" ${onlyMC?'hidden':''}>${typeList.map(([id,ic])=>`<button class="pick" data-type="${id}" aria-pressed="${type===id}">${icon(ic,17)}${labels[id]} <span></span></button>`).join('')}</div>
@@ -124,6 +124,7 @@ function examRow(x,i){
 screens.exam=()=>{
  main(head('Thi thử cuối kỳ','Làm bài có bấm giờ, lưu tự động và xem lời giải sau khi nộp.',
  '<a href="#history" class="btn">'+icon('history',17)+' Lịch sử thi</a>')+resume(state.sessions.exam)+`
+ ${lab.exams?.length?`<a class="sql-resume panel" href="#sql/exams">${icon('square-terminal',18)}<b>${lab.exams.length} đề thực hành SQL</b><span>${state.prefs.sqlRun?'Tiếp tục làm bài':'Viết và chạy mã · 30–60 phút'}</span>${icon('arrow-right',17)}</a>`:''}
  <div class="split exam-sets"><div class="flow">
  <div class="block-head"><h2>Đề mô phỏng ${esc(subject.term)}</h2><span class="badge">${C.length} chương</span></div>
  <section class="panel rowlist">${exams.filter(x=>!x.auto&&!x.source).map(examRow).join('')}</section>
@@ -162,7 +163,7 @@ screens.history=()=>{
  const h=state.history;
  main(head('Lịch sử thi','Mở từng lượt thi để xem lại bài làm, chữa câu sai hoặc hoàn thành tự chấm.',
  '<a href="#exam" class="btn primary">'+icon('clipboard-list',17)+' Chọn đề thi</a>')+
- resume(state.sessions.exam)+`<section class="panel rowlist">${h.map(s=>{
+ resume(state.sessions.exam)+`${lab.exams?.length?`<a href="#sql/exams" class="inline sql-history-link">${icon('square-terminal',16)} Lịch sử đề SQL (${state.prefs.sqlHistory?.length||0}) ${icon('arrow-right',16)}</a>`:''}<section class="panel rowlist">${h.map(s=>{
    const t=summary(s);
    return `<a href="#result/${s.id}" class="history-item"><span class="tile color1">${icon('clipboard-check',20)}</span>
    <div><h3>${esc(s.title)}</h3><div class="exam-meta">${datestr(s.end)} · ${timeFmt((s.end-s.start)/1000)} · ${s.ids.length} câu</div>

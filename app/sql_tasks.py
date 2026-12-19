@@ -1,4 +1,6 @@
 """The SQL tasks use SQLite syntax. Answers are executable references."""
+from pathlib import Path
+
 TASKS={}
 def task(id,title,level,source,prompt,hint,solution,*,order=False,mode='select',probe=None):
     TASKS[id]=dict(id=id,title=title,level=level,db='school' if id[0]=='s' else 'company',
@@ -151,3 +153,100 @@ FOR EACH ROW WHEN NEW.Luong < OLD.Luong
 BEGIN
   SELECT RAISE(ABORT, 'Khong duoc giam luong');
 END;""",mode='trigger',probe="SELECT name AS Ten, tbl_name AS Bang FROM sqlite_master WHERE type='trigger'")
+
+# IDs and solutions in the original collection stay stable across imports.
+TOPICS = {
+    'basic':'SELECT & điều kiện', 'join':'JOIN & tự nối', 'group':'GROUP BY & HAVING',
+    'exists':'Truy vấn con & NULL', 'set':'Phép tập hợp', 'division':'Phép chia & “mọi”',
+    'rank':'Cực trị & đồng hạng', 'dml':'INSERT · UPDATE · DELETE',
+    'ddl':'Bảng & VIEW', 'trigger':'Trigger', 'advanced':'Mở rộng · CTE & cửa sổ',
+}
+ORIGINAL = {
+    's01':('basic','Kết quả đúng tập nhưng sai thứ tự vẫn chưa đạt. Thứ tự vật lý của bảng có thể thay đổi.'),
+    's02':('basic','Mốc 4 cũng được tính. Điều kiện bắt buộc và số tín chỉ phải đồng thời đúng.'),
+    's03':('basic','Diem = NULL cho UNKNOWN. Điểm 0 là một giá trị đã biết.'),
+    's04':('join','Mốc đạt gồm cả điểm 5. Khi bằng điểm, thứ tự MaSV vẫn quyết định vị trí.'),
+    's05':('join','COUNT(*) tính cả dòng bù NULL của LEFT JOIN. COUNT(Diem) lại bỏ người đang chờ điểm.'),
+    's06':('exists','Đăng ký chưa nhập điểm vẫn là đăng ký. Hãy kiểm tra sự tồn tại của dòng thay vì giá trị Diem.'),
+    's07':('group','COUNT(*) tính cả điểm chưa nhập. Làm tròn trung bình trước khi lọc có thể nâng 6.997 lên 7.'),
+    's08':('rank','LIMIT 1 bỏ các trường hợp đồng hạng. So với MAX toàn bảng cũng làm mất các môn khác.'),
+    's09':('set','Điều kiện MaMH khác CT trên dòng DB không loại được người có một dòng CT riêng.'),
+    's10':('division','Không có môn bắt buộc thì không ai có thể thiếu môn. Cần xét cả người chưa có đăng ký.'),
+    's11':('group','Nếu tính cả tín chỉ của môn chưa chấm vào mẫu, trung bình sẽ bị kéo xuống như khi môn đó nhận 0.'),
+    's12':('dml','Kiểm tra cặp sinh viên và DB. Đã đăng ký môn khác không làm sinh viên mất quyền được thêm DB.'),
+    's13':('dml','Không gán 0 cho điểm chưa có. Chặn kết quả sau khi cộng để giữ cả điểm sát trần.'),
+    's14':('dml','DELETE bỏ cả dòng. Một điểm 0 không phải dấu hiệu cần xóa.'),
+    's15':('ddl','Các cột của view là giao diện cho truy vấn sau. Kiểm tra cả tên cột và thứ tự cột.'),
+    's16':('ddl','SQLite cho phép số 1.5 trong cột INTEGER thông thường. BETWEEN 1 AND 3 chưa đủ để chặn.'),
+    'c01':('join','Nối trong sẽ loại nhân viên có QuanLy bằng NULL. Hai bí danh giúp phân biệt đúng vai trò.'),
+    'c02':('exists','Trung bình phòng bao gồm chính người đang xét. Điều kiện MaPB tương quan phải chỉ rõ hai bí danh.'),
+    'c03':('join','Hai phòng có thể trùng tên. Dùng mã phòng khi gom nhóm và bù 0 cho SUM trên nhóm trống.'),
+    'c04':('join','Một người có thể tham gia nhiều dự án ngoài phòng. Khử lặp trên mã và tên thay vì chỉ tên.'),
+    'c05':('group','Đếm mỗi người một lần dù họ có nhiều phân công trên 15 giờ. Phòng không đạt vẫn cần một dòng.'),
+    'c06':('division','Đề loại trường hợp phòng 1 không có dự án. Phủ định kép riêng lẻ khi đó nhận mọi nhân viên.'),
+    'c07':('join','Cặp cùng tham gia hai dự án sẽ lặp hai lần. Cần cố định chiều và khử trùng theo cặp mã.'),
+    'c08':('trigger','RAISE(FAIL, …) có thể giữ dòng đã tăng lương trước dòng vi phạm. ABORT hủy mọi thay đổi của lệnh.'),
+}
+PROBES = {
+    'DangKy':'MaSV, MaMH', 'PhanCong':'MaNV, MaDA', 'NhanVien':'MaNV', 'DonHang':'MaDon',
+    'ChiTiet':'MaDon, MaSP', 'Thi':'MaHV, MaMon, Lan',
+}
+
+def configure(t, spec):
+    """Only internal task metadata defines the table and the postcondition to read."""
+    if spec == 'order':
+        t['order'] = True
+    elif spec:
+        mode, target, *extra = spec.split(':')
+        t.update(mode=mode, target=target)
+        if mode in ('insert','update','delete'):
+            t['probe'] = f'SELECT * FROM {target} ORDER BY {PROBES[target]}'
+        elif mode == 'view':
+            t.update(columns=extra[0].split(','), probe=f'SELECT * FROM {target}')
+        elif mode == 'table':
+            t['probe'] = f'PRAGMA table_info({target})'
+        elif mode == 'trigger':
+            t.update(on=extra[0], probe="SELECT name AS Ten, tbl_name AS Bang FROM sqlite_master WHERE type='trigger'")
+        else:
+            raise ValueError(spec)
+
+for key, (topic, trap) in ORIGINAL.items():
+    TASKS[key].update(topic=topic, trap=trap)
+for key, spec in {'s12':'insert:DangKy','s13':'update:DangKy','s14':'delete:DangKy',
+                  's15':'view:DaDat:MaSV,MaMH,Diem', 's16':'table:KeHoach',
+                  'c08':'trigger:ChanGiam:NhanVien'}.items():
+    configure(TASKS[key], spec)
+
+def load_collection(db, prefix):
+    source = Path(__file__).with_name('content') / f'sql-{db}.txt'
+    for block in source.read_text(encoding='utf-8').strip().split('\n\n'):
+        meta, prompt, hint, trap, solution = block.split('\n',4)
+        key, level, topic, title, refs, *options = meta.removeprefix('##').split('|')
+        if (not meta.startswith('##'+prefix) or key in TASKS or topic not in TOPICS
+                or level not in ('1','2','3') or len(options)>1):
+            raise ValueError(f'Invalid SQL task: {meta}')
+        task(key,title,int(level),refs,prompt,hint,solution)
+        TASKS[key].update(topic=topic, db=db, trap=trap, extended=True)
+        configure(TASKS[key], options[0] if options else '')
+
+for db, prefix in [('school','s'),('company','c'),('shop','o'),('retake','r')]:
+    load_collection(db,prefix)
+
+# Keep the exercise pager in the same order as the bank.
+TASKS = dict(sorted(TASKS.items(), key=lambda x: ('scor'.index(x[0][0]), x[0])))
+
+# These timed coding drills are separate from the full written/choice papers.
+SQL_EXAMS = [
+    dict(id='sql1', title='Đăng ký môn học', minutes=30, ids=['s04','s17','s18','s23','s29'],
+         desc='Lọc điểm, đếm có điều kiện và thêm đăng ký còn thiếu.'),
+    dict(id='sql2', title='Nhân sự và dự án', minutes=40, ids=['c10','c12','c16','c22','c26'],
+         desc='Nối bảng, tránh đếm trùng và cập nhật theo nhóm.'),
+    dict(id='sql3', title='Đối soát bán hàng', minutes=45, ids=['o01','o04','o06','o08','o10'],
+         desc='Mốc thời gian, thanh toán nhiều lần và phép chia.'),
+    dict(id='sql4', title='Hồ sơ thi lại', minutes=45, ids=['r02','r04','r07','r10','r14'],
+         desc='Chọn đúng lần thi, tích lũy tín chỉ và xét tiên quyết.'),
+    dict(id='sql5', title='Bảng, view và trigger', minutes=50, ids=['s30','s32','c29','c30','c31'],
+         desc='Ràng buộc nhiều cột, view giữ nhóm trống và giới hạn giờ.'),
+    dict(id='sql6', title='Thử thách tổng hợp', minutes=60, ids=['s21','c17','o09','r06','r16'],
+         desc='So sánh tập, gom nhiều nhánh, đồng hạng và kiểm tra liên bảng.'),
+]

@@ -1,0 +1,155 @@
+##r01|1|basic|Các lần thi đang chờ chấm|4A:53 4A:82|order
+Trả MaHV, MaMon, Lan cho những dòng chưa có điểm. Xếp MaHV tăng, MaMon tăng, rồi Lan giảm. Điểm 0 vẫn là đã chấm.
+Dùng IS NULL, sau đó ghi rõ thứ tự cho ba cột.
+NULL không bằng 0. Biểu thức Diem = NULL cũng không trả TRUE trong WHERE.
+SELECT MaHV, MaMon, Lan FROM Thi
+WHERE Diem IS NULL ORDER BY MaHV, MaMon, Lan DESC;
+
+##r02|2|group|Lần đầu tiên đạt|4A:74 4A:76
+Với mỗi cặp học viên và môn từng đạt, trả MaHV, MaMon, số Lan nhỏ nhất có điểm từ 5. Không yêu cầu các số lần thi liên tục.
+Lọc lần đạt trước rồi tìm MIN(Lan) theo cặp khóa.
+MIN(Diem) cho điểm thấp nhất. COUNT(*) đến lần đạt cũng có thể khác số Lan khi lịch sử bị khuyết.
+SELECT MaHV, MaMon, MIN(Lan) AS LanDat
+FROM Thi WHERE Diem>=5 GROUP BY MaHV, MaMon;
+
+##r03|2|rank|Lần cuối kể cả chờ chấm|4A:57 4A:53
+Trả MaHV, MaMon, Lan, Diem của lần có số Lan lớn nhất mỗi cặp học viên và môn. Giữ điểm NULL nếu lần cuối đang chờ chấm.
+Tìm MAX(Lan) theo cả MaHV và MaMon, lấy điểm trên chính dòng đó.
+MAX(Diem) có thể thuộc một lần thi khác. Lọc NULL từ đầu sẽ làm thay đổi định nghĩa lần cuối.
+SELECT t.MaHV, t.MaMon, t.Lan, t.Diem FROM Thi t
+WHERE t.Lan=(SELECT MAX(x.Lan) FROM Thi x WHERE x.MaHV=t.MaHV AND x.MaMon=t.MaMon);
+
+##r04|2|rank|Lần đã chấm gần nhất|4A:57 4A:53
+Trả MaHV, MaMon, Lan, Diem của lần gần nhất đã có điểm theo từng học viên và môn. Bỏ cặp chưa từng có điểm. Gần nhất tính theo Lan.
+Chọn số Lan lớn nhất trong nhóm các lần đã chấm.
+Lấy lần cuối rồi loại NULL có thể bỏ luôn môn từng có điểm trước lần đang chờ.
+SELECT t.MaHV, t.MaMon, t.Lan, t.Diem FROM Thi t
+WHERE t.Lan=(SELECT MAX(x.Lan) FROM Thi x
+             WHERE x.MaHV=t.MaHV AND x.MaMon=t.MaMon AND x.Diem IS NOT NULL);
+
+##r05|2|exists|Đạt sau khi trượt|4A:57 4A:62
+Trả mỗi cặp MaHV, MaMon một lần nếu tồn tại một lần dưới 5 và một lần sau đó đạt từ 5 ở cùng môn. Hai lần không cần liên tiếp.
+Tìm dòng đạt có dòng trượt với Lan nhỏ hơn và cùng hai mã.
+Có cả điểm đạt và điểm trượt chưa đảm bảo thi trượt trước. Một lần chưa chấm không phải lần trượt.
+SELECT DISTINCT d.MaHV, d.MaMon FROM Thi d
+WHERE d.Diem>=5 AND EXISTS (
+  SELECT 1 FROM Thi t WHERE t.MaHV=d.MaHV AND t.MaMon=d.MaMon
+    AND t.Lan<d.Lan AND t.Diem<5
+);
+
+##r06|3|join|Cải thiện giữa hai lần có điểm|4A:41 4A:63
+Trả MaHV, MaMon, Lan trước, Lan sau, mức tăng điểm cho mỗi cặp lần đã chấm kế tiếp nhau mà điểm tăng. Bỏ qua các lần chưa chấm và khoảng trống trong số Lan. Mức tăng làm tròn 2 chữ số.
+Nối hai lần có điểm theo thứ tự. Loại cặp có một lần đã chấm nằm giữa.
+Điều kiện Lan sau = Lan trước + 1 sẽ bỏ qua lịch sử bị khuyết. Chỉ so lớn hơn lại ghép cả những lần không kề nhau.
+SELECT a.MaHV, a.MaMon, a.Lan, b.Lan, ROUND(b.Diem-a.Diem,2) AS Tang
+FROM Thi a JOIN Thi b ON a.MaHV=b.MaHV AND a.MaMon=b.MaMon AND a.Lan<b.Lan
+WHERE b.Diem>a.Diem AND NOT EXISTS (
+  SELECT 1 FROM Thi x WHERE x.MaHV=a.MaHV AND x.MaMon=a.MaMon
+    AND x.Diem IS NOT NULL AND x.Lan>a.Lan AND x.Lan<b.Lan
+);
+
+##r07|3|group|Tín chỉ tích lũy theo điểm tốt nhất|4A:74 4A:76
+Trả MaHV, số môn đã từng đạt từ 5 và tổng SoTC của các môn này. Tính một lần mỗi môn dù đạt nhiều lần. Giữ mọi học viên với hai số 0 nếu chưa đạt.
+Tách tập cặp học viên và môn đã đạt, sau đó mới nối với Mon và tính tín chỉ.
+SUM(DISTINCT SoTC) gộp hai môn cùng số tín chỉ. Khử trùng theo cặp mã trước khi tính tổng.
+WITH Dat AS (SELECT DISTINCT MaHV, MaMon FROM Thi WHERE Diem>=5)
+SELECT h.MaHV, COUNT(d.MaMon), COALESCE(SUM(m.SoTC),0)
+FROM HocVien h LEFT JOIN Dat d ON d.MaHV=h.MaHV
+LEFT JOIN Mon m ON m.MaMon=d.MaMon GROUP BY h.MaHV;
+
+##r08|3|group|Trung bình có trọng số sau thi lại|4A:74 4A:80
+Với từng người đã có điểm, lấy điểm cao nhất mỗi môn kể cả môn trượt. Trả MaHV, trung bình các điểm ấy có trọng số SoTC, làm tròn 2 chữ số. Bỏ môn toàn NULL khỏi cả tử và mẫu.
+Lọc điểm đã chấm, gom MAX theo hai mã rồi mới tính tỷ số tổng có trọng số.
+Nếu giữ môn toàn NULL, SUM ở tử bỏ qua môn này trong khi mẫu vẫn cộng tín chỉ. Không lấy trung bình các lần thi.
+WITH Tot AS (
+  SELECT MaHV, MaMon, MAX(Diem) AS Diem
+  FROM Thi WHERE Diem IS NOT NULL GROUP BY MaHV, MaMon
+)
+SELECT t.MaHV, ROUND(1.0*SUM(t.Diem*m.SoTC)/SUM(m.SoTC),2) AS TB
+FROM Tot t JOIN Mon m ON m.MaMon=t.MaMon GROUP BY t.MaHV;
+
+##r09|3|rank|Thủ khoa từng lớp theo môn|4A:57 4A:76
+Trả Lop, MaMon, MaHV, điểm cao nhất cho từng người giữ kỷ lục điểm của lớp mình ở môn đó. Giữ đồng hạng và chỉ xuất một lần nếu cùng người lặp lại kỷ lục. Bỏ điểm chưa chấm.
+Lập bảng điểm tốt nhất theo lớp, môn và người rồi so với cực đại trong lớp và môn.
+So với MAX của riêng môn làm mất các lớp có cực đại thấp hơn. Nối về từng lần thi có thể lặp người.
+WITH Tot AS (
+  SELECT h.Lop, t.MaMon, h.MaHV, MAX(t.Diem) AS Diem
+  FROM HocVien h JOIN Thi t ON h.MaHV=t.MaHV
+  WHERE t.Diem IS NOT NULL GROUP BY h.Lop, t.MaMon, h.MaHV
+)
+SELECT a.Lop, a.MaMon, a.MaHV, a.Diem FROM Tot a
+WHERE a.Diem=(SELECT MAX(b.Diem) FROM Tot b WHERE b.Lop=a.Lop AND b.MaMon=a.MaMon);
+
+##r10|3|division|Đủ tiên quyết trực tiếp của DB|3B:53 4A:64
+Trả MaHV của mọi người từng đạt từ 5 ở tất cả môn tiên quyết trực tiếp của DB. Không xét các tầng sâu hơn, không yêu cầu đã thi DB. Nếu DB không có tiên quyết thì lấy mọi học viên.
+Tìm học viên không bỏ sót một MonTruoc nào trong các dòng có MaMon bằng DB.
+Điểm trượt sau một lần đạt không làm mất việc đã từng đạt. Lấy ứng viên từ Thi sẽ loại người chưa thi dù tập yêu cầu rỗng.
+SELECT h.MaHV FROM HocVien h
+WHERE NOT EXISTS (
+  SELECT 1 FROM TienQuyet q WHERE q.MaMon='DB' AND NOT EXISTS (
+    SELECT 1 FROM Thi t WHERE t.MaHV=h.MaHV AND t.MaMon=q.MonTruoc AND t.Diem>=5
+  )
+);
+
+##r11|3|exists|Rà soát thiếu tiên quyết|4A:63 4A:46
+Với từng người đã có dòng Thi một môn, trả MaHV, MaMon, MonTruoc cho mỗi tiên quyết trực tiếp mà người đó chưa từng đạt từ 5. Tính cả dòng đang chờ điểm. Không lặp bộ ba. Chỉ xét hồ sơ hiện tại.
+Nối mã môn đã thi với TienQuyet rồi tìm sự vắng mặt của điểm đạt cho MonTruoc.
+Lan chỉ so được trong cùng môn. Không dùng Lan của hai môn để suy ra môn nào được thi trước.
+SELECT DISTINCT t.MaHV, t.MaMon, q.MonTruoc
+FROM Thi t JOIN TienQuyet q ON q.MaMon=t.MaMon
+WHERE NOT EXISTS (
+  SELECT 1 FROM Thi x WHERE x.MaHV=t.MaHV AND x.MaMon=q.MonTruoc AND x.Diem>=5
+);
+
+##r12|3|advanced|Chuỗi tiên quyết nhiều tầng|3B:63 4A:49
+Mở rộng với CTE đệ quy. Trả từng cặp MaMon, mã môn cần học trước ở bất kỳ tầng nào trên chuỗi tiên quyết. Không lặp cặp và không trả một môn làm tiên quyết của chính nó. Dữ liệu có thể có chu trình.
+Mở rộng từ từng cặp trực tiếp bằng cách đi tiếp từ MonTruoc. UNION giúp dừng khi không còn cặp mới.
+Khử trùng ở SELECT cuối là quá muộn nếu phần đệ quy dùng UNION ALL và gặp chu trình.
+WITH RECURSIVE Can(MonSau,MonDau) AS (
+  SELECT MaMon, MonTruoc FROM TienQuyet
+  UNION
+  SELECT c.MonSau, q.MonTruoc FROM Can c JOIN TienQuyet q ON q.MaMon=c.MonDau
+)
+SELECT MonSau, MonDau FROM Can WHERE MonSau<>MonDau;
+
+##r13|3|division|Đạt mọi môn từng dự thi|3B:53 4A:63
+Trả MaHV của người có ít nhất một dòng Thi và ở mỗi môn đã có dòng Thi, từng đạt từ 5 ít nhất một lần. Môn chỉ chờ chấm khiến người đó chưa đủ điều kiện.
+Tìm một môn trong lịch sử mà không có bất kỳ lần nào đạt. Loại người có môn như thế.
+MIN(Diem) trên mọi lần thi loại cả người đã thi lại thành công và bỏ qua môn toàn NULL.
+SELECT h.MaHV FROM HocVien h
+WHERE EXISTS (SELECT 1 FROM Thi t WHERE t.MaHV=h.MaHV)
+AND NOT EXISTS (
+  SELECT 1 FROM Thi a WHERE a.MaHV=h.MaHV AND NOT EXISTS (
+    SELECT 1 FROM Thi b WHERE b.MaHV=a.MaHV AND b.MaMon=a.MaMon AND b.Diem>=5
+  )
+);
+
+##r14|3|dml|Đăng ký thi lại đúng đối tượng|4A:86 4A:80|insert:Thi
+Dùng một INSERT thêm một lượt Thi có Diem NULL, Lan bằng MAX(Lan)+1 cho mỗi cặp học viên và môn đã thi, tất cả các lượt đều đã chấm và chưa lần nào đạt từ 5.
+Gom theo cặp khóa, so COUNT(*) với COUNT(Diem) và kiểm tra điểm cao nhất.
+MAX(Diem) bỏ qua NULL nên riêng điều kiện MAX < 5 vẫn nhận người đang chờ điểm. COUNT(*) + 1 cũng sai nếu bị khuyết lần.
+INSERT INTO Thi(MaHV, MaMon, Lan, Diem)
+SELECT MaHV, MaMon, MAX(Lan)+1, NULL FROM Thi
+GROUP BY MaHV, MaMon
+HAVING COUNT(*)=COUNT(Diem) AND MAX(Diem)<5;
+
+##r15|2|ddl|View kết quả tốt nhất|4A:105 4A:74|view:KetQua:MaHV,MaMon,SoLan,DiemTotNhat
+Tạo VIEW KetQua(MaHV, MaMon, SoLan, DiemTotNhat) cho mỗi cặp đã có dòng Thi. SoLan là số dòng gồm cả chờ chấm. DiemTotNhat là điểm cao nhất đã nhập, NULL nếu chưa có điểm.
+So sánh COUNT(*), COUNT(Diem) và MAX(Lan) trước khi chọn hàm đếm.
+Khi chỉ có lần 1 và 3 thì số lượt là 2. WHERE Diem IS NOT NULL sẽ bỏ cả cặp chưa có điểm.
+CREATE VIEW KetQua(MaHV, MaMon, SoLan, DiemTotNhat) AS
+SELECT MaHV, MaMon, COUNT(*), MAX(Diem) FROM Thi GROUP BY MaHV, MaMon;
+
+##r16|3|trigger|Kiểm tra tiên quyết khi thêm lượt thi|4B:29 4A:64|trigger:DuDieuKien:Thi
+Tạo trigger SQLite DuDieuKien trên Thi cho INSERT. Dùng RAISE(ABORT, …) từ chối cả lệnh nếu có ít nhất một môn tiên quyết trực tiếp của môn đang thêm mà học viên chưa từng đạt từ 5. Môn không có tiên quyết luôn hợp lệ. Xét cả lần đăng ký có Diem NULL.
+Vi phạm khi tồn tại một MonTruoc của NEW.MaMon mà NEW.MaHV chưa có điểm đạt.
+Chỉ tìm một tiên quyết đã đạt sẽ cho qua người còn thiếu môn khác. Một lần trượt cũ cũng không phủ định lần đạt sau.
+CREATE TRIGGER DuDieuKien BEFORE INSERT ON Thi
+WHEN EXISTS (
+  SELECT 1 FROM TienQuyet q WHERE q.MaMon=NEW.MaMon AND NOT EXISTS (
+    SELECT 1 FROM Thi t WHERE t.MaHV=NEW.MaHV AND t.MaMon=q.MonTruoc AND t.Diem>=5
+  )
+)
+BEGIN
+  SELECT RAISE(ABORT, 'Thieu mon tien quyet');
+END;
