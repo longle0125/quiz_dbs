@@ -1,0 +1,314 @@
+##ts-hours|trigger|Giới hạn giờ theo tuần|T-SQL|4B:29|4B:52
+--
+PhanCong(MaNV, MaDA, Tuan, Gio) có khóa (MaNV, MaDA, Tuan). Tuan là mã tuần duy nhất qua các năm, Gio không âm và khác NULL. Viết trigger SQL Server chặn INSERT hoặc UPDATE nếu có người làm quá 48 giờ trong một tuần. Xét lệnh nhiều dòng, kể cả đổi người và tuần. Giả sử không có giao dịch cạnh tranh.
+--
+CREATE TRIGGER dbo.KiemTraTuan ON dbo.PhanCong
+AFTER INSERT, UPDATE AS
+BEGIN
+  SET NOCOUNT ON;
+  IF EXISTS (
+    SELECT p.MaNV, p.Tuan
+    FROM dbo.PhanCong p
+    JOIN (SELECT DISTINCT MaNV, Tuan FROM inserted) i
+      ON i.MaNV=p.MaNV AND i.Tuan=p.Tuan
+    GROUP BY p.MaNV, p.Tuan
+    HAVING SUM(p.Gio)>48
+  )
+    THROW 50001, N'Vượt giờ trong tuần', 1;
+END;
+
+AFTER đọc trạng thái đã có các dòng mới. Vì Gio không âm, nhóm chỉ mất dòng không thể tăng tổng. DISTINCT tránh nhân tổng khi một lệnh thêm nhiều phân công cùng người và tuần.
+--
+Chọn đúng AFTER INSERT, UPDATE và dùng inserted như một tập.
+Giới hạn theo đúng cặp nhân viên và tuần, không nhân dòng.
+Tính trên cả PhanCong sau thay đổi và chấp nhận tổng đúng 48.
+Báo lỗi làm hủy lệnh và giải thích được trường hợp chuyển nhóm.
+
+##ts-boss-pay|trigger|Giảm lương quản lý cũng có thể sai|T-SQL|4B:29|4B:52
+--
+NhanVien(MaNV PK bất biến, Luong NOT NULL, QuanLy FK tới NhanVien, cho phép NULL). Viết trigger SQL Server chặn nhân viên có lương cao hơn quản lý trực tiếp sau INSERT hoặc UPDATE. Xét cả trường hợp lệnh chỉ sửa lương người quản lý, hoặc đổi quản lý của cả nhóm.
+--
+CREATE TRIGGER dbo.ChanVuotLuong ON dbo.NhanVien
+AFTER INSERT, UPDATE AS
+BEGIN
+  SET NOCOUNT ON;
+  IF EXISTS (
+    SELECT 1
+    FROM dbo.NhanVien n
+    JOIN dbo.NhanVien q ON q.MaNV=n.QuanLy
+    WHERE n.Luong>q.Luong AND EXISTS (
+      SELECT 1 FROM inserted i
+      WHERE i.MaNV=n.MaNV OR i.MaNV=q.MaNV
+    )
+  )
+    THROW 50002, N'Lương vượt quản lý', 1;
+END;
+
+Nếu chỉ dùng inserted làm cấp dưới, giảm lương cấp trên có thể lọt. Tự nối bảng sau lệnh kiểm tra được cả hai vai và bỏ người không có quản lý.
+--
+Tạo trigger xử lý cả thêm và sửa nhiều dòng.
+Nối đúng khóa cấp trên và so sánh nghiêm ngặt.
+Bao quát cả nhân viên bị đổi và cấp dưới của người vừa đổi.
+Từ chối thay đổi vi phạm, không cấm trường hợp bằng lương.
+
+##ts-order-total|trigger|Đồng bộ tổng tiền khi chuyển đơn|T-SQL|4B:29|4A:74
+--
+DonHang(MaDon PK, TongTien) và ChiTiet(MaDon FK, MaSP, SoLuong, DonGia). Viết trigger SQL Server sau khi thêm, xóa hoặc sửa nhiều chi tiết để tính lại tổng tiền các đơn bị ảnh hưởng. Có thể chuyển chi tiết giữa hai đơn. Đơn mất dòng cuối phải về 0. Giả sử các tích và tổng vừa kiểu số, không có cập nhật đồng thời.
+--
+CREATE TRIGGER dbo.TinhTong ON dbo.ChiTiet
+AFTER INSERT, DELETE, UPDATE AS
+BEGIN
+  SET NOCOUNT ON;
+  UPDATE d SET TongTien=COALESCE((
+    SELECT SUM(c.SoLuong*c.DonGia)
+    FROM dbo.ChiTiet c WHERE c.MaDon=d.MaDon
+  ),0)
+  FROM dbo.DonHang d
+  WHERE d.MaDon IN (
+    SELECT MaDon FROM inserted
+    UNION SELECT MaDon FROM deleted
+  );
+END;
+
+Khi chuyển hàng từ đơn A sang B, deleted cho A và inserted cho B. Chỉ duyệt inserted sẽ để sai tổng của A.
+--
+Xử lý đúng ba sự kiện.
+Dùng cả hai tập mã cũ và mới.
+Tính lại tổng từng đơn từ ChiTiet sau lệnh.
+Đưa đơn rỗng về 0 và không sửa đơn ngoài phạm vi.
+
+##ts-credit|procedures|Hàm đếm tín chỉ tích lũy|T-SQL|4B:20|4A:62
+--
+Mon(MaMon PK, SoTC INT) và Thi(MaHV INT, MaMon, Lan, Diem). Viết hàm vô hướng T-SQL dbo.TinChi(@hv INT) trả tổng số tín chỉ các môn học viên từng đạt từ 5. Mỗi môn chỉ tính một lần, không đạt môn nào thì trả 0. Cho ví dụ gọi hàm.
+--
+CREATE FUNCTION dbo.TinChi(@hv INT)
+RETURNS INT AS
+BEGIN
+  RETURN (
+    SELECT COALESCE(SUM(m.SoTC),0)
+    FROM dbo.Mon m
+    WHERE EXISTS (
+      SELECT 1 FROM dbo.Thi t
+      WHERE t.MaHV=@hv AND t.MaMon=m.MaMon AND t.Diem>=5
+    )
+  );
+END;
+GO
+SELECT dbo.TinChi(12);
+
+Tổng hợp từ Mon giúp mỗi môn xuất hiện tối đa một lần. Hai môn cùng 3 tín chỉ vẫn phải góp 6, vì vậy SUM(DISTINCT SoTC) không thích hợp.
+--
+Khai báo đúng hàm nhận mã và trả số nguyên.
+Kiểm tra điểm từ 5, đúng người và môn.
+Tính một lần mỗi môn, giữ hai môn cùng số tín chỉ.
+Trả 0 khi không có môn và minh họa gọi hàm.
+
+##ts-dept-table|procedures|Hàm bảng thống kê dự án|T-SQL|4B:21|4B:23|4A:125
+--
+DuAn(MaDA PK, MaPB INT) và PhanCong(MaNV, MaDA, Gio) có khóa ghép (MaNV,MaDA). Viết hàm trả bảng T-SQL dbo.ThongKe(@p INT) trả MaDA, SoNguoi, TongGio của mọi dự án thuộc phòng @p. Dự án trống phải có hai số 0. Minh họa lấy những dự án dưới 10 giờ của phòng 2.
+--
+CREATE FUNCTION dbo.ThongKe(@p INT)
+RETURNS TABLE AS RETURN (
+  SELECT d.MaDA, COUNT(p.MaNV) AS SoNguoi,
+         COALESCE(SUM(p.Gio),0) AS TongGio
+  FROM dbo.DuAn d LEFT JOIN dbo.PhanCong p ON p.MaDA=d.MaDA
+  WHERE d.MaPB=@p
+  GROUP BY d.MaDA
+);
+GO
+SELECT * FROM dbo.ThongKe(2) WHERE TongGio<10;
+
+COUNT(*) sẽ tính một dòng bù ở dự án trống. Mã nhân viên thuộc khóa ghép nên có thể dùng làm biểu thức đếm.
+--
+Khai báo hàm trả bảng và tham số đúng.
+Lọc phòng và giữ mọi dự án bằng phép nối phù hợp.
+Đếm người, cộng giờ và xử lý dự án trống.
+Gọi hàm ở FROM và lọc tổng giờ.
+
+##ts-output|procedures|Thủ tục trả hai kết quả|T-SQL|4B:16|4B:17
+--
+Cho Phong(MaPB INT PK) và NhanVien(MaNV PK, MaPB FK, Luong INT NOT NULL). Viết thủ tục T-SQL nhận mã phòng, trả số người và tổng lương qua hai tham số OUTPUT. Phòng trống trả hai số 0. Phòng không tồn tại trả hai NULL và mã RETURN 1. Thành công RETURN 0. Minh họa gọi.
+--
+CREATE PROCEDURE dbo.DemPhong
+  @p INT, @n INT OUTPUT, @t BIGINT OUTPUT
+AS
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM dbo.Phong WHERE MaPB=@p)
+  BEGIN
+    SELECT @n=NULL, @t=NULL;
+    RETURN 1;
+  END;
+  SELECT @n=COUNT(*), @t=COALESCE(SUM(CAST(Luong AS BIGINT)),0)
+  FROM dbo.NhanVien WHERE MaPB=@p;
+  RETURN 0;
+END;
+GO
+DECLARE @rc INT, @sl INT, @tong BIGINT;
+EXEC @rc=dbo.DemPhong 2, @sl OUTPUT, @tong OUTPUT;
+SELECT @rc, @sl, @tong;
+--
+Khai báo đúng hai tham số đầu ra.
+Phân biệt phòng không tồn tại với phòng trống.
+Tính đúng COUNT và SUM, trả mã trạng thái theo yêu cầu.
+Gọi thủ tục và nhận cả OUTPUT lẫn RETURN.
+
+##ts-raise|procedures|Thủ tục tăng lương theo giờ|T-SQL|4B:17|4B:51
+--
+NhanVien(MaNV PK, MaPB INT, Luong decimal(14,2)) và PhanCong(MaNV, MaDA, Gio). Viết thủ tục T-SQL nhận mã phòng, tăng 5% lương cho người thuộc phòng có tổng từ 30 giờ. Làm tròn 2 chữ số. Trả số dòng cập nhật qua OUTPUT. Một người có thể tham gia nhiều dự án.
+--
+CREATE PROCEDURE dbo.Thuong @p INT, @n INT OUTPUT
+AS
+BEGIN
+  SET NOCOUNT ON;
+  UPDATE n SET Luong=ROUND(n.Luong*1.05,2)
+  FROM dbo.NhanVien n
+  WHERE n.MaPB=@p AND n.MaNV IN (
+    SELECT MaNV FROM dbo.PhanCong GROUP BY MaNV
+    HAVING SUM(Gio)>=30
+  );
+  SET @n=@@ROWCOUNT;
+END;
+
+Cần lấy @@ROWCOUNT ngay sau UPDATE. Một câu lệnh khác chen vào có thể làm thay đổi giá trị này.
+--
+Nhận đúng mã phòng và khai báo OUTPUT.
+Tính tổng giờ theo từng người với ngưỡng đúng.
+Tăng 5% một lần cho đúng người và làm tròn.
+Ghi @@ROWCOUNT ngay sau UPDATE.
+
+##ts-cursor|trigger|Sửa vòng lặp con trỏ|T-SQL|4B:33|4B:35
+--
+NhanVien(MaNV INT PK, MaPB INT, Luong INT NOT NULL). Dùng cursor T-SQL để tính tổng lương nhân viên thuộc phòng 3. Yêu cầu 0 khi không có người. Viết thêm một SELECT tương đương và nêu vì sao không đặt FETCH duy nhất trước vòng lặp.
+--
+DECLARE @luong INT, @tong BIGINT=0;
+DECLARE c CURSOR LOCAL FAST_FORWARD FOR
+  SELECT Luong FROM dbo.NhanVien WHERE MaPB=3;
+OPEN c;
+FETCH NEXT FROM c INTO @luong;
+WHILE @@FETCH_STATUS=0
+BEGIN
+  SET @tong=@tong+@luong;
+  FETCH NEXT FROM c INTO @luong;
+END;
+CLOSE c;
+DEALLOCATE c;
+SELECT @tong;
+SELECT COALESCE(SUM(CAST(Luong AS BIGINT)),0)
+FROM dbo.NhanVien WHERE MaPB=3;
+
+Nếu FETCH đầu thành công và thiếu lần lấy tiếp trong vòng lặp thì con trỏ không tiến, trạng thái vẫn là 0 và chương trình cộng lại cùng dòng.
+--
+Khởi tạo tổng và mở cursor đúng phạm vi.
+FETCH trước vòng lặp, kiểm tra trạng thái và FETCH tiếp trong vòng lặp.
+Cộng đúng, đóng và giải phóng con trỏ.
+Đưa ra SELECT tương đương, xử lý rỗng và giải thích lỗi.
+
+##ts-transfer|procedures|Giao dịch chuyển khoản có lỗi|T-SQL|4B:38|4B:49
+--
+TaiKhoan(Ma INT PK, Du decimal(14,2) NOT NULL). Viết thủ tục T-SQL chuyển một số tiền dương từ mã nguồn sang mã đích khác nhau. Thiếu tiền hoặc thiếu một tài khoản thì hủy toàn bộ thay đổi và ném lại lỗi. Giả sử thủ tục tự mở giao dịch, không có giao dịch bao ngoài.
+--
+CREATE PROCEDURE dbo.Chuyen @a INT, @b INT, @v DECIMAL(14,2)
+AS
+BEGIN
+  SET XACT_ABORT ON;
+  BEGIN TRY
+    IF @v IS NULL OR @v<=0 OR @a=@b
+      THROW 50010, N'Dữ liệu không hợp lệ', 1;
+    BEGIN TRANSACTION;
+    UPDATE dbo.TaiKhoan SET Du=Du-@v WHERE Ma=@a AND Du>=@v;
+    IF @@ROWCOUNT<>1 THROW 50011, N'Kiểm tra nguồn và số dư', 1;
+    UPDATE dbo.TaiKhoan SET Du=Du+@v WHERE Ma=@b;
+    IF @@ROWCOUNT<>1 THROW 50012, N'Không có đích', 1;
+    COMMIT TRANSACTION;
+  END TRY
+  BEGIN CATCH
+    IF XACT_STATE()<>0 ROLLBACK TRANSACTION;
+    THROW;
+  END CATCH;
+END;
+--
+Kiểm tra số tiền và ngăn chuyển cho chính mình.
+Trừ tiền có điều kiện và kiểm tra số dòng ngay sau lệnh.
+Kiểm tra đích trước khi COMMIT.
+Trong CATCH hủy giao dịch còn mở và ném lại lỗi.
+
+##sql-invoice|group|Gỡ lỗi nhân dòng hóa đơn|SQL|4A:69|4A:74|a94:30
+--
+Don(MaDon PK), Hang(MaDon, MaSP, SL, Gia) và Tra(MaTT PK, MaDon, Tien). Một đơn có hai dòng hàng trị giá 40 và 60, ba lần trả 20, 20 và 30. Tính hai tổng mà truy vấn nối trực tiếp Don với cả hai bảng con sẽ trả. Viết lại SQL trả MaDon, tổng hàng, tổng trả cho mọi đơn, kể cả đơn trống.
+--
+Nối trực tiếp tạo sáu dòng. Tổng hàng sai là 300, tổng trả sai là 140. Kết quả cần là 100 và 70. SUM(DISTINCT Tien) chỉ còn 50 do gộp hai lần trả 20.
+
+SELECT d.MaDon, COALESCE(h.Tong,0) AS TongHang,
+       COALESCE(t.Tong,0) AS TongTra
+FROM Don d
+LEFT JOIN (SELECT MaDon, SUM(SL*Gia) AS Tong
+           FROM Hang GROUP BY MaDon) h ON h.MaDon=d.MaDon
+LEFT JOIN (SELECT MaDon, SUM(Tien) AS Tong
+           FROM Tra GROUP BY MaDon) t ON t.MaDon=d.MaDon;
+--
+Tính đúng hai tổng sai và giải thích số dòng.
+Gom hàng theo đơn với đúng giá trị SL nhân Gia.
+Gom thanh toán riêng và giữ các lần trả bằng nhau.
+Giữ mọi đơn và thay tổng thiếu bằng 0.
+
+##erd-section|cardinality|Từ TAKES đến các lần thi|ERD|2A:64|3A:57|lab:5|@lab8
+--
+Dùng phần STUDENT, SECTION và TAKES trong hình. Mỗi sinh viên được thi nhiều lần trong một lớp học phần đã đăng ký. Số lần thi chỉ duy nhất trong từng đăng ký. Hãy mở rộng mô hình bằng thực thể phụ thuộc, ghi rõ định danh, lực lượng và ánh xạ sang quan hệ. Phân biệt hữu hạn số lượt thi với ràng buộc tối thiểu 5 người một lớp.
+--
+Chuyển TAKES thành thực thể kết hợp DANG_KY giữa STUDENT và SECTION. Mỗi DANG_KY gắn đúng một người và một lớp. Khóa là (SId, SecId). Mỗi đăng ký có thể có 0..N lượt thi, mỗi lượt thuộc đúng một đăng ký. LAN_THI là thực thể yếu có khóa bộ phận Lan.
+
+DANG_KY(SId, SecId) có hai FK tới STUDENT và SECTION.
+LAN_THI(SId, SecId, Lan, Diem) có khóa chính ba cột đầu và FK ghép (SId, SecId) tới DANG_KY. Điểm mỗi lần thuộc LAN_THI. Nếu giữ Grade ở DANG_KY cần định nghĩa rõ quy tắc tính điểm cuối.
+
+Mỗi lớp cần ít nhất 5 đăng ký khác người. Khóa ngoại chỉ kiểm tra sự tồn tại của chủ, không bảo đảm số người tối thiểu. Cần kiểm tra khi chốt danh sách lớp, kể cả lớp chưa có đăng ký.
+--
+Biểu diễn đăng ký là liên kết có định danh ghép.
+Đúng lực lượng và khóa bộ phận của lần thi.
+Ánh xạ đủ PK, FK ghép và đặt điểm đúng cấp.
+Phân biệt số người với số lượt thi và nhận ra giới hạn của FK.
+
+##ra-exact|join|Hai chiều bao hàm trong đại số|Đại số quan hệ|3B:53|3B:28
+--
+Cho SV(S), BatBuoc(M), DK(S,M) theo ngữ nghĩa tập. Viết đại số quan hệ lấy sinh viên có tập môn đăng ký bằng chính xác tập môn bắt buộc. Khi không có môn bắt buộc vẫn phải lấy người không đăng ký gì. Giải thích vì sao phép chia đơn thuần chưa đủ.
+--
+U = πS(SV)
+Thieu = πS((U × BatBuoc) − DK)
+Thua = πS(DK − (U × BatBuoc))
+KQ = U − (Thieu ∪ Thua)
+
+Phép chia thông thường chỉ đòi đủ mọi môn yêu cầu. Nó không loại người học thêm môn khác và miền ứng viên πS(DK) có thể thiếu người chưa đăng ký. Khi BatBuoc rỗng, Thieu rỗng và Thua là người có đăng ký.
+--
+Chọn miền ứng viên từ SV.
+Tìm đúng người còn thiếu môn.
+Tìm đúng người có môn thừa.
+Lấy hiệu đúng và giải thích tập chia rỗng.
+
+##fd-joint|decompose|Kiểm tra hai tính chất phân rã|Chuẩn hóa|5:64|5:67|5:68
+--
+R(A,B,C,D) có F={AB → C, C → B, A → D}. Tìm mọi khóa ứng viên và dạng chuẩn cao nhất, giả sử 1NF. Xét phân rã thành AD, AC và BC. Chứng minh có hay không mất mát và bảo toàn phụ thuộc.
+--
+A bắt buộc vì không có ở vế phải. Cần thêm B hoặc C. AB và AC đều suy ra đủ ABCD, không có khóa tối thiểu khác. D không nguyên tố và A → D là phụ thuộc bộ phận nên R chỉ đạt 1NF.
+
+Tách AD và ABC theo A → D. Giao A xác định AD nên không mất mát. Tách tiếp ABC thành AC và BC, giao C xác định BC nên không mất mát. Phép phân rã cuối không mất mát.
+
+Các phụ thuộc chiếu không tầm thường được sinh bởi A → D trên AD và C → B trên BC. AC không có phụ thuộc không tầm thường. Bao đóng AB theo hợp các phụ thuộc chiếu chỉ là ABD nên mất AB → C.
+--
+Tìm đúng và đủ hai khóa, lập luận tối thiểu.
+Xác định 1NF với phụ thuộc bộ phận.
+Kiểm tra từng bước tách không mất mát.
+Dùng bao đóng chỉ ra phụ thuộc không bảo toàn.
+
+##index-cover|multilevel|Đếm tầng và chi phí tìm khóa|Chỉ mục|6:14|6:49|6:66
+--
+Tệp đã sắp theo khóa gồm 10001 bản ghi 100 byte không vắt khối. Khối 1024 byte, bỏ qua phần đầu. Khóa 10 byte, con trỏ khối 6 byte. Lập chỉ mục chính thưa nhiều tầng, mỗi tầng trên có một mục cho mỗi khối tầng dưới. Tính số khối dữ liệu, số khối từng tầng và số I/O tìm thành công một bản ghi nếu gốc đã có trong RAM, các khối khác đều chưa có.
+--
+Mỗi khối dữ liệu chứa floor(1024/100) = 10 bản ghi. Tệp cần ceil(10001/10) = 1001 khối. Mỗi mục chỉ mục dài 16 byte, mỗi khối chỉ mục có 64 mục.
+
+Tầng đầu gồm 1001 mục, chiếm ceil(1001/64) = 16 khối. Tầng gốc có 16 mục nằm trong 1 khối. Tổng 17 khối chỉ mục.
+
+Đọc gốc không tốn I/O đĩa. Cần 1 I/O cho khối tầng đầu và 1 I/O cho khối dữ liệu, tổng 2.
+--
+Tính đúng hệ số chặn và số khối dữ liệu.
+Tính đúng độ dài mục và số mục mỗi khối.
+Xác định hai tầng cùng số khối từng tầng.
+Phân biệt chi phí đọc gốc, tầng dưới và dữ liệu.

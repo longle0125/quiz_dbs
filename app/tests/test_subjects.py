@@ -30,10 +30,10 @@ class Subjects(unittest.TestCase):
             self.assertTrue(definition.strip())
 
     def test_exam_bank(self):
-        self.assertEqual(Counter(q['kind'] for q in BANK.values()),{'choice':246,'short':83,'write':31})
-        self.assertEqual(sum(bool(q['fig']) for q in BANK.values()),59)
+        self.assertEqual(Counter(q['kind'] for q in BANK.values()),{'choice':336,'short':99,'write':45})
+        self.assertEqual(sum(bool(q['fig']) for q in BANK.values()),79)
         forms=FORMS[DEFAULT]
-        self.assertEqual(len(forms),9)
+        self.assertEqual(len(forms),12)
         used=set()
         for form in forms:
             if 'source' in form:continue

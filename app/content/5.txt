@@ -11,6 +11,8 @@
 26|AB → C là phụ thuộc đầy đủ khi nào?|AB → C đúng và không tập con thực sự nào của AB xác định C|A → C luôn đúng|B → C luôn đúng|C phải thuộc AB|Đầy đủ đòi từng thành phần bên trái đều cần thiết.
 23 a7:9|Mỗi lô chứa đúng một mẫu sản phẩm, một mẫu có thể sản xuất ở nhiều lô. FD nào được bảo đảm?|Lo → Mau|Mau → Lo|Mau → NgaySanXuat|Lo → NhanVien|Cố định lô xác định được mẫu. Chiều ngược chưa được bảo đảm.
 23*|R(A,B,C) hiện có các bộ (1,x,4), (1,x,5), (2,y,4). Kết luận nào có đủ bằng chứng từ chính dữ liệu này?|Trạng thái hiện tại vi phạm A → C|A → B chắc chắn là ràng buộc của mọi trạng thái hợp lệ|C → A đúng trên trạng thái hiện tại|B → C đúng trên trạng thái hiện tại|Hai dòng đầu trùng A và khác C là phản ví dụ. Dữ liệu hữu hạn có thể bác bỏ một FD ở trạng thái này, nhưng riêng việc chưa thấy xung đột chưa xác lập quy tắc nghiệp vụ.
+5:21*|Một thể hiện R(A,B) có ba bộ (1,u), (2,u), (3,v). Điều gì có thể khẳng định chỉ từ thể hiện này?|B → A bị bác bỏ, còn A → B đúng trên mẫu hiện tại|A → B là quy tắc của mọi trạng thái hợp lệ|B → A đúng vì mỗi A chỉ có một B|Không thể bác bỏ bất kỳ phụ thuộc nào|Hai bộ đầu cùng B nhưng khác A là phản ví dụ cho B → A. Mẫu hữu hạn tuân một phụ thuộc chưa chứng minh phụ thuộc đó là quy tắc của lược đồ.
+5:31*|Cho A → B và BC → D. Suy ra AC → D trực tiếp bằng quy tắc dẫn xuất nào?|Bắc cầu giả|Đối xứng|Tách vế trái|Phản xạ trên D|Từ A → B tăng cường thêm C được AC → BC, rồi dùng BC → D. Đây chính là dạng bắc cầu giả.
 
 #closure|Luật Armstrong và bao đóng thuộc tính|5:30|536|a55:1
 +Luật Armstrong|Phản xạ khi Y ⊆ X thì X → Y. Tăng trưởng từ X → Y suy ra XZ → YZ. Bắc cầu từ X → Y và Y → Z suy ra X → Z.
@@ -27,6 +29,8 @@
 32*|F = {D → A, C → D, B → C}. B⁺ bằng gì? Nhập tập chữ cái.|ABCD|Thêm C rồi D rồi A. Quét một lượt theo thứ tự đề cho có thể bỏ sót hai bước cuối.
 35*|R(A,B,C,D,E,F,G) có F₀ = {AB → C, C → D, AD → E, E → B, BF → G}. Tính (AC)⁺. Nhập tập thuộc tính.|ABCDE|Từ AC thêm D, có AD thêm E, có E thêm B. Thiếu F nên BF → G không dùng được. Không còn thuộc tính mới.
 30*|Cho A → B và CD → E. Muốn suy ra ACD → BE, chuỗi lập luận nào đúng?|Tăng trưởng A → B thành ACD → BCD, dùng CD → E rồi hợp kết quả|Rút gọn CD → E thành C → E, rồi dùng phản xạ|Đảo A → B thành B → A, rồi tách E → CD|Hợp hai FD để kết luận A → BE mà không cần CD|Từ ACD suy được B nhờ A và E nhờ CD. Không thể tùy ý bỏ thuộc tính ở vế trái hoặc đảo chiều phụ thuộc.
+5:30*|R(ABCDE) có F={AB → C, C → D, AD → E, E → B}. Tập nào là bao đóng của CD?|CD|ABCDE|BCDE|CDE|C → D chỉ cho D đã có. Không có A hay E nên không thể kích hoạt luật khác.
+5:30*|R(ABCDEF), F={A → C, BC → D, D → E, EF → A}. Tính (BF)⁺. Nhập các chữ cái theo thứ tự bảng chữ cái.|BF|Không thể khởi động chuỗi suy diễn vì thiếu A, C, D hoặc E. B và F xuất hiện trong vế trái chưa đủ để suy ra phần còn lại.
 
 #keys|Tìm tất cả khóa ứng viên|5:77|505|a7:9|a55:1
 +Thuộc tính bắt buộc|Sau khi tách vế phải và loại FD tầm thường, thuộc tính không xuất hiện ở vế phải phải có trong mọi khóa vì không thể sinh từ thuộc tính khác.
@@ -42,6 +46,9 @@
 78 a7:9|R(M,Y,P,S,C), F = {M → S, MY → P, S → C}. Khóa duy nhất là gì? Nhập chữ cái.|MY|M và Y không nằm bên phải. MY sinh P, S rồi C, không thể bỏ M hoặc Y.
 78*|R(A,B,C,D,E) có F = {A → B, B → A, C → D, D → C}. Có bao nhiêu khóa ứng viên?|4|E bắt buộc. Chọn đúng một thuộc tính trong mỗi cặp AB và CD, tạo ACE, ADE, BCE, BDE. Thêm thuộc tính sẽ mất tối thiểu.
 81*|R(A,B,C,D) có F = {A → B, B → C, C → A}. Tập nào liệt kê đủ và chỉ gồm khóa ứng viên?|AD, BD, CD|A, B, C|AD, BD, CD, ABCD|D|D không xuất hiện ở vế phải. Chỉ cần thêm một phần tử của chu trình A, B, C để sinh cả ba thuộc tính, nên có đúng ba khóa tối thiểu.
+5:79*|R(ABCD) có A → B, B → A, C → D, D → C. R có bao nhiêu khóa ứng viên?|4|2|6|8|Mỗi khóa phải lấy đúng một thuộc tính từ mỗi nhóm {A,B} và {C,D}. Bốn khả năng là AC, AD, BC, BD.
+5:77*|R(ABCDE) có F={AB → C, C → B, C → D, D → E}. Tập nào liệt kê đủ các khóa ứng viên?|AB và AC|Chỉ AB|AB, AC và AD|A và C|A không xuất hiện bên phải nên bắt buộc. Cần B hoặc C để sinh phần còn lại. AD không thể sinh B hay C.
+5:82*|R(ABCDE) có F={A → B, B → A, C → D, D → C}. E không nằm trong phụ thuộc nào. Có bao nhiêu siêu khóa, tính cả khóa ứng viên? Nhập số.|9|Phải có E và lấy một tập con khác rỗng từ mỗi cặp AB và CD. Mỗi cặp có ba cách, nên được 3 × 3 = 9.
 
 #minimal|Phủ tối thiểu và tương đương|5:37|536|a8:1
 +Phủ tương đương|F và G tương đương nếu mỗi FD trong F suy được từ G và ngược lại. Kiểm tra bằng bao đóng vế trái cho từng FD.
@@ -55,6 +62,8 @@
 37*|F = {A → B, B → C}, G = {A → B, B → C, A → C}. Quan hệ nào đúng?|F và G tương đương|G suy ra ít hơn F|F không suy được A → C|G là phủ tối thiểu còn F thì không|G thêm FD đã suy diễn được, nên hai bao đóng bằng nhau.
 39*|Đâu là một phủ tối thiểu tương đương với {A → B, B → A, A → C, B → C}?|{A → B, B → A, B → C}|{A → B, B → C}|{A → C, B → C}|{A → B, B → A}|Từ A → B và B → C suy được A → C. Ba FD còn lại đều cần để giữ hai chiều A, B và sinh C.
 38*|Với F = {A → B, B → C, AC → D, A → D}, xét bỏ riêng AC → D. Phép kiểm tra nào chứng minh được việc bỏ này vẫn giữ tập FD tương đương?|Tìm D trong (AC)⁺ theo F đã loại AC → D|Tìm D trong (AC)⁺ theo F nguyên vẹn|Chỉ cần thấy D xuất hiện ở vế phải hai lần|Chỉ cần thấy AC không phải khóa tối thiểu|Phải suy được FD bị bỏ từ các FD còn lại. Trong tập còn lại đã có A → D, nên AC cũng xác định D.
+5:37*|Trong F={AB → C, A → B, C → D}, vì sao B thừa ở vế trái của AB → C?|A⁺ dưới F đã chứa C|B⁺ dưới F chứa A|Có thể xóa toàn bộ AB → C vì A → B|C là thuộc tính không khóa|Từ A sinh B, lúc đó dùng AB → C. Rút gọn thành A → C là hợp lệ. Nếu xóa cả luật thì không còn đường nào sinh C từ A.
+5:37*|F={A → B, B → C, A → C, C → D}. Một phủ tối thiểu tương đương là tập nào?|{A → B, B → C, C → D}|{A → B, A → C, C → D}|{A → D, B → C, C → D}|{A → B, B → D, C → D}|A → C suy ra qua B. Ba luật còn lại đều có vế phải đơn, vế trái tối thiểu và không suy ra được từ hai luật kia.
 
 #normal|Phân biệt 1NF, 2NF, 3NF và BCNF|5:61|514|a3:1|a7:10
 +1NF và 2NF|1NF yêu cầu giá trị nguyên tử theo miền đang xét. 2NF thêm điều kiện không có thuộc tính không khóa phụ thuộc vào một phần thực sự của bất kỳ khóa ứng viên nào.
@@ -71,6 +80,10 @@
 64*|R(ABC) không có FD không tầm thường và đã ở 1NF. R đạt chuẩn nào cao nhất trong phạm vi môn đến BCNF?|BCNF|Không đạt 2NF|Chỉ 2NF|Chỉ 3NF|Không có FD không tầm thường vi phạm điều kiện BCNF.
 62*|R(ABCD), F = {AB → C, C → B, A → D}. Chuẩn cao nhất trong bốn chuẩn, giả sử 1NF?|1NF|2NF|3NF|BCNF|Khóa AB và AC, D không prime. A là một phần thực sự của khóa và quyết định D nên chưa đạt 2NF.
 62* 5:64|R(A,B,C,D) có thuộc tính nguyên tử và F = {AB → C, C → B, A → D}. Khóa ứng viên là AB và AC. Dạng chuẩn cao nhất của R là gì?|1NF|2NF|3NF|BCNF|D không thuộc khóa ứng viên nào và phụ thuộc vào A, một phần thực sự của cả hai khóa. Phụ thuộc bộ phận này đã vi phạm 2NF.
+5:64*|R(ABC) có đúng các phụ thuộc sinh bởi AB → C và C → B. Dạng chuẩn cao nhất khi dữ liệu nguyên tử là gì?|3NF nhưng chưa BCNF|BCNF|2NF nhưng chưa 3NF|Chỉ 1NF|AB và AC là khóa. C không là siêu khóa nhưng B là thuộc tính nguyên tố. Luật C → B thỏa ngoại lệ 3NF và vi phạm BCNF.
+5:51*|R(ABCD) có khóa ứng viên duy nhất AB và F={AB → C, C → D}. Mọi giá trị nguyên tử. Dạng chuẩn cao nhất là gì?|2NF|1NF|3NF|BCNF|Không có phụ thuộc bộ phận từ A hay B đến thuộc tính không nguyên tố. C → D có định thức không là siêu khóa và D không nguyên tố nên vi phạm 3NF.
+5:61*|R(ABCD) có F={A → B, B → A, AC → D}. Các thuộc tính nguyên tố là tập nào?|ABC|AC|ABCD|BD|AC và BC là hai khóa ứng viên. Hợp của chúng bằng ABC. D chỉ nằm ở vế phải và không cần có trong bất kỳ khóa tối thiểu nào.
+5:61*|R(ABCD) có F={AB → C, C → B, C → D}. Số thuộc tính không nguyên tố là bao nhiêu? Nhập số.|1|AB và AC là các khóa ứng viên nên A, B, C đều nguyên tố. Chỉ còn D không nằm trong khóa nào.
 
 #decompose|Phân rã không mất mát và bảo toàn FD|5:68|544|a7:11
 +Nối không mất mát|Với phân rã nhị phân R thành R₁, R₂ theo FD, đặt I = R₁ ∩ R₂. Phân rã không mất mát khi I → R₁ hoặc I → R₂ thuộc F⁺.
@@ -85,3 +98,5 @@
 book:550*|Khi tổng hợp 3NF từ phủ tối thiểu, chưa có lược đồ thành phần nào chứa khóa ứng viên của R. Cần làm gì?|Thêm lược đồ chứa một khóa ứng viên của R|Bỏ hết các bảng vừa tạo|Đổi mọi khóa ngoại thành NULL|Chỉ thêm mỗi thuộc tính prime thành bảng riêng|Bước thêm một quan hệ khóa giúp bảo đảm tính nối không mất mát của thuật toán tổng hợp.
 68*|Cho R(ABCD) và vi phạm BCNF B → C. Một bước tách chuẩn theo FD này được hai bảng nào?|BC và ABD|AB và CD|B và ACD|BC và AD|Giữ BC để biểu diễn FD. Bảng còn lại loại C nhưng giữ B để kết lại.
 68*|R(A,B,C) có F = {AB → C, C → B}. Tách thành R₁(B,C) và R₂(A,C). Kết luận nào đúng?|Không mất mát nhưng không bảo toàn đầy đủ F|Mất mát nhưng bảo toàn đầy đủ F|Không mất mát và bảo toàn đầy đủ F|Mất mát và không bảo toàn F|Giao C xác định BC nên nối không mất mát. Phép chiếu chỉ cho FD không tầm thường C → B, không thể suy ra AB → C từ đó.
+5:68*|R(ABC) có F={A → B}. Tách thành AB và BC. Điều nào đúng?|Bảo toàn phụ thuộc nhưng có thể sinh bộ giả|Không mất mát và bảo toàn phụ thuộc|Không mất mát nhưng mất phụ thuộc|Luôn mất cả phụ thuộc A → B|A → B kiểm tra ngay trên AB. Giao là B không xác định A hay C, do đó không bảo đảm kết không mất mát.
+5:67*|R(ABC) có F={AB → C, C → B}. Phân rã R thành AC và BC theo C → B có đặc điểm nào?|Không mất mát, không bảo toàn AB → C|Có thể sinh bộ giả dù giữ được cả hai phụ thuộc|Không mất mát và giữ mọi phụ thuộc|Mất C → B nhưng giữ AB → C|C là giao và xác định BC nên kết không mất mát. Luật chiếu không tầm thường trên hai lược đồ con chỉ còn C → B, không thể suy AB → C.

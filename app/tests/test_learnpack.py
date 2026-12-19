@@ -9,7 +9,7 @@ and check that:
   * the bundle keeps every lesson, question and reference of web/course.json;
   * bodies carry points, worked case/solution, trap, short Q&A, written Q&A,
     figures and source links, with the knowledge text verbatim;
-  * practice items are exactly the 246 choice questions (options/answer/why
+  * practice items are exactly the 336 choice questions (options/answer/why
     unchanged) and numeric drills stay in the lesson body;
   * resources and media resolve, all 28 figures exist and are valid files;
   * index.json, co2013.learnpack.json and the ZIP export agree with the pack;
@@ -219,7 +219,7 @@ class PackShape(unittest.TestCase):
         self.assertEqual(pack["id"], PACK_ID)
         self.assertEqual(pack["title"], PACK_TITLE)
         self.assertEqual(pack["language"], "python")
-        self.assertEqual(pack["version"], "1.1.0")
+        self.assertEqual(pack["version"], "1.2.0")
         self.assertEqual(pack["theme"], {"accent": ACCENT})
         self.assertEqual(pack["features"], FEATURES)
         self.assertIs(pack["features"]["browser"], False)
@@ -227,7 +227,7 @@ class PackShape(unittest.TestCase):
         self.assertIsNone(pack["_cover"])
         self.assertEqual(pack["_bundle"], 1)
         desc = pack["description"]
-        for token in ("261", "8 chương", "48 bài", "246 câu trắc nghiệm", "83 câu hỏi nhanh", "31 bài tự luận"):
+        for token in ("261", "8 chương", "48 bài", "336 câu trắc nghiệm", "99 câu hỏi nhanh", "45 bài tự luận"):
             self.assertIn(token, desc)
 
     def test_sections_match_chapters(self):
@@ -272,7 +272,7 @@ class PackShape(unittest.TestCase):
         kinds = {}
         for q in course["questions"]:
             kinds[q["kind"]] = kinds.get(q["kind"], 0) + 1
-        self.assertEqual(kinds, {"choice": 246, "short": 83, "write": 31})
+        self.assertEqual(kinds, {"choice": 336, "short": 99, "write": 45})
         self.assertEqual(len(course["lessons"]), 48)
 
 
@@ -416,15 +416,15 @@ class Practice(unittest.TestCase):
                         with_fig += 1
                         expected_q += "\n\n" + expected_image_md(q["fig"])
                     self.assertEqual(item["question"], expected_q)
-        self.assertEqual(total, 246)
-        self.assertEqual(with_fig, 41)
+        self.assertEqual(total, 336)
+        self.assertEqual(with_fig, 58)
 
     def test_short_and_written_are_not_practice(self):
         d = data()
         practice_ids = {p["id"] for l in d["lessons"] for p in l["practice"]}
         short_ids = {q["id"] for q in d["course"]["questions"] if q["kind"] == "short"}
         write_ids = {q["id"] for q in d["course"]["questions"] if q["kind"] == "write"}
-        self.assertEqual(len(practice_ids), 246)
+        self.assertEqual(len(practice_ids), 336)
         self.assertFalse(practice_ids & short_ids)
         self.assertFalse(practice_ids & write_ids)
 
@@ -472,7 +472,7 @@ class BodyQA(unittest.TestCase):
                     if q.get("fig"):
                         self.assertIn(expected_image_md(q["fig"]), content)
                 self.assertEqual(positions, sorted(positions))
-        self.assertEqual(seen, 83)
+        self.assertEqual(seen, 99)
 
     def test_written_questions_in_tu_luan(self):
         d = data()
@@ -504,7 +504,7 @@ class BodyQA(unittest.TestCase):
                     for criterion in q["rubric"]:
                         self.assertIn(f"- {criterion}", content)
                 self.assertEqual(positions, sorted(positions))
-        self.assertEqual(seen, 31)
+        self.assertEqual(seen, 45)
 
     def test_schema_sentence_is_split_from_explanation(self):
         """Schema definitions are fenced; trailing explanations stay prose."""
@@ -727,13 +727,13 @@ class Media(unittest.TestCase):
         d = data()
         course = d["course"]
         self.assertEqual(sum(1 for l in course["lessons"] if l.get("figure")), 19)
-        self.assertEqual(sum(1 for q in course["questions"] if q["kind"] == "choice" and q.get("fig")), 41)
-        self.assertEqual(sum(1 for q in course["questions"] if q["kind"] == "short" and q.get("fig")), 11)
-        self.assertEqual(sum(1 for q in course["questions"] if q["kind"] == "write" and q.get("fig")), 7)
+        self.assertEqual(sum(1 for q in course["questions"] if q["kind"] == "choice" and q.get("fig")), 58)
+        self.assertEqual(sum(1 for q in course["questions"] if q["kind"] == "short" and q.get("fig")), 13)
+        self.assertEqual(sum(1 for q in course["questions"] if q["kind"] == "write" and q.get("fig")), 8)
         lesson_fig_count = sum(1 for l in d["lessons"] if "## Hình minh họa" in l["body"])
         quiz_fig_count = sum(1 for l in d["lessons"] for p in l["practice"] if "![" in p["question"])
         self.assertEqual(lesson_fig_count, 19)
-        self.assertEqual(quiz_fig_count, 41)
+        self.assertEqual(quiz_fig_count, 58)
         # Short + written Q&A figures live in the body, next to their question.
         for q in course["questions"]:
             if q["kind"] in ("short", "write") and q.get("fig"):

@@ -60,7 +60,7 @@ EXPORT_PATH = WEB / "co2013.learnpack.json"
 PACK_ID = "co2013"
 PACK_TITLE = "CO2013 · Hệ cơ sở dữ liệu"
 ACCENT = "#6746e8"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 # Zstudy's server.py defaults to port 2013; the LearnPack schema requires http(s)
 # resource URLs, so resources carry this absolute prefix.  Links inside the
 # lesson body are site-root-relative (/pdf/doc#page=n) and are intercepted by

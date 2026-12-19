@@ -50,16 +50,22 @@ Trên Windows, chạy **Start-Zstudy-LAN.cmd** trong thư mục dự án. Điệ
 - Tiến độ phụ thuộc vào trình duyệt và địa chỉ web. Để chuyển từ địa chỉ IP cũ sang tên mới, dùng **Cài đặt → Xuất bản sao** tại địa chỉ cũ rồi **Nhập bản sao** ở địa chỉ mới. Thao tác nhập thay thế tiến độ ở địa chỉ đích.
 - Chỉ bật chia sẻ trên Wi-Fi tin cậy. Zstudy dùng HTTP và các máy cùng mạng con có thể đọc học liệu mà không cần mật khẩu. Chạy **Stop-Zstudy-LAN.cmd** để dừng chia sẻ, kể cả khi mất Wi-Fi. Máy chủ riêng trên `127.0.0.1` vẫn hoạt động độc lập.
 
+## Ôn SQL cuối kỳ
+
+- [Phòng SQL](http://127.0.0.1:2013/#sql) có 75 bài truy vấn, 12 bài sửa dữ liệu và 13 bài tạo bảng, view hoặc trigger. Thử [48 bài nâng cao](http://127.0.0.1:2013/#sql?level=3) hoặc [76 bài mới](http://127.0.0.1:2013/#sql?status=extended).
+- [Đề thực hành SQL](http://127.0.0.1:2013/#sql/exams) gồm 6 đề tự luyện lấy từ ngân hàng trên. Mỗi đề có 5 bài với bản nháp riêng. Khi hết giờ, bài làm bị khóa và được chấm khi bạn mở lại đề có kết nối máy chủ.
+- [Viết T-SQL](http://127.0.0.1:2013/#practice?type=write&ch=4&q=T-SQL) có lời giải SQL Server và tiêu chí tự chấm. Các bài mở rộng dùng CTE đệ quy và hàm cửa sổ có nhãn riêng trong Phòng SQL.
+
 ## Các khu vực chính
 
 | Mục | Nội dung |
 | --- | --- |
 | **Tổng quan** | Tiến độ, lối học mặc định, ôn theo chương, luyện theo dạng. |
-| **Tổng hợp kiến thức** | **LearnPack (mặc định)**: 48 bài đọc – luyện – ôn lại, 246 câu trắc nghiệm, lịch ôn câu sai, ghi chú, đồng hồ tập trung, chế độ tập trung; đồng bộ tiến độ về Zstudy; mở PDF ngay trong Zstudy. |
+| **Tổng hợp kiến thức** | **LearnPack (mặc định)**: 48 bài đọc – luyện – ôn lại, 336 câu trắc nghiệm, lịch ôn câu sai, ghi chú, đồng hồ tập trung, chế độ tập trung; đồng bộ tiến độ về Zstudy; mở PDF ngay trong Zstudy. |
 | **Tóm tắt Zstudy** | Bản tóm tắt nhanh 48 bài, kèm hình minh họa, liên kết trang slide/giáo trình và nút mở bài tương ứng trong LearnPack. |
-| **Luyện tập** | 360 câu (trắc nghiệm, trả lời ngắn, đọc hình/mã, tự luận) có lọc theo chương, dạng, mức độ. |
-| **Phòng SQL** | 24 bài SQL trên SQLite, chạy thử và chấm tự động; có chế độ SQL tự do. |
-| **Thi thử** | 4 đề mô phỏng, 3 đề trả lời ngắn và 2 đề cũ F2.2, HK191. Phần viết có tiêu chí tự chấm. |
+| **Luyện tập** | 480 câu (trắc nghiệm, trả lời ngắn, đọc hình/mã, tự luận) có lọc theo chương, dạng, mức độ. |
+| **Phòng SQL** | 100 bài SQLite trên 4 cơ sở dữ liệu, mỗi bài có 6 bộ kiểm thử. Lọc theo chủ đề, xem dòng thiếu hoặc thừa và chạy lại bộ bị sai. Có 6 đề viết SQL 30–60 phút và chế độ tự do. |
+| **Thi thử** | 6 đề mô phỏng, 4 đề trả lời ngắn và 2 đề cũ F2.2, HK191. Phần viết có tiêu chí tự chấm. |
 | **Khái niệm** | 232 định nghĩa theo 8 chương. Tra bằng chữ viết tắt, tiếng Anh hoặc tiếng Việt không dấu. |
 | **Công cụ** | Tính bao đóng, khóa, dạng chuẩn, phân rã, chỉ mục/B+ và các công cụ tính nhanh khác. |
 | **Thư viện** | 76 tài liệu: slide HK261, Lab 2, giáo trình, đề/quiz cũ; tìm kiếm toàn văn trong PDF. |
@@ -79,7 +85,7 @@ Tiến độ LearnPack được đồng bộ một chiều sang Zstudy (bài đ�
 ## Học liệu và nguồn
 
 - `slides/` — các PDF slide chính thức HK261 (1–8, kèm 2A/2B, 3A/3B, 4A/4B), đề cương, Lab 2, giáo trình Elmasri & Navathe; thêm `slides/exams/` và `slides/quizzes/` cho đề/quiz cũ (xem bên dưới). Các tệp ZIP gốc dung lượng lớn không đưa lên git; bản PDF đầy đủ phục vụ website nằm trong `app/library/`.
-- `app/content/*.txt` — nội dung tự biên soạn: 48 bài tổng hợp, 246 câu trắc nghiệm, 83 câu trả lời ngắn, 31 câu tự luận (trong `written-*.txt`).
+- `app/content/*.txt` — nội dung tự biên soạn: 48 bài tổng hợp, 336 câu trắc nghiệm, 99 câu trả lời ngắn, 45 câu tự luận (trong `written-*.txt`).
 - `app/web/course.json`, `sources.json` — dữ liệu đã biên dịch cho Zstudy.
 - `app/library/` — PDF và chỉ mục chữ phục vụ trình đọc/tìm kiếm.
 - `app/tools/` — bộ biên dịch nội dung:
@@ -169,7 +175,7 @@ py -3.12 -B tests/browser_concepts.py
 
 Thư mục `.work/` chỉ dùng cho kiểm thử cục bộ và không nằm trong git. Trên máy mới, cài Playwright cho Python 3.12 (`pip install playwright` và `playwright install chrome`) trước khi chạy các bài kiểm thử trình duyệt.
 
-Khi bật `ZSTUDY_ALL`, kiểm thử trình duyệt mở cả 59 câu có hình và 77 câu trích từ hai đề cũ. Kiểm thử từ điển dùng hồ sơ Chrome tạm, không ghi vào tiến độ thật của người học.
+Khi bật `ZSTUDY_ALL`, kiểm thử trình duyệt mở cả 79 câu có hình và 77 câu trích từ hai đề cũ. Kiểm thử từ điển dùng hồ sơ Chrome tạm, không ghi vào tiến độ thật của người học.
 
 ## Giấy phép và ghi công
 
